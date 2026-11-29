@@ -166,7 +166,7 @@
 
 <script>
 // ★ 部署好新的 Apps Script 後，把網址（…/exec）貼在這裡
-const SHEET_API_URL = "https://script.google.com/macros/s/AKfycbznXLGg36DUZ-_FK7sA1YDTWHUhjDp8yW_GnvtbdkXpFXL57EhesYtFKbeHlFwzqjq--g/exec";
+const SHEET_API_URL = "請貼上新部署的_exec_網址";
 const ASSIGNMENT = 'star';
 let cur = 1, busy = false;
 const $ = id => document.getElementById(id);
@@ -180,20 +180,11 @@ const toN = x => { if (x === true) return 1; const n = Number(x); return (x === 
 // ---------- 題目說明（要改文字，改這裡） ----------
 const TASKS = {
   1: { short: '上正三角形', title: `第 1 題｜星星排成上正三角形（${POINTS[1]} 分）`,
-    desc: `<p class="mb-1 font-bold">把星星排成尖端朝上的正三角形。（下圖為 4 層）</p>
-      <pre class="text-center text-red-600 leading-tight my-2">   ★
-  ★ ★
- ★ ★ ★
-★ ★ ★ ★</pre>` },
+    desc: `<p class="font-bold">把星星排成尖端朝上的正三角形。</p>` },
   2: { short: '倒正三角形', title: `第 2 題｜星星排成倒正三角形（${POINTS[2]} 分）`,
-    desc: `<p class="mb-1 font-bold">把星星排成尖端朝下的正三角形。（下圖為 4 層）</p>
-      <pre class="text-center text-red-600 leading-tight my-2">★ ★ ★ ★
- ★ ★ ★
-  ★ ★
-   ★</pre>` },
+    desc: `<p class="font-bold">把星星排成尖端朝下的正三角形。</p>` },
   3: { short: '圍成六邊形', title: `第 3 題｜星星圍成六邊形（${POINTS[3]} 分）`,
-    desc: `<p class="mb-1 font-bold">用星星圍出正六邊形的外框，中間是空的。（下圖為每邊 3 顆）</p>
-      <pre class="text-center text-red-600 leading-tight my-2">  ★ ★ ★\n ★     ★\n★       ★\n ★     ★\n  ★ ★ ★</pre>` }
+    desc: `<p class="font-bold">用星星圍出正六邊形的外框，中間是空的。</p>` }
 };
 
 const EXAM_MIN = 30;                       // 作答時間（分鐘）。Apps Script 裡的 EXAM_MIN 要設成一樣
@@ -287,11 +278,7 @@ async function startExam() {
   exam = saved && saved.start ? saved : { start: Date.now(), ended: false, done: {} };
   if (out && out.ok && out.start) {
     // 換算成這台電腦的時鐘（電腦時間不準也沒關係）
-    const serverStart = Number(out.start) - (Number(out.now) - Date.now());
-    // 伺服器的開始時間和這台電腦記住的不一樣 → 老師已在試算表刪掉開始時間、讓學生重考
-    // → 丟掉這台電腦舊的「已結束／已繳交」紀錄，以伺服器為準重新開始
-    if (saved && Math.abs(Number(saved.start) - serverStart) > 60000) exam = { start: serverStart, ended: false, done: {} };
-    exam.start = serverStart;
+    exam.start = Number(out.start) - (Number(out.now) - Date.now());
     if (out.ended) { exam.ended = true; exam.endReason = exam.endReason || 'time'; }
   } else if (out && !out.ok && out.error && !/題號/.test(out.error)) {
     STU = null; $('loginErr').innerText = out.error; return;   // 伺服器拒絕（例如身分格式錯誤）
