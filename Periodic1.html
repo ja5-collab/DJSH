@@ -19,14 +19,14 @@
     <h1 class="text-4xl sm:text-5xl font-black tracking-wide">一年級第二次實作評量</h1>
     <p class="text-xl mt-3 text-orange-50">Scratch 程式設計</p>
     <div class="mt-10 grid grid-cols-2 gap-4 max-w-md">
-      <div class="bg-white/15 rounded-2xl p-5"><div class="text-sm text-orange-50">作答時間</div><div class="text-3xl font-black"><span id="lblMin">40</span> 分鐘</div></div>
+      <div class="bg-white/15 rounded-2xl p-5"><div class="text-sm text-orange-50">作答時間</div><div class="text-3xl font-black"><span id="lblMin">35</span> 分鐘</div></div>
       <div class="bg-white/15 rounded-2xl p-5"><div class="text-sm text-orange-50">題數</div><div class="text-3xl font-black"><span id="lblCnt">5</span> 題</div></div>
     </div>
     <ul class="mt-8 space-y-3 text-lg">
       <li>⏱ 按下「開始測驗」後立即開始計時（填寫班級、座號、姓名也算在作答時間內）</li>
       <li>🔒 每題只能上傳一次，繳交後就無法修改</li>
       <li>⛔ 時間到後就無法再繳交</li>
-      <li>🕒 開始作答滿 <span id="lblEarly">15</span> 分鐘後，才可以提早交卷</li>
+      <li>🕒 開始作答滿 <span id="lblEarly">5</span> 分鐘後，才可以提早交卷</li>
     </ul>
   </section>
   <section class="flex-1 flex items-center justify-center px-8 sm:px-16 py-12 bg-slate-50">
@@ -57,7 +57,7 @@
     </div>
     <div class="flex items-center gap-3">
       <div id="timerBox" class="bg-white text-orange-600 rounded-xl px-4 py-1.5 font-bold flex items-center gap-2">
-        <span class="text-xs">剩餘時間</span><span id="timer" class="text-2xl font-black tabular-nums">40:00</span>
+        <span class="text-xs">剩餘時間</span><span id="timer" class="text-2xl font-black tabular-nums">35:00</span>
       </div>
       <button id="endBtn" onclick="finishEarly()" class="bg-white/20 hover:bg-white/30 text-white text-sm font-bold px-4 py-2 rounded-xl">結束作答</button>
     </div>
@@ -234,9 +234,9 @@ const tasks = {
   }
 };
 
-const EXAM_MIN = 40;                       // 作答時間（分鐘）。Apps Script 裡的 EXAM_MIN 要設成一樣
+const EXAM_MIN = 35;                       // 作答時間（分鐘）。Apps Script 裡的 EXAM_MIN 要設成一樣
 const EXAM_MS = EXAM_MIN * 60 * 1000;
-const EARLY_MIN = 15;                      // 開始作答滿幾分鐘後，才可以提早交卷
+const EARLY_MIN = 5;                      // 開始作答滿幾分鐘後，才可以提早交卷
 // 距離可以提早交卷還有幾秒（0 表示已開放）
 const earlyWait = () => Math.max(0, Math.ceil((T0 + EARLY_MIN * 60 * 1000 - Date.now()) / 1000));
 const mmss = sec => `${String(Math.floor(sec / 60)).padStart(2, '0')}:${String(sec % 60).padStart(2, '0')}`;
