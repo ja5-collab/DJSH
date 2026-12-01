@@ -17,7 +17,7 @@
   <section class="lg:w-1/2 bg-gradient-to-br from-orange-500 to-amber-500 text-white flex flex-col justify-center px-8 sm:px-16 py-12">
     <div class="text-6xl mb-6">📝</div>
     <h1 class="text-4xl sm:text-5xl font-black tracking-wide">二年級第二次定期評量</h1>
-    <p class="text-xl mt-3 text-orange-50">Scratch 程式設計：星星排排站</p>
+    <p class="text-xl mt-3 text-orange-50">Scratch 程式設計：星星三角形</p>
     <div class="mt-10 grid grid-cols-2 gap-4 max-w-md">
       <div class="bg-white/15 rounded-2xl p-5"><div class="text-sm text-orange-50">作答時間</div><div class="text-3xl font-black"><span id="lblMin">30</span> 分鐘</div></div>
       <div class="bg-white/15 rounded-2xl p-5"><div class="text-sm text-orange-50">題數</div><div class="text-3xl font-black"><span id="lblCnt">3</span> 題</div></div>
@@ -144,7 +144,7 @@
         <h2 class="text-sm font-bold text-slate-200">各題繳交狀況與得分（每人每題取最新一次繳交）</h2>
         <input id="t-filter" type="text" placeholder="搜尋班級、座號或姓名" class="bg-slate-950 border border-slate-800 text-xs text-white px-3 py-1.5 rounded-lg focus:outline-none focus:border-amber-500 w-44" oninput="teacherRender()">
       </div>
-      <p class="text-[11px] text-slate-500 mb-3">共 3 題、100 分（25、30、45），各題依檢測項目通過比例給分。綠色 = 該題滿分；黃色 = 已繳交但未滿分（滑鼠移上去看未通過項目）；— = 尚未繳交。「繳交人數」以全班已有紀錄的學生為基準，不受搜尋影響。學生以「班級＋座號＋姓名」辨識。</p>
+      <p class="text-[11px] text-slate-500 mb-3">共 3 題、100 分（30、30、40），各題依檢測項目通過比例給分。綠色 = 該題滿分；黃色 = 已繳交但未滿分（滑鼠移上去看未通過項目）；— = 尚未繳交。「繳交人數」以全班已有紀錄的學生為基準，不受搜尋影響。學生以「班級＋座號＋姓名」辨識。</p>
       <div class="overflow-x-auto">
         <table class="w-full text-left text-xs text-slate-200">
           <thead id="t-thead" class="bg-slate-950 text-slate-400 text-[11px] border-b border-slate-800"></thead>
@@ -175,24 +175,24 @@
 <script>
 // ★ 部署好新的 Apps Script 後，把網址（…/exec）貼在這裡
 const SHEET_API_URL = "https://script.google.com/macros/s/AKfycbznXLGg36DUZ-_FK7sA1YDTWHUhjDp8yW_GnvtbdkXpFXL57EhesYtFKbeHlFwzqjq--g/exec";
-const ASSIGNMENT = 'star';
+const ASSIGNMENT = 'tri';
 let cur = 1, busy = false;
 const $ = id => document.getElementById(id);
 
 // ---------- 題目設定（只留畫面說明會用到的數字；評分全部在 Apps Script） ----------
 const TASK_IDS = [1, 2, 3];
-const POINTS = { 1: 25, 2: 30, 3: 45 };   // 合計 100 分
+const POINTS = { 1: 30, 2: 30, 3: 40 };   // 合計 100 分
 const SIDE = 40, GAP_X = 50, GAP_Y = 43, MIN_K = 2, MAX_K = 4;
 const toN = x => { if (x === true) return 1; const n = Number(x); return (x === '' || x == null || isNaN(n)) ? 0 : n; };
 
 // ---------- 題目說明（要改文字，改這裡） ----------
 const TASKS = {
-  1: { short: '上正三角形', title: `第 1 題｜星星排成上正三角形（${POINTS[1]} 分）`,
-    desc: `<p class="font-bold">把星星排成尖端朝上的正三角形。</p>` },
-  2: { short: '倒正三角形', title: `第 2 題｜星星排成倒正三角形（${POINTS[2]} 分）`,
-    desc: `<p class="font-bold">把星星排成尖端朝下的正三角形。</p>` },
-  3: { short: '圍成六邊形', title: `第 3 題｜星星圍成六邊形（${POINTS[3]} 分）`,
-    desc: `<p class="font-bold">用星星圍出正六邊形的外框，中間是空的。</p>` }
+  1: { short: '直角三角形', title: `第 1 題｜星星排成直角三角形（${POINTS[1]} 分）`,
+    desc: `<p class="font-bold">把星星排成直角三角形：第 1 層 1 顆，每往下一層多 1 顆。</p>` },
+  2: { short: '倒直角三角形', title: `第 2 題｜星星排成倒過來的直角三角形（${POINTS[2]} 分）`,
+    desc: `<p class="font-bold">把星星排成倒過來的直角三角形：每往下一層少 1 顆，最後一層 1 顆。</p>` },
+  3: { short: '正三角形', title: `第 3 題｜星星排成正三角形（${POINTS[3]} 分）`,
+    desc: `<p class="font-bold">把星星排成尖端朝上的正三角形。</p>` }
 };
 
 const EXAM_MIN = 30;                       // 作答時間（分鐘）。Apps Script 裡的 EXAM_MIN 要設成一樣
@@ -212,7 +212,7 @@ let T0 = null;         // 計時起點（這台電腦的時間）：按「開始
 const CLICK_KEY = 'g2_exam_click', WHO_KEY = 'g2_exam_who';   // 重新整理網頁時接續計時用；考試結束就清掉，下一位同學用這台電腦不受影響
 let exam = null;       // { start, ended, done: { taskId: fileName } }，存在這台電腦的瀏覽器裡
 let examTimer = null, pendingEnd = false;
-const examKey = () => `star_exam_${STU.className}_${STU.seatNo}_${STU.studentName}`;
+const examKey = () => `tri_exam_${STU.className}_${STU.seatNo}_${STU.studentName}`;
 const saveExam = () => { try { localStorage.setItem(examKey(), JSON.stringify(exam)); } catch (e) {} };
 const examActive = () => !!(T0 && !(exam && exam.ended) && Date.now() < T0 + EXAM_MS);
 
