@@ -1,0 +1,457 @@
+<!DOCTYPE html>
+<html lang="zh-Hant">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>班級點名簿</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=LXGW+WenKai+TC:wght@400;700&family=Noto+Sans+TC:wght@400;500;700&display=swap" rel="stylesheet">
+<style>
+:root{color-scheme:light dark;--bg:light-dark(#fbfaf6,#14161b);--card:light-dark(#fff,#1c1f26);--ink:light-dark(#1b2230,#e9eaee);--mute:light-dark(#646b78,#9ca3af);--line:light-dark(#e4e0d4,#2d313a);--soft:light-dark(#f2efe6,#232731);--red:light-dark(#cf2f28,#ff6d61);--P:light-dark(#2d8457,#5fcf93);--L:light-dark(#b97a00,#f2b84b);--E:light-dark(#bb5a14,#f0914f);--K:light-dark(#3a6bb0,#7ea9ef);--A:light-dark(#cf2f28,#ff6d61)}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.55 "Noto Sans TC",system-ui,sans-serif;overflow-x:clip}
+h1,h2,.hand{font-family:"LXGW WenKai TC","Noto Sans TC",serif;font-weight:700}
+button,input,select,textarea{font:inherit;color:inherit}
+button{cursor:pointer}
+:focus-visible{outline:2px solid var(--red);outline-offset:2px}
+.scroll{overflow-x:auto}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+
+header{display:flex;flex-wrap:wrap;align-items:center;gap:12px 20px;padding:18px max(4vw,16px) 0;border-bottom:1px solid var(--line);background:var(--card)}
+header h1{margin:0;font-size:clamp(26px,3.6vw,36px);line-height:1.05}
+.clsSel{min-height:44px;padding:6px 36px 6px 12px;font:700 18px "Noto Sans TC",sans-serif;border:1px solid var(--line);border-radius:8px;background:var(--soft);color:var(--ink)}
+.spacer{flex:1}
+.sync{font-size:13px;color:var(--mute);white-space:nowrap}
+.sync::before{content:"";display:inline-block;width:8px;height:8px;border-radius:50%;background:var(--P);margin-right:6px;vertical-align:1px}
+.sync.saving::before{background:var(--L)}.sync.err::before,.sync.local::before{background:var(--red)}
+nav{display:flex;gap:4px;width:100%;overflow-x:auto}
+nav a{flex:none;padding:10px 16px;min-height:44px;text-decoration:none;color:var(--mute);border-bottom:3px solid transparent;font-weight:500}
+nav a.on{color:var(--ink);border-color:var(--red)}
+main{padding:20px max(4vw,16px) 48px;max-width:1400px;margin:0 auto}
+.view{display:none}.view.on{display:block}
+.bar{display:flex;flex-wrap:wrap;gap:10px;align-items:end;margin-bottom:14px}
+.f{display:grid;gap:4px;font-size:13px;color:var(--mute)}
+.f input,.f select,.in{min-height:44px;padding:8px 12px;font-size:16px;border:1px solid var(--line);border-radius:8px;background:var(--card);color:var(--ink)}
+.grow{flex:1 1 200px}
+.btn{min-height:44px;padding:8px 16px;border-radius:8px;border:1px solid var(--line);background:var(--card);font-weight:500;white-space:nowrap;text-decoration:none;display:inline-flex;align-items:center}
+.btn.pri{background:var(--ink);color:var(--bg);border-color:var(--ink)}
+.btn.red{color:var(--red);border-color:currentColor}
+.btn:disabled{opacity:.45;cursor:default}
+.note{font-size:13px;color:var(--mute);margin:0 0 12px}
+
+.sum{display:flex;flex-wrap:wrap;gap:8px;margin-bottom:16px}
+.pill{display:flex;align-items:baseline;gap:6px;padding:6px 12px;border-radius:999px;background:var(--soft);font-size:14px;white-space:nowrap}
+.pill b{font-size:18px;color:var(--c,var(--ink))}
+.pill.rate{background:var(--ink);color:var(--bg)}.pill.rate b{color:var(--bg)}
+.grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(min(100%,250px),1fr));gap:10px}
+.card{background:var(--card);border:1px solid var(--line);border-left:6px solid var(--c,var(--line));border-radius:10px;padding:10px 12px;display:grid;gap:8px}
+.who{display:flex;align-items:center;gap:10px;background:none;border:0;padding:0;text-align:left;min-height:40px}
+.no{flex:none;width:34px;height:34px;border-radius:50%;display:grid;place-items:center;background:var(--soft);font-weight:700;font-size:14px}
+.nm{flex:1;font-size:18px;font-weight:700;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.pts{font:700 18px "LXGW WenKai TC",serif;white-space:nowrap}
+.pts.up{color:var(--P)}.pts.dn{color:var(--red)}.pts.z{color:var(--mute)}
+.chips{display:grid;grid-template-columns:repeat(5,1fr);gap:4px}
+.chip{min-height:40px;border-radius:6px;border:1px solid var(--line);background:none;font-size:14px;padding:0}
+.chip.on{background:var(--c);border-color:var(--c);color:var(--bg);font-weight:700}
+.quick{display:flex;gap:6px;align-items:center}
+.quick button{min-width:52px;min-height:40px;border-radius:6px;border:1px dashed var(--line);background:none;font-weight:700}
+.quick .last{flex:1;font-size:13px;color:var(--mute);overflow:hidden;text-overflow:ellipsis;white-space:nowrap;text-align:right}
+.empty{grid-column:1/-1;padding:48px 20px;text-align:center;border:2px dashed var(--line);border-radius:12px;color:var(--mute)}
+.empty .hand{font-size:24px;margin:0 0 8px;color:var(--ink)}
+
+.kpis{display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:10px;margin-bottom:24px}
+.kpi{background:var(--card);border:1px solid var(--line);border-radius:10px;padding:14px 16px}
+.kpi span{font-size:13px;color:var(--mute)}.kpi b{display:block;font:700 clamp(26px,3vw,34px)/1.1 "LXGW WenKai TC",serif;margin-top:4px}
+.two{display:grid;grid-template-columns:minmax(0,2fr) minmax(0,1fr);gap:24px;align-items:start}
+@media(max-width:1200px){.two{grid-template-columns:minmax(0,1fr)}}
+h2{font-size:22px;margin:0 0 10px}
+table{border-collapse:collapse;width:100%;background:var(--card);font-size:14px}
+th,td{padding:9px 10px;border-bottom:1px solid var(--line);text-align:right;white-space:nowrap}
+th{font-weight:500;color:var(--mute);cursor:pointer;user-select:none;background:var(--card)}
+th:nth-child(-n+2),td:nth-child(-n+2){text-align:left}
+th.sorted{color:var(--ink)}
+tbody tr{cursor:pointer}tbody tr:hover{background:var(--soft)}
+.g{font:700 16px "LXGW WenKai TC",serif}
+.lo{color:var(--red);font-weight:700}
+.srow{display:grid;grid-template-columns:7.5em minmax(0,1fr) 3.2em;gap:10px;align-items:center;padding:8px 0;border-bottom:1px solid var(--line);font-size:14px}
+.srow small{display:block;color:var(--mute);overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.track{height:12px;border-radius:6px;background:var(--soft);display:flex;overflow:hidden}
+.track i{display:block;height:100%}
+.srow .r{text-align:right;font-weight:700}
+.legend{display:flex;flex-wrap:wrap;gap:10px;font-size:12px;color:var(--mute);margin-bottom:6px}
+.legend i{display:inline-block;width:10px;height:10px;border-radius:2px;margin-right:4px;vertical-align:-1px}
+
+.cols{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,340px),1fr));gap:24px;align-items:start}
+.panel{background:var(--card);border:1px solid var(--line);border-radius:12px;padding:18px;margin-bottom:24px}
+.row{display:flex;gap:8px;align-items:center;padding:6px 0;border-bottom:1px solid var(--line)}
+.row .in{min-height:40px;padding:6px 10px}
+.row .no-in{width:70px;flex:none}.row .pt-in{width:80px;flex:none}
+.row .cl{flex:1;font-weight:500}
+.row .cl small{color:var(--mute);font-weight:400;margin-left:6px}
+.x{flex:none;min-width:44px;min-height:40px;border:0;background:none;color:var(--mute);border-radius:6px}
+.x.arm{background:var(--red);color:#fff;font-size:13px}
+textarea.in{width:100%;min-height:120px;resize:vertical}
+.stp{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:8px}
+.stp label{display:grid;gap:4px;font-size:13px;color:var(--c)}
+.stp input{width:100%}
+.tag{font-size:12px;padding:2px 8px;border-radius:999px;background:var(--ink);color:var(--bg)}
+
+dialog{border:0;border-radius:14px;padding:0;width:min(560px,94vw);max-height:90vh;background:var(--card);color:var(--ink);box-shadow:0 20px 60px rgba(0,0,0,.35)}
+dialog::backdrop{background:rgba(10,12,18,.5)}
+.dh{display:flex;align-items:center;gap:12px;padding:18px 20px;border-bottom:1px solid var(--line)}
+.dh h2{margin:0;flex:1;font-size:clamp(26px,5vw,34px)}
+.db{padding:16px 20px 20px;display:grid;gap:14px}
+.items{display:grid;grid-template-columns:repeat(auto-fill,minmax(130px,1fr));gap:6px}
+.it{min-height:48px;border-radius:8px;border:1px solid var(--line);background:var(--soft);display:flex;justify-content:space-between;align-items:center;padding:0 12px;gap:6px;text-align:left}
+.it b{white-space:nowrap}.it.pos b{color:var(--P)}.it.neg b{color:var(--red)}
+.logs{list-style:none;margin:0;padding:0;font-size:14px}
+.logs li{display:flex;gap:10px;align-items:center;padding:4px 0;border-bottom:1px solid var(--line)}
+.logs li span{flex:1}
+.logs time{color:var(--mute);font-size:13px;white-space:nowrap}
+#toast{position:fixed;left:50%;bottom:20px;transform:translateX(-50%);background:var(--ink);color:var(--bg);padding:10px 14px 10px 18px;border-radius:10px;display:flex;gap:14px;align-items:center;font-size:14px;opacity:0;pointer-events:none;transition:opacity .2s;max-width:92vw;z-index:9}
+#toast.on{opacity:1;pointer-events:auto}
+#toast button{white-space:nowrap;flex:none;background:none;border:1px solid currentColor;color:inherit;border-radius:6px;min-height:36px;padding:0 10px}
+</style>
+</head>
+<body>
+
+<header>
+  <h1>點名簿</h1>
+  <select class="clsSel" id="clsSel" aria-label="切換班級"></select>
+  <span class="spacer"></span>
+  <span class="sync" id="sync">連線中…</span>
+  <nav>
+    <a href="#roll" data-v="roll">點名</a>
+    <a href="#stats" data-v="stats">統計報表</a>
+    <a href="#roster" data-v="roster">名單與設定</a>
+    <a href="#classes" data-v="classes">班級管理</a>
+  </nav>
+</header>
+
+<main>
+<section class="view" id="v-roll">
+  <div class="bar">
+    <label class="f">日期<input type="date" id="date"></label>
+    <label class="f">節次<select id="period"></select></label>
+    <label class="f grow">課程主題／備註<input id="topic" placeholder="例如：第三課 閱讀測驗"></label>
+    <button class="btn pri" id="allP">未點名者全部出席</button>
+    <button class="btn" id="undo" disabled>復原</button>
+  </div>
+  <div class="sum" id="sum"></div>
+  <div class="grid" id="grid"></div>
+</section>
+
+<section class="view" id="v-stats">
+  <div class="bar">
+    <label class="f">起始日期<input type="date" id="from"></label>
+    <label class="f">結束日期<input type="date" id="to"></label>
+    <button class="btn" id="clrRange">全部期間</button>
+    <span class="grow"></span>
+    <button class="btn" id="copyTsv">複製表格（可貼到 Excel）</button>
+  </div>
+  <div class="kpis" id="kpis"></div>
+  <div class="two">
+    <div>
+      <h2>學生總表</h2>
+      <p class="note">平時成績＝基本分＋表現點數＋出缺勤點數（0–100）。點標題可排序，點學生看明細。</p>
+      <div class="scroll"><table id="tbl"></table></div>
+    </div>
+    <div>
+      <h2>各堂出席狀況</h2>
+      <div class="legend" id="legend"></div>
+      <div id="sessList"></div>
+    </div>
+  </div>
+</section>
+
+<section class="view" id="v-roster">
+  <div class="cols">
+    <div class="panel">
+      <h2>計分設定</h2>
+      <div class="bar">
+        <label class="f grow">班級名稱<input id="cn"></label>
+        <label class="f">平時成績基本分<input id="base" type="number" min="0" max="100" style="width:110px"></label>
+      </div>
+      <p class="note">每種出缺勤狀態每次計幾分（可為負數）：</p>
+      <div class="stp" id="stp"></div>
+      <h2 style="margin-top:22px">表現評分項目</h2>
+      <div id="items"></div>
+      <div class="bar" style="margin-top:10px">
+        <input class="in grow" id="newItem" placeholder="新項目，例如：上台報告">
+        <input class="in" id="newItemP" type="number" value="1" style="width:80px" aria-label="點數">
+        <button class="btn" id="addItem">新增</button>
+      </div>
+      <h2 style="margin-top:22px">學期重設</h2>
+      <p class="note">清空這個班級的所有點名與評分紀錄（名單與設定保留）。</p>
+      <button class="btn red" id="wipe">清空本班紀錄</button>
+    </div>
+    <div class="panel">
+      <h2>學生名單 <span class="note" id="cnt"></span></h2>
+      <div id="studs"></div>
+      <p class="note" style="margin-top:14px">批次新增：一行一位，格式「座號 姓名」（從 Excel 複製兩欄貼上也可以）。</p>
+      <textarea class="in" id="bulk" placeholder="1 王小明&#10;2 李小華"></textarea>
+      <div class="bar" style="margin-top:8px"><button class="btn pri" id="addBulk">加入名單</button></div>
+    </div>
+  </div>
+</section>
+
+<section class="view" id="v-classes">
+  <div class="panel" style="max-width:720px">
+    <h2>所有班級</h2>
+    <p class="note">點班級名稱切換。每個班級有自己的名單、紀錄與計分設定。</p>
+    <div id="clsList"></div>
+    <div class="bar" style="margin-top:12px">
+      <input class="in grow" id="newCls" placeholder="新班級名稱，例如：三年二班 國文">
+      <label style="display:flex;gap:8px;align-items:center;min-height:44px;font-size:14px;color:var(--mute)"><input type="checkbox" id="copyCfg" checked style="width:20px;height:20px">沿用目前班級的計分設定</label>
+      <button class="btn pri" id="addCls">新增班級</button>
+    </div>
+  </div>
+</section>
+</main>
+
+<dialog id="dlg"><div id="dlgIn"></div></dialog>
+<div id="toast" role="status"><span id="toastT"></span><button id="toastU">復原</button></div>
+
+<script>
+{
+/* ================= 基本設定 ================= */
+const ST=[{k:'P',n:'出席'},{k:'L',n:'遲到'},{k:'E',n:'早退'},{k:'K',n:'請假'},{k:'A',n:'缺席'}];
+const STN=Object.fromEntries(ST.map(s=>[s.k,s.n]));
+const DEF_ST={P:0,L:-1,E:-1,K:0,A:-3};
+const DEF_ITEMS=[{l:'主動發言',p:2},{l:'回答正確',p:1},{l:'協助同學',p:1},{l:'專心投入',p:1},{l:'上課分心',p:-1},{l:'未交作業',p:-2},{l:'使用手機',p:-2}];
+const $=s=>document.querySelector(s);
+const clone=o=>JSON.parse(JSON.stringify(o));
+const esc=v=>String(v??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const pad=n=>String(n).padStart(2,'0');
+const today=()=>{const d=new Date();return d.getFullYear()+'-'+pad(d.getMonth()+1)+'-'+pad(d.getDate())};
+const nowT=()=>{const d=new Date();return pad(d.getHours())+':'+pad(d.getMinutes())};
+const fmt=n=>n>0?'+'+n:String(n);
+const uid=()=>Date.now().toString(36)+Math.random().toString(36).slice(2,6);
+const pct=v=>v==null?'—':Math.round(v*100)+'%';
+const store={get:k=>{try{return localStorage.getItem(k)}catch(e){return null}},set:(k,v)=>{try{localStorage.setItem(k,v)}catch(e){}}};
+
+/* ================= 後端呼叫 ================= */
+const GAS=typeof google!=='undefined'&&google.script&&google.script.run;
+// 沒有 Apps Script 時（直接開啟這個檔案預覽）改用瀏覽器暫存模擬後端
+const Mock=(()=>{const K='rollbook-preview';let T=null;try{T=JSON.parse(store.get(K))}catch(e){}
+  T=T||{Classes:[],Students:[],Sessions:[],Attendance:[],Logs:[]};
+  const sv=()=>store.set(K,JSON.stringify(T));const ok=x=>new Promise(r=>setTimeout(()=>r(clone(x)),80));
+  const same=(x,id,d,p)=>x.classId===id&&x.date===d&&+x.period===+p;
+  return{
+    getClasses:()=>ok(T.Classes),
+    saveClass:c=>{c=clone(c);c.id=c.id||uid();const i=T.Classes.findIndex(x=>x.id===c.id);i>=0?T.Classes[i]=c:T.Classes.push(c);sv();return ok(c)},
+    deleteClass:id=>{T.Classes=T.Classes.filter(x=>x.id!==id);['Students','Sessions','Attendance','Logs'].forEach(k=>T[k]=T[k].filter(x=>x.classId!==id));sv();return ok(true)},
+    loadClass:id=>{const f=x=>x.classId===id;return ok({students:T.Students.filter(f),sessions:T.Sessions.filter(f),attendance:T.Attendance.filter(f),logs:T.Logs.filter(f)})},
+    saveStudents:(id,list)=>{const l=list.map(s=>({...s,id:s.id||uid(),classId:id}));T.Students=T.Students.filter(x=>x.classId!==id).concat(l);sv();return ok(l)},
+    setAttendance:(id,d,p,ch)=>{for(const[sid,st]of Object.entries(ch)){T.Attendance=T.Attendance.filter(x=>!(same(x,id,d,p)&&x.studentId===sid));if(st)T.Attendance.push({classId:id,date:d,period:+p,studentId:sid,status:st})}sv();return ok(true)},
+    setTopic:(id,d,p,topic)=>{T.Sessions=T.Sessions.filter(x=>!same(x,id,d,p));T.Sessions.push({classId:id,date:d,period:+p,topic});sv();return ok(true)},
+    addLog:l=>{T.Logs.push(clone(l));sv();return ok(l)},
+    deleteLog:lid=>{T.Logs=T.Logs.filter(x=>x.id!==lid);sv();return ok(true)},
+    wipeRecords:id=>{['Sessions','Attendance','Logs'].forEach(k=>T[k]=T[k].filter(x=>x.classId!==id));sv();return ok(true)}
+  }})();
+let pending=0,failed=false;
+function call(fn,...args){pending++;setSync();
+  const p=GAS?new Promise((res,rej)=>google.script.run.withSuccessHandler(res).withFailureHandler(rej)[fn](...args)):Mock[fn](...args);
+  return p.then(r=>{failed=false;return r},e=>{failed=true;toast('儲存失敗：'+((e&&e.message)||e),false);throw e}).finally(()=>{pending--;setSync()})}
+// 背景儲存；失敗時重新載入本班資料，避免畫面與試算表不一致
+const save=(fn,...a)=>call(fn,...a).catch(()=>cls&&loadClass(cls.id,true));
+function setSync(){const el=$('#sync');el.className='sync';
+  if(failed){el.classList.add('err');el.textContent='儲存失敗';return}
+  if(pending){el.classList.add('saving');el.textContent='儲存中…';return}
+  if(!GAS){el.classList.add('local');el.textContent='預覽模式（資料只存在此瀏覽器）';return}
+  el.textContent='已同步到試算表'}
+
+/* ================= 狀態 ================= */
+let classes=[],cls=null,students=[],S={},view='roll',sortK='no',sortD=1,loading=true;
+let cur={date:today(),period:1};
+const key=()=>cur.date+'_'+cur.period;
+const ensure=k=>S[k]||(S[k]={date:k.split('_')[0],period:+k.split('_')[1],topic:'',att:{},logs:[]});
+const sess=()=>S[key()]||{date:cur.date,period:cur.period,topic:'',att:{},logs:[]};
+const studs=()=>[...students].sort((a,b)=>(parseFloat(a.no)||1e9)-(parseFloat(b.no)||1e9)||String(a.no).localeCompare(String(b.no)));
+const stuById=id=>students.find(s=>s.id===id);
+
+async function boot(){
+  try{classes=await call('getClasses')}catch(e){classes=[]}
+  const last=store.get('rollbook-class');
+  const c=classes.find(x=>x.id===last)||classes[0];
+  if(c)await loadClass(c.id);else{loading=false;location.hash='#classes';render()}
+}
+async function loadClass(id,silent){
+  const c=classes.find(x=>x.id===id);if(!c)return;
+  cls=c;store.set('rollbook-class',id);undoStack.length=0;
+  if(!silent){loading=true;S={};students=[];render()}
+  try{const d=await call('loadClass',id);if(!cls||cls.id!==id)return;
+    students=d.students||[];S={};
+    (d.sessions||[]).forEach(s=>ensure(s.date+'_'+s.period).topic=s.topic||'');
+    (d.attendance||[]).forEach(a=>ensure(a.date+'_'+a.period).att[a.studentId]=a.status);
+    (d.logs||[]).forEach(l=>ensure(l.date+'_'+l.period).logs.push({...l,points:+l.points||0}));
+  }catch(e){}
+  loading=false;render()
+}
+
+/* ================= 變更與復原 ================= */
+const undoStack=[];
+function pushUndo(fn){undoStack.push(fn);if(undoStack.length>50)undoStack.shift()}
+function undo(){const fn=undoStack.pop();if(fn){fn();toast('已復原',false)}render()}
+let tt;function toast(t,canUndo=true){$('#toastT').textContent=t;$('#toastU').hidden=!canUndo;$('#toast').classList.add('on');clearTimeout(tt);tt=setTimeout(()=>$('#toast').classList.remove('on'),3200)}
+$('#toastU').onclick=()=>{undo();$('#toast').classList.remove('on')};
+$('#undo').onclick=undo;
+
+function applyAtt(k,changes){const s=ensure(k);for(const[sid,v]of Object.entries(changes))v?s.att[sid]=v:delete s.att[sid];save('setAttendance',cls.id,s.date,s.period,changes)}
+function setAtt(k,changes,label){const s=ensure(k);const inv={};for(const sid in changes)inv[sid]=s.att[sid]||'';applyAtt(k,changes);pushUndo(()=>applyAtt(k,inv));render();if(label)toast(label)}
+function putLog(log){ensure(log.date+'_'+log.period).logs.push(log);save('addLog',log)}
+function dropLog(log){const s=ensure(log.date+'_'+log.period);s.logs=s.logs.filter(l=>l.id!==log.id);save('deleteLog',log.id)}
+function addLog(sid,label,points){const st=stuById(sid);
+  const log={id:uid(),classId:cls.id,date:cur.date,period:cur.period,studentId:sid,label,points,time:nowT()};
+  putLog(log);pushUndo(()=>dropLog(log));render();toast(`${st?st.name:''}：${label} ${fmt(points)}`);
+  if($('#dlg').open&&dlgStu===sid)openStu(sid)}
+function removeLog(lid){const log=sess().logs.find(l=>l.id===lid);if(!log)return;dropLog(log);pushUndo(()=>putLog(log));render();toast('已刪除一筆評分')}
+
+let cfgT,stuT;
+function changeCfg(fn,rerender=true){fn(cls);clearTimeout(cfgT);const c=clone(cls);cfgT=setTimeout(()=>save('saveClass',c),400);pending||setSync();if(rerender)render();else renderHead()}
+function changeStudents(fn,rerender=true){fn();clearTimeout(stuT);const id=cls.id,list=clone(students);
+  stuT=setTimeout(()=>call('saveStudents',id,list).then(l=>{if(cls&&cls.id===id&&!document.activeElement?.closest('#v-roster')){students=l;render()}}).catch(()=>loadClass(id,true)),500);
+  if(rerender)render()}
+
+/* ================= 計分 ================= */
+const dayPts=(s,id)=>(s.logs||[]).filter(l=>l.studentId===id).reduce((a,l)=>a+(+l.points||0),0);
+const hasData=s=>s&&(Object.keys(s.att||{}).length||(s.logs||[]).length);
+function aggregate(from,to){
+  const rows={};studs().forEach(st=>rows[st.id]={st,c:{P:0,L:0,E:0,K:0,A:0},plus:0,minus:0,att:0,n:0});
+  const ss=Object.values(S).filter(s=>hasData(s)&&(!from||s.date>=from)&&(!to||s.date<=to)).sort((a,b)=>(b.date+pad(b.period)).localeCompare(a.date+pad(a.period)));
+  ss.forEach(s=>{for(const[k,v]of Object.entries(s.att||{})){const r=rows[k];if(r&&v in r.c){r.c[v]++;r.att+=+(cls.stPts?.[v]||0)}}
+    (s.logs||[]).forEach(l=>{const r=rows[l.studentId];if(!r)return;const p=+l.points||0;p>0?r.plus+=p:r.minus+=p;r.n++})});
+  const out=Object.values(rows).map(r=>{const m=ST.reduce((a,x)=>a+r.c[x.k],0);r.marked=m;r.rate=m?(r.c.P+r.c.L+r.c.E)/m:null;r.total=r.plus+r.minus+r.att;r.grade=Math.max(0,Math.min(100,(+cls.base||0)+r.total));return r});
+  return{rows:out,ss}}
+
+/* ================= 畫面 ================= */
+function renderHead(){
+  $('#clsSel').innerHTML=classes.length?classes.map(c=>`<option value="${esc(c.id)}"${cls&&c.id===cls.id?' selected':''}>${esc(c.name)}</option>`).join(''):'<option>尚無班級</option>';
+  document.title=(cls?cls.name+' ':'')+'點名簿';setSync()}
+function render(){renderHead();$('#undo').disabled=!undoStack.length;
+  if(view==='classes')return renderClasses();
+  if(!cls){document.querySelectorAll('#grid,#tbl,#studs').forEach(e=>e.innerHTML='');return}
+  if(view==='roll')renderRoll();else if(view==='stats')renderStats();else renderRoster()}
+$('#clsSel').onchange=e=>loadClass(e.target.value);
+
+function renderRoll(){
+  const s=sess(),list=studs();
+  $('#date').value=cur.date;$('#period').value=cur.period;
+  if(document.activeElement!==$('#topic'))$('#topic').value=s.topic||'';
+  const c={P:0,L:0,E:0,K:0,A:0};let un=0;list.forEach(st=>{const v=s.att[st.id];v in c?c[v]++:un++});
+  const m=list.length-un;
+  $('#sum').innerHTML=`<span class="pill rate">出席率 <b>${m?Math.round((c.P+c.L+c.E)/m*100)+'%':'—'}</b></span>`+ST.map(x=>`<span class="pill" style="--c:var(--${x.k})">${x.n} <b>${c[x.k]}</b></span>`).join('')+`<span class="pill">未點 <b>${un}</b></span><span class="pill">共 <b>${list.length}</b> 人</span>`;
+  if(loading){$('#grid').innerHTML='<div class="empty"><p class="hand">載入中…</p></div>';return}
+  if(!list.length){$('#grid').innerHTML=`<div class="empty"><p class="hand">${esc(cls.name)} 還沒有學生名單</p><p>到「名單與設定」貼上座號與姓名。</p><p><a class="btn pri" href="#roster">新增學生</a></p></div>`;return}
+  $('#grid').innerHTML=list.map(st=>{const v=s.att[st.id]||'';const p=dayPts(s,st.id);const last=[...s.logs].reverse().find(l=>l.studentId===st.id);
+    return`<div class="card" data-id="${esc(st.id)}" style="--c:${v?`var(--${v})`:'var(--line)'}">
+      <button class="who" data-a="open"><span class="no">${esc(st.no)}</span><span class="nm">${esc(st.name)}</span><span class="pts ${p>0?'up':p<0?'dn':'z'}">${p?fmt(p):'0'}</span></button>
+      <div class="chips">${ST.map(x=>`<button class="chip${v===x.k?' on':''}" data-a="st" data-k="${x.k}" style="--c:var(--${x.k})" aria-pressed="${v===x.k}">${x.n}</button>`).join('')}</div>
+      <div class="quick"><button data-a="q" data-p="1" aria-label="加 1 分">＋1</button><button data-a="q" data-p="-1" aria-label="扣 1 分">−1</button><span class="last">${last?esc(last.label)+' '+fmt(+last.points):'點姓名可選評分項目'}</span></div></div>`}).join('')}
+
+$('#grid').addEventListener('click',e=>{const b=e.target.closest('[data-a]');if(!b)return;const id=b.closest('.card').dataset.id;const st=stuById(id);if(!st)return;
+  if(b.dataset.a==='st'){const k=b.dataset.k;const was=sess().att[id];setAtt(key(),{[id]:was===k?'':k},`${st.name}：${was===k?'取消標記':STN[k]}`)}
+  else if(b.dataset.a==='q'){const p=+b.dataset.p;addLog(id,p>0?'表現加分':'表現扣分',p)}
+  else openStu(id)});
+
+for(let i=1;i<=10;i++)$('#period').insertAdjacentHTML('beforeend',`<option value="${i}">第 ${i} 節</option>`);
+$('#date').onchange=e=>{cur.date=e.target.value||today();render()};
+$('#period').onchange=e=>{cur.period=+e.target.value;render()};
+let topicT;$('#topic').oninput=e=>{const v=e.target.value,k=key(),id=cls.id;clearTimeout(topicT);topicT=setTimeout(()=>{const s=ensure(k);s.topic=v;save('setTopic',id,s.date,s.period,v)},600)};
+$('#allP').onclick=()=>{const s=sess();const ch={};studs().forEach(st=>{if(!s.att[st.id])ch[st.id]='P'});const n=Object.keys(ch).length;if(!n){toast('所有人都已點名',false);return}setAtt(key(),ch,`${n} 位標記為出席`)};
+
+/* ================= 學生視窗 ================= */
+let dlgStu=null;
+function openStu(id){const st=stuById(id);if(!st)return;dlgStu=id;const s=sess();const v=s.att[id];const logs=s.logs.filter(l=>l.studentId===id);
+  const r=aggregate().rows.find(x=>x.st.id===id);
+  $('#dlgIn').innerHTML=`<div class="dh"><span class="no">${esc(st.no)}</span><h2>${esc(st.name)}</h2><button class="x" data-c="close" aria-label="關閉">✕</button></div>
+  <div class="db">
+    <div class="note" style="margin:0">本節：${v?STN[v]:'未點名'} · 表現 ${fmt(dayPts(s,id))}　｜　累計：出席率 ${pct(r?.rate)} · 平時成績 ${r?r.grade:'—'}</div>
+    <div class="items">${(cls.items||[]).map((it,i)=>`<button class="it ${it.p>=0?'pos':'neg'}" data-i="${i}"><span>${esc(it.l)}</span><b>${fmt(+it.p||0)}</b></button>`).join('')}</div>
+    <form class="bar" id="custom" style="margin:0"><input class="in grow" id="cL" placeholder="自訂原因"><input class="in" id="cP" type="number" value="1" style="width:80px" aria-label="點數"><button class="btn">加入</button></form>
+    ${logs.length?`<ul class="logs">${logs.map(l=>`<li><time>${esc(l.time)}</time><span>${esc(l.label)}</span><b>${fmt(+l.points||0)}</b><button class="x" data-del="${esc(l.id)}" aria-label="刪除">✕</button></li>`).join('')}</ul>`:'<p class="note" style="margin:0">本節尚無評分紀錄</p>'}
+  </div>`;
+  if(!$('#dlg').open)$('#dlg').showModal()}
+$('#dlg').addEventListener('click',e=>{if(e.target===$('#dlg')){$('#dlg').close();return}
+  const t=e.target.closest('button');if(!t)return;
+  if(t.dataset.c==='close')$('#dlg').close();
+  else if(t.dataset.i!=null){const it=cls.items[+t.dataset.i];if(it)addLog(dlgStu,it.l,+it.p||0)}
+  else if(t.dataset.del){removeLog(t.dataset.del);openStu(dlgStu)}});
+$('#dlg').addEventListener('submit',e=>{e.preventDefault();const p=parseFloat($('#cP').value);if(!p){$('#cP').focus();return}addLog(dlgStu,$('#cL').value.trim()||'自訂評分',p)});
+$('#dlg').addEventListener('close',()=>{dlgStu=null});
+
+/* ================= 統計 ================= */
+const COLS=[['no','座號'],['name','姓名'],['P','出席'],['L','遲到'],['E','早退'],['K','請假'],['A','缺席'],['rate','出席率'],['plus','加分'],['minus','扣分'],['att','出缺勤分'],['total','總點數'],['grade','平時成績']];
+const val=(r,k)=>k==='no'?(parseFloat(r.st.no)||0):k==='name'?r.st.name:k in r.c?r.c[k]:r[k]??-1;
+function renderStats(){
+  const{rows,ss}=aggregate($('#from').value,$('#to').value);
+  const avg=rows.filter(r=>r.rate!=null);const tot=k=>rows.reduce((a,r)=>a+r.c[k],0);
+  $('#kpis').innerHTML=[['上課堂數',ss.length],['平均出席率',avg.length?pct(avg.reduce((a,r)=>a+r.rate,0)/avg.length):'—'],['遲到／早退',tot('L')+tot('E')+' 次'],['缺席',tot('A')+' 次'],['評分紀錄',rows.reduce((a,r)=>a+r.n,0)+' 筆']].map(([a,b])=>`<div class="kpi"><span>${a}</span><b>${b}</b></div>`).join('');
+  rows.sort((a,b)=>{const x=val(a,sortK),y=val(b,sortK);return(typeof x==='string'?x.localeCompare(y):x-y)*sortD});
+  $('#tbl').innerHTML=`<thead><tr>${COLS.map(([k,n])=>`<th data-k="${k}" class="${k===sortK?'sorted':''}">${n}${k===sortK?(sortD>0?' ↑':' ↓'):''}</th>`).join('')}</tr></thead><tbody>${rows.length?rows.map(r=>`<tr data-id="${esc(r.st.id)}"><td>${esc(r.st.no)}</td><td>${esc(r.st.name)}</td>${ST.map(x=>`<td>${r.c[x.k]||''}</td>`).join('')}<td class="${r.rate!=null&&r.rate<.8?'lo':''}">${pct(r.rate)}</td><td>${r.plus?'+'+r.plus:''}</td><td>${r.minus||''}</td><td>${r.att?fmt(r.att):''}</td><td>${fmt(r.total)}</td><td class="g ${r.grade<60?'lo':''}">${r.grade}</td></tr>`).join(''):`<tr><td colspan="13" style="text-align:center;color:var(--mute)">${loading?'載入中…':'尚無學生'}</td></tr>`}</tbody>`;
+  $('#legend').innerHTML=ST.map(x=>`<span><i style="background:var(--${x.k})"></i>${x.n}</span>`).join('');
+  const n=students.length;
+  $('#sessList').innerHTML=ss.length?ss.slice(0,40).map(s=>{const c={P:0,L:0,E:0,K:0,A:0};Object.values(s.att).forEach(v=>{if(v in c)c[v]++});const m=ST.reduce((a,x)=>a+c[x.k],0);
+    return`<div class="srow"><div>${esc(s.date.slice(5).replace('-','/'))} 第${esc(s.period)}節<small>${esc(s.topic||'')}</small></div><div class="track" title="${ST.map(x=>x.n+c[x.k]).join('、')}">${ST.map(x=>c[x.k]?`<i style="width:${c[x.k]/Math.max(n,m)*100}%;background:var(--${x.k})"></i>`:'').join('')}</div><div class="r">${m?Math.round((c.P+c.L+c.E)/m*100)+'%':'—'}</div></div>`}).join(''):'<p class="note">這段期間沒有紀錄</p>'}
+$('#tbl').addEventListener('click',e=>{const th=e.target.closest('th');if(th){const k=th.dataset.k;sortD=sortK===k?-sortD:(k==='no'||k==='name'?1:-1);sortK=k;renderStats();return}
+  const tr=e.target.closest('tr[data-id]');if(tr)openHistory(tr.dataset.id)});
+$('#from').onchange=$('#to').onchange=renderStats;
+$('#clrRange').onclick=()=>{$('#from').value='';$('#to').value='';renderStats()};
+function openHistory(id){const st=stuById(id);const ss=Object.values(S).filter(hasData).sort((a,b)=>(b.date+pad(b.period)).localeCompare(a.date+pad(a.period)));
+  const lines=ss.map(s=>{const v=s.att[id];const ls=s.logs.filter(l=>l.studentId===id);if(!v&&!ls.length)return'';
+    return`<li><time>${esc(s.date.slice(5))} 第${esc(s.period)}節</time><span>${v?`<b style="color:var(--${v})">${STN[v]}</b> `:''}${ls.map(l=>esc(l.label)+' '+fmt(+l.points||0)).join('、')}</span></li>`}).join('');
+  dlgStu=null;$('#dlgIn').innerHTML=`<div class="dh"><span class="no">${esc(st.no)}</span><h2>${esc(st.name)}</h2><button class="x" data-c="close" aria-label="關閉">✕</button></div><div class="db">${lines?`<ul class="logs">${lines}</ul>`:'<p class="note">尚無紀錄</p>'}</div>`;$('#dlg').showModal()}
+$('#copyTsv').onclick=async()=>{const{rows}=aggregate($('#from').value,$('#to').value);
+  const t=[COLS.map(c=>c[1]).join('\t'),...studs().map(st=>{const r=rows.find(x=>x.st.id===st.id);return[st.no,st.name,...ST.map(x=>r.c[x.k]),pct(r.rate),r.plus,r.minus,r.att,r.total,r.grade].join('\t')})].join('\n');
+  try{await navigator.clipboard.writeText(t);toast('已複製，可直接貼到 Excel 或 Google 試算表',false)}
+  catch(e){const ta=document.createElement('textarea');ta.value=t;document.body.appendChild(ta);ta.select();try{document.execCommand('copy');toast('已複製',false)}catch(_){toast('瀏覽器不允許複製',false)}ta.remove()}};
+
+/* ================= 名單與設定 ================= */
+function renderRoster(){
+  $('#cn').value=cls.name||'';$('#base').value=cls.base??80;
+  $('#stp').innerHTML=ST.map(x=>`<label style="--c:var(--${x.k})">${x.n}<input class="in" type="number" data-st="${x.k}" value="${+(cls.stPts?.[x.k]||0)}"></label>`).join('');
+  $('#items').innerHTML=(cls.items||[]).map((it,i)=>`<div class="row"><input class="in grow" data-il="${i}" value="${esc(it.l)}" aria-label="項目名稱"><input class="in pt-in" type="number" data-ip="${i}" value="${+it.p||0}" aria-label="點數"><button class="x" data-xi="${i}" aria-label="刪除">✕</button></div>`).join('')||'<p class="note">尚無項目</p>';
+  const L=studs();$('#cnt').textContent=`共 ${L.length} 人`;
+  $('#studs').innerHTML=loading?'<p class="note">載入中…</p>':L.map(st=>`<div class="row"><input class="in no-in" data-sn="${esc(st.id)}" value="${esc(st.no)}" aria-label="座號"><input class="in grow" data-sm="${esc(st.id)}" value="${esc(st.name)}" aria-label="姓名"><button class="x" data-xs="${esc(st.id)}" aria-label="刪除">✕</button></div>`).join('')||'<p class="note">名單是空的，請在下方貼上學生。</p>'}
+$('#cn').onchange=e=>{const v=e.target.value.trim();if(v)changeCfg(c=>{c.name=v},false)};
+$('#base').onchange=e=>changeCfg(c=>{c.base=Math.max(0,Math.min(100,+e.target.value||0))},false);
+$('#v-roster').addEventListener('change',e=>{const d=e.target.dataset;
+  if(d.st)changeCfg(c=>{c.stPts={...c.stPts,[d.st]:+e.target.value||0}},false);
+  else if(d.il)changeCfg(c=>{c.items[+d.il].l=e.target.value.trim()||'未命名'},false);
+  else if(d.ip)changeCfg(c=>{c.items[+d.ip].p=+e.target.value||0},false);
+  else if(d.sn||d.sm){const s=stuById(d.sn||d.sm);if(!s)return;changeStudents(()=>{if(d.sn)s.no=e.target.value.trim();else s.name=e.target.value.trim()||s.name},false)}});
+function armOrRun(b,run){if(!b.classList.contains('arm')){document.querySelectorAll('.x.arm').forEach(x=>{x.classList.remove('arm');x.textContent='✕'});b.classList.add('arm');b.textContent='確定？';return}run()}
+$('#v-roster').addEventListener('click',e=>{const b=e.target.closest('.x');if(!b)return;
+  armOrRun(b,()=>{if(b.dataset.xi!=null)changeCfg(c=>{c.items.splice(+b.dataset.xi,1)});else{const id=b.dataset.xs;changeStudents(()=>{students=students.filter(s=>s.id!==id)})}})});
+$('#addItem').onclick=()=>{const l=$('#newItem').value.trim();if(!l){$('#newItem').focus();return}changeCfg(c=>{c.items=[...(c.items||[]),{l,p:+$('#newItemP').value||0}]});$('#newItem').value=''};
+$('#addBulk').onclick=()=>{const lines=$('#bulk').value.split(/\n/).map(x=>x.trim()).filter(Boolean);if(!lines.length)return;
+  let n=students.length;const add=lines.map(x=>{const m=x.match(/^(\S+?)[\s,，\t]+(.+)$/);return m&&/^\d+$/.test(m[1])?{id:uid(),no:m[1],name:m[2].trim()}:{id:uid(),no:String(++n),name:x}});
+  changeStudents(()=>{students=students.concat(add)});$('#bulk').value='';toast(`已加入 ${add.length} 位學生`,false)};
+let wipeArm=false;$('#wipe').onclick=async()=>{if(!wipeArm){wipeArm=true;$('#wipe').textContent='再按一次確定清空';setTimeout(()=>{wipeArm=false;$('#wipe').textContent='清空本班紀錄'},4000);return}
+  wipeArm=false;$('#wipe').textContent='清空本班紀錄';try{await call('wipeRecords',cls.id);S={};undoStack.length=0;render();toast('已清空本班所有紀錄',false)}catch(e){}};
+
+/* ================= 班級管理 ================= */
+function renderClasses(){
+  $('#clsList').innerHTML=classes.length?classes.map(c=>`<div class="row"><button class="btn cl" data-go="${esc(c.id)}" style="border:0;justify-content:flex-start">${esc(c.name)}</button>${cls&&c.id===cls.id?'<span class="tag">目前</span>':''}<button class="x" data-xc="${esc(c.id)}" aria-label="刪除班級">✕</button></div>`).join(''):'<p class="note">還沒有班級，請先新增一個。</p>'}
+$('#clsList').addEventListener('click',e=>{const go=e.target.closest('[data-go]');if(go){loadClass(go.dataset.go);location.hash='#roll';return}
+  const b=e.target.closest('[data-xc]');if(!b)return;
+  armOrRun(b,async()=>{const id=b.dataset.xc;b.disabled=true;b.textContent='刪除中';
+    try{await call('deleteClass',id);classes=classes.filter(c=>c.id!==id);
+      if(cls&&cls.id===id){cls=null;students=[];S={};if(classes[0])await loadClass(classes[0].id)}
+      toast('已刪除班級',false)}catch(e){}render()})});
+$('#addCls').onclick=async()=>{const name=$('#newCls').value.trim();if(!name){$('#newCls').focus();return}
+  const src=$('#copyCfg').checked&&cls?cls:null;$('#addCls').disabled=true;
+  try{const c=await call('saveClass',{name,base:src?src.base:80,stPts:clone(src?src.stPts:DEF_ST),items:clone(src?src.items:DEF_ITEMS),order:classes.length+1});
+    classes.push(c);$('#newCls').value='';await loadClass(c.id);location.hash='#roster';toast(`已新增「${name}」，接著加入學生名單`,false)}
+  catch(e){}$('#addCls').disabled=false};
+
+/* ================= 路由與啟動 ================= */
+function route(){const h=location.hash.slice(1);view=['roll','stats','roster','classes'].includes(h)?h:'roll';
+  document.querySelectorAll('nav a').forEach(a=>a.classList.toggle('on',a.dataset.v===view));
+  document.querySelectorAll('.view').forEach(v=>v.classList.toggle('on',v.id==='v-'+view));render()}
+addEventListener('hashchange',route);route();boot();
+}
+</script>
+</body>
+</html>
