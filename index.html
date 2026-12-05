@@ -4,6 +4,10 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <title>班級點名簿</title>
+<script>
+/* ★ 把 Apps Script 部署後的「網頁應用程式」網址（結尾是 /exec）貼在這裡 */
+window.API_URL = 'https://script.google.com/a/macros/dcjh.tn.edu.tw/s/AKfycbyQPJGOu4Vh7DajDysm8Brc5C9CA8q8mxTUaKIcKYwwbv4yHsp9a81JpFMcQQAumyHv/exec';
+</script>
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=LXGW+WenKai+TC:wght@400;700&family=Noto+Sans+TC:wght@400;500;700&display=swap" rel="stylesheet">
@@ -207,10 +211,21 @@ dialog::backdrop{background:rgba(10,12,18,.5)}
       <button class="btn pri" id="addCls">新增班級</button>
     </div>
   </div>
+  <div class="panel" style="max-width:720px">
+    <h2>這台裝置</h2>
+    <p class="note">在公用電腦使用完畢，請清除密碼，下次需重新輸入。</p>
+    <button class="btn red" id="logout">清除密碼並登出</button>
+  </div>
 </section>
 </main>
 
 <dialog id="dlg"><div id="dlgIn"></div></dialog>
+<dialog id="keyDlg"><form class="db" id="keyForm" method="dialog">
+  <h2 style="margin:0">輸入存取密碼</h2>
+  <p class="note" id="keyMsg" style="margin:0">請輸入 Code.gs 裡設定的 API_KEY。密碼只會存在這台裝置的瀏覽器。</p>
+  <input class="in" id="keyIn" type="password" autocomplete="current-password" placeholder="密碼">
+  <div class="bar" style="margin:0"><button class="btn pri" value="ok">登入</button></div>
+</form></dialog>
 <div id="toast" role="status"><span id="toastT"></span><button id="toastU">復原</button></div>
 
 <script>
@@ -232,8 +247,9 @@ const pct=v=>v==null?'—':Math.round(v*100)+'%';
 const store={get:k=>{try{return localStorage.getItem(k)}catch(e){return null}},set:(k,v)=>{try{localStorage.setItem(k,v)}catch(e){}}};
 
 /* ================= 後端呼叫 ================= */
-const GAS=typeof google!=='undefined'&&google.script&&google.script.run;
-// 沒有 Apps Script 時（直接開啟這個檔案預覽）改用瀏覽器暫存模擬後端
+const API_URL=(window.API_URL||'').trim();
+const GAS=!!API_URL;
+// 還沒填 API_URL 時改用瀏覽器暫存模擬後端（預覽模式）
 const Mock=(()=>{const K='rollbook-preview';let T=null;try{T=JSON.parse(store.get(K))}catch(e){}
   T=T||{Classes:[],Students:[],Sessions:[],Attendance:[],Logs:[]};
   const sv=()=>store.set(K,JSON.stringify(T));const ok=x=>new Promise(r=>setTimeout(()=>r(clone(x)),80));
@@ -250,16 +266,24 @@ const Mock=(()=>{const K='rollbook-preview';let T=null;try{T=JSON.parse(store.ge
     deleteLog:lid=>{T.Logs=T.Logs.filter(x=>x.id!==lid);sv();return ok(true)},
     wipeRecords:id=>{['Sessions','Attendance','Logs'].forEach(k=>T[k]=T[k].filter(x=>x.classId!==id));sv();return ok(true)}
   }})();
-let pending=0,failed=false;
+let pending=0,failed=false,chain=Promise.resolve();
+const getKey=()=>store.get('rollbook-key')||'';
+async function remote(fn,args){
+  const r=await fetch(API_URL,{method:'POST',headers:{'Content-Type':'text/plain;charset=utf-8'},body:JSON.stringify({fn,args,key:getKey()})});
+  let j;try{j=await r.json()}catch(e){throw new Error('後端沒有回傳資料，請確認部署的存取權是「任何人」')}
+  if(!j.ok){if(String(j.error).startsWith('AUTH')){store.set('rollbook-key','');askKey('密碼錯誤，請重新輸入',true)}throw new Error(String(j.error).replace(/^AUTH:\s*/,''))}
+  return j.data}
+// 依序送出，確保同一位學生連續點擊時以最後一次為準
 function call(fn,...args){pending++;setSync();
-  const p=GAS?new Promise((res,rej)=>google.script.run.withSuccessHandler(res).withFailureHandler(rej)[fn](...args)):Mock[fn](...args);
-  return p.then(r=>{failed=false;return r},e=>{failed=true;toast('儲存失敗：'+((e&&e.message)||e),false);throw e}).finally(()=>{pending--;setSync()})}
+  const p=chain.then(()=>GAS?remote(fn,args):Mock[fn](...args));
+  chain=p.catch(()=>{});
+  return p.then(r=>{failed=false;return r},e=>{failed=true;toast('錯誤：'+((e&&e.message)||e),false);throw e}).finally(()=>{pending--;setSync()})}
 // 背景儲存；失敗時重新載入本班資料，避免畫面與試算表不一致
 const save=(fn,...a)=>call(fn,...a).catch(()=>cls&&loadClass(cls.id,true));
 function setSync(){const el=$('#sync');el.className='sync';
   if(failed){el.classList.add('err');el.textContent='儲存失敗';return}
   if(pending){el.classList.add('saving');el.textContent='儲存中…';return}
-  if(!GAS){el.classList.add('local');el.textContent='預覽模式（資料只存在此瀏覽器）';return}
+  if(!GAS){el.classList.add('local');el.textContent='預覽模式：尚未設定 API_URL';return}
   el.textContent='已同步到試算表'}
 
 /* ================= 狀態 ================= */
@@ -271,8 +295,16 @@ const sess=()=>S[key()]||{date:cur.date,period:cur.period,topic:'',att:{},logs:[
 const studs=()=>[...students].sort((a,b)=>(parseFloat(a.no)||1e9)-(parseFloat(b.no)||1e9)||String(a.no).localeCompare(String(b.no)));
 const stuById=id=>students.find(s=>s.id===id);
 
+let keyWait=null,keyResume=false;
+function askKey(msg,resume){if(resume)keyResume=true;$('#keyMsg').textContent=msg||'請輸入 Code.gs 裡設定的 API_KEY。密碼只會存在這台裝置的瀏覽器。';$('#keyIn').value='';
+  if(!$('#keyDlg').open)$('#keyDlg').showModal();return new Promise(r=>keyWait=r)}
+$('#keyForm').addEventListener('submit',e=>{e.preventDefault();const k=$('#keyIn').value.trim();if(!k){$('#keyIn').focus();return}
+  store.set('rollbook-key',k);$('#keyDlg').close();const w=keyWait;keyWait=null;if(w)w();
+  if(keyResume||!w){keyResume=false;cls?loadClass(cls.id,true):boot()}});
+$('#keyDlg').addEventListener('cancel',e=>e.preventDefault());
 async function boot(){
-  try{classes=await call('getClasses')}catch(e){classes=[]}
+  if(GAS&&!getKey())await askKey();
+  try{classes=await call('getClasses')}catch(e){if(!getKey())return;classes=[]}
   const last=store.get('rollbook-class');
   const c=classes.find(x=>x.id===last)||classes[0];
   if(c)await loadClass(c.id);else{loading=false;location.hash='#classes';render()}
@@ -445,6 +477,8 @@ $('#addCls').onclick=async()=>{const name=$('#newCls').value.trim();if(!name){$(
   try{const c=await call('saveClass',{name,base:src?src.base:80,stPts:clone(src?src.stPts:DEF_ST),items:clone(src?src.items:DEF_ITEMS),order:classes.length+1});
     classes.push(c);$('#newCls').value='';await loadClass(c.id);location.hash='#roster';toast(`已新增「${name}」，接著加入學生名單`,false)}
   catch(e){}$('#addCls').disabled=false};
+
+$('#logout').onclick=()=>{store.set('rollbook-key','');classes=[];cls=null;students=[];S={};render();if(GAS)askKey('已登出，請重新輸入密碼',true)};
 
 /* ================= 路由與啟動 ================= */
 function route(){const h=location.hash.slice(1);view=['roll','stats','roster','classes'].includes(h)?h:'roll';
