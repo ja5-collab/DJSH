@@ -156,7 +156,7 @@
 </div><!-- /teacher-view -->
 
 <script>
-// ★ 部署好「合併版」Apps Script 後，把網址（…/exec）貼在這裡（不要用分次版的網址）
+// ★ 部署好和這個網頁一起提供的 Apps Script（ASSIGNMENT 也是 'calc7'）後，把網址（…/exec）貼在這裡
 const SHEET_API_URL = "https://script.google.com/macros/s/AKfycbzPB8WwV-wSG5FeVM2iWmsiAkDIViwob6Tu6Og1CNoPs2e0i8rM1RErcqFBguBpC7gr/exec";
 const ASSIGNMENT = 'calc7';
 let cur = 1, busy = false;
@@ -167,38 +167,35 @@ const $ = id => document.getElementById(id);
    把學生的程式真的跑一遍：自動回答「詢問」（依問題文字判斷要給哪個數字），
    再檢查「說」出來的答案、用到的運算、迴圈與判斷，所以不同寫法只要結果對就能過。
    ===================================================================== */
-const TASK_IDS = [1, 2, 3, 4, 6];
-const LEVEL = { 1: '基礎', 2: '進階', 3: '基礎', 4: '進階', 6: '進階' };
+// 題號 10 是三數之和；題號 11 是密碼檢查（用新題號，舊題目的紀錄才不會混在一起）
+const TASK_IDS = [10, 1, 2, 4, 11];
 // 作業包含哪幾題（依顯示順序）
 const GROUPS = [
-  { name: '運算與判斷作業', ids: [1, 2, 3, 4, 6] }
+  { name: '運算與判斷作業', ids: [10, 1, 2, 4, 11] }
 ];
-// 各題配分：全部 5 題合計 100 分，進階題比基礎題重（要調整配分，改這裡）
-const POINTS = {
-  1: 17, 3: 17,                    // 基礎題 2 題 × 17 ＝ 34
-  2: 22, 4: 22, 6: 22              // 進階題 3 題 × 22 ＝ 66（合計 100）
-};
+// 各題配分：全部 5 題，每題 20 分，合計 100 分（要調整配分，改這裡）
+const POINTS = { 10: 20, 1: 20, 2: 20, 4: 20, 11: 20 };
 
 // 題目參數（要改題目數字，改這裡）
-const W_TASTE = 0.6, W_PRICE = 0.4, BUY_LINE = 3;   // 回購指數：美味 60%、價格滿意 40%，回購指數 ≥ 3 想回購
-const SECRET = 72;                                   // 心電感應的數字
+const W_TASTE = 0.6, W_PRICE = 0.4, BUY_LINE = 3;   // 回購指數：美味 60%、價格滿意 40%，回購指數 ≥ 3 想回購（條件寫「＞ 2」也算對）
+const PASSWORD = 1234;                               // 密碼檢查的正確密碼
 const rangeSum = n => { let s = 0; for (let i = 100; i <= n; i++) s += i; return s; };
 
-// 自動測試設定。calc：代入數字比對「說」出的答案；buy：回購判斷；guess：猜數字；fixed：不用輸入
+// 自動測試設定。calc：代入數字比對「說」出的答案；buy：回購判斷；pw：密碼檢查
 const SPEC = {
+  10: { type: 'calc', k: 3, f: a => a[0] + a[1] + a[2], data: [[3, 4, 8], [10, 20, 25], [7, 8, 8]], names: ['A', 'B', 'C'] },
   1: { type: 'calc', k: 3, f: a => (a[0] + a[1] + a[2]) / 3, tol: 0.051, data: [[3, 4, 8], [10, 20, 25], [7, 8, 8]], names: ['A', 'B', 'C'] },
-  2: { type: 'buy', data: [[4, 2], [2, 3], [3, 3]] },
-  3: { type: 'fixed', want: 24 },
+  2: { type: 'buy', data: [[4, 2], [3, 3], [2, 2]] },   // 3.2、3.0（剛好 3）、2.0（剛好 2）：條件寫「≥ 3」或「＞ 2」都能過
   4: { type: 'calc', k: 1, f: a => rangeSum(a[0]), data: [[105], [200]], varInit: 7, names: ['N'] },
-  6: { type: 'guess', data: [[SECRET], [10, SECRET], [10, 20]] }
+  11: { type: 'pw', data: [[PASSWORD], [1111], [4321]] }
 };
 
 const CRITERIA = {
+  10: ['取得 A、B、C 三個數（詢問並等待，或設定變數）', '用「＋」把三個數加起來', '用「說」顯示總和', '總和正確（3 組測試）'],
   1: ['取得 A、B、C 三個數（詢問並等待，或設定變數）', '先相加再除以 3（用到「＋」與「÷」）', '用「說」顯示平均數', '平均數正確（3 組測試）'],
-  2: ['用「詢問並等待」取得美味指數與價格滿意指數', `用加權計算回購指數（美味 × ${W_TASTE} ＋ 價格 × ${W_PRICE}）`, `用「如果…那麼…否則」判斷是否回購（≥ ${BUY_LINE} 想回購）`, '回購指數（說出或存進變數）與判斷結果正確（3 組測試）'],
-  3: ['有使用「×」乘法積木', '用變數儲存計算結果', '用「說」顯示結果', '結果正確（1×2×3×4＝24）'],
+  2: ['用「詢問並等待」取得美味指數與價格滿意指數', `用加權計算回購指數（美味 × ${W_TASTE} ＋ 價格 × ${W_PRICE}）`, `用「如果…那麼…否則」判斷是否回購（${BUY_LINE} 分以上想回購）`, '回購指數（說出或存進變數）與判斷結果正確（3 組測試）'],
   4: ['取得 N（詢問並等待，或設定變數）', '用迴圈重複計算（重複直到…，或重複 N−99 次）', '迴圈內累加：總和加上目前的數、目前的數加 1', '總和正確，且開始前有設初始值（多組測試）'],
-  6: [`把數字設為 ${SECRET}（存進變數）`, '用「詢問並等待」讓使用者猜，最多猜兩次', '用「如果…那麼…否則」比較猜的數字', '三種情況都正確（第一次猜中／第二次猜中／兩次都錯）']
+  11: [`把密碼設為 ${PASSWORD}（存進變數）`, '用「詢問並等待」讓使用者輸入一次密碼', '用「如果…那麼…否則」比較輸入的密碼（用「＝」）', '輸入對說「密碼正確」、輸入錯說「密碼錯誤」（3 組測試）']
 };
 
 const isBlk = b => !!b && typeof b === 'object' && !Array.isArray(b) && !!b.opcode;
@@ -238,7 +235,7 @@ function runProg(T, opt) {
   const tg = pickTarget(T);
   const S = { vars: {}, answer: '', says: [], asks: 0, askTexts: [], literalSets: [], setCount: {}, changed: {},
     consts: [], ops: {}, loops: 0, dynLoops: 0, ifRan: false, accum: {}, steps: 0, timedOut: false, overAsk: false, target: tg ? tg.name : null,
-    loopN: [], condConsts: [] };
+    loopN: [], condConsts: [], ran: {}, loopAsks: 0 };
   S.literalInputs = [];
   if (!tg) return S;
   const B = tg.blocks || {};
@@ -311,6 +308,7 @@ function runProg(T, opt) {
     while (id && isBlk(B[id])) {
       const b = B[id], i = b.inputs || {};
       tick();
+      S.ran[b.opcode] = 1;
       switch (b.opcode) {
         case 'control_repeat': {
           const n = Math.max(0, Math.round(toN(ev(i.TIMES))));
@@ -340,6 +338,7 @@ function runProg(T, opt) {
           const q = String(ev(i.QUESTION));
           S.askTexts.push(q);
           S.asks++;
+          if (loopDepth) S.loopAsks++;
           if (S.asks > maxAsks) { S.overAsk = true; throw STOP; }
           const a = opt.answerFn ? opt.answerFn(S.asks - 1, q) : '';
           S.answer = a == null ? '' : String(a);
@@ -419,7 +418,8 @@ function gradeTask(id, project) {
     }
     const inputsOk = viaAsk ? probe.asks >= spec.k : probe.literalInputs.length >= spec.k;
     const testsOk = tests.every(t => t.ok), said = probe.says.length > 0, o = probe.ops;
-    if (id === 1) checks = [inputsOk, o.operator_add && o.operator_divide, said, testsOk];
+    if (id === 10) checks = [inputsOk, !!o.operator_add, said, testsOk];
+    else if (id === 1) checks = [inputsOk, o.operator_add && o.operator_divide, said, testsOk];
     else checks = [inputsOk, probe.dynLoops > 0, Object.keys(probe.accum).length >= 2, testsOk];   // 第 4 題
   } else if (spec.type === 'buy') {
     spec.data.forEach((d, n) => {
@@ -437,26 +437,22 @@ function gradeTask(id, project) {
     });
     const w = (hasConst(probe, W_TASTE) && hasConst(probe, W_PRICE)) || (hasConst(probe, W_TASTE * 100) && hasConst(probe, W_PRICE * 100));
     checks = [probe.asks >= 2, w, probe.ifRan, tests.every(t => t.ok)];
-  } else if (spec.type === 'guess') {
+  } else if (spec.type === 'pw') {
+    // 密碼檢查：只問一次，對的說「密碼正確」，錯的說「密碼錯誤」
     spec.data.forEach((d, n) => {
       const r = runProg(T, { answerFn: i => d[i] == null ? -999 : d[i], maxAsks: 3 });
       if (n === 0) probe = r;
       timedOut = timedOut || r.timedOut;
       const txt = normT(r.says.join('|'));
-      const gotKnow = /你懂我/.test(txt), gotNot = /猜不透/.test(txt);
-      const ok = !r.overAsk && r.asks === d.length && (n < 2 ? gotKnow && !gotNot : gotNot && !gotKnow);
-      tests.push({ title: ['測試 1：第一次就猜中', '測試 2：第二次才猜中', '測試 3：兩次都猜錯'][n], ok,
-        lines: [`依序輸入：${d.join('、')}`, `程式詢問了 ${r.overAsk ? '3 次以上' : r.asks + ' 次'}（應該 ${d.length} 次）`, sayLine(r), `應該說：${n < 2 ? '你懂我！' : '你猜不透我！'}`] });
+      const gotWrong = /錯誤|不正確/.test(txt), gotRight = /正確/.test(txt.replace(/不正確/g, ''));
+      const right = d[0] === PASSWORD;
+      const ok = r.asks === 1 && (right ? gotRight && !gotWrong : gotWrong && !gotRight);
+      tests.push({ title: right ? `測試 ${n + 1}：輸入正確密碼` : `測試 ${n + 1}：輸入錯誤密碼`, ok,
+        lines: [`輸入：${d[0]}`, sayLine(r), `應該說：${right ? '密碼正確' : '密碼錯誤'}`],
+        why: r.asks === 0 ? '要用「詢問並等待」讓使用者輸入密碼' : r.asks > 1 ? '只要詢問一次就好' : '' });
     });
-    const r3 = runProg(T, { answerFn: () => -999, maxAsks: 3 });
-    checks = [probe.literalSets.some(s => s.v === SECRET) || hasConst(probe, SECRET),
-      probe.asks >= 1 && !r3.overAsk && r3.asks === 2, probe.ifRan, tests.every(t => t.ok)];
-  } else {
-    probe = runProg(T, {});
-    timedOut = probe.timedOut;
-    const ok = hitNum(probe, spec.want);
-    tests.push({ title: '執行結果', ok, lines: [sayLine(probe), `正確答案：${spec.want}`] });
-    checks = [!!probe.ops.operator_multiply, Object.keys(probe.setCount).length > 0 || Object.keys(probe.changed).length > 0, probe.says.length > 0, ok];
+    checks = [probe.literalSets.some(s => s.v === PASSWORD) || hasConst(probe, PASSWORD),
+      probe.asks === 1, !!(probe.ran.control_if_else && probe.ops.operator_equals), tests.every(t => t.ok)];
   }
   checks = checks.map(Boolean);
   const passed = checks.filter(Boolean).length;
@@ -475,44 +471,22 @@ const groupMax = gi => GROUPS[gi].ids.reduce((s, id) => s + POINTS[id], 0);
 const localNo = id => GROUPS[groupOf(id)].ids.indexOf(id) + 1;   // 在作業裡是第幾題
 
 // ---------- 題目說明（要改文字，改這裡；評分用的數字在上面評分核心裡） ----------
+// 每題 = 一段清楚的敘述 + 一個範例
+const exBox = (input, output) => `<div class="mt-3 bg-white border border-indigo-200 rounded-lg p-2.5 text-xs">
+      <div class="font-bold text-indigo-700 mb-1">範例</div>
+      <div><span class="text-slate-500">輸入：</span>${input}</div>
+      <div><span class="text-slate-500">結果：</span>${output}</div></div>`;
 const TASKS = {
-  1: { short: '三數平均', desc: `<p class="mb-1 font-bold">求 A、B、C 三個數的平均數。</p>
-      <ul class="list-disc list-inside space-y-1 text-xs">
-      <li>用「詢問並等待」問 3 次，把 A、B、C 分別存進變數</li>
-      <li>平均數 ＝（A ＋ B ＋ C）÷ 3，要先加完再除（注意積木的包法）</li>
-      <li>用「說」積木顯示平均數</li></ul>` },
-  2: { short: '回購指數', desc: `<p class="mb-1 font-bold">將輸入的各項指數換算為回購指數，挑選某項食物判斷你是否想要回購。</p>
-      <ul class="list-disc list-inside space-y-1 text-xs">
-      <li>指數評分為 1～5 分：美味指數占 ${W_TASTE * 100}％、價格滿意指數占 ${W_PRICE * 100}％</li>
-      <li>回購指數 ＝ 美味指數 × ${W_TASTE} ＋ 價格滿意指數 × ${W_PRICE}，存進變數「回購指數」（要用「說」顯示也可以）</li>
-      <li>回購指數 ${BUY_LINE} 分（含）以上視為想要回購：用「如果…那麼…否則」說出「想要回購」或「不想回購」</li></ul>` },
-  3: { short: '1×2×3×4', desc: `<p class="mb-1 font-bold">試計算 1 × 2 × 3 × 4 的值。</p>
-      <ul class="list-disc list-inside space-y-1 text-xs">
-      <li>用變數（例如「積」）存放計算結果，可以用「×」積木串起來，或用迴圈一個一個乘</li>
-      <li>用「說」積木顯示結果（答案是 24）</li>
-      <li>不要直接說 24，要讓程式自己算出來</li></ul>` },
-  4: { short: '100＋…＋N', desc: `<p class="mb-1 font-bold">試計算 100 ＋ 101 ＋ ⋯⋯ ＋ N 的值（設定 N 大於 100）。</p>
-      <ul class="list-disc list-inside space-y-1 text-xs">
-      <li>取得 N（詢問並等待，或設定變數）</li>
-      <li>開始前先設：「總和」＝ 0、「目前的數」＝ 100</li>
-      <li>重複直到 目前的數 ＞ N：總和 增加 目前的數，目前的數 增加 1</li>
-      <li>最後用「說」顯示總和</li></ul>` },
-  6: { short: '心電感應', desc: `<p class="mb-1 font-bold">設計一個心電感應的猜數字遊戲：電腦心裡想著一個數字 ${SECRET}，使用者最多有兩次機會猜中。</p>
-      <ol class="list-decimal list-inside space-y-1 text-xs">
-      <li>開始時用「變數 數字 設為 ${SECRET}」設定初始值</li>
-      <li>用「詢問並等待」讓使用者輸入第一次猜的數字</li>
-      <li>猜對（答案 ＝ 數字）：用「說」積木說出「你懂我！」，程式結束，不再詢問</li>
-      <li>猜錯：再用「詢問並等待」讓使用者猜第二次（只能再猜一次）</li>
-      <li>第二次猜對：說出「你懂我！」；第二次也猜錯：說出「你猜不透我！」</li></ol>
-      <p class="mt-2 mb-1 font-bold text-xs">系統會用下面三種情況測試：</p>
-      <table class="text-xs w-full border border-slate-200 bg-white rounded">
-      <tr class="bg-slate-100"><th class="p-1.5 text-left">情況</th><th class="p-1.5 text-left">依序輸入</th><th class="p-1.5 text-left">應該詢問</th><th class="p-1.5 text-left">最後要說</th></tr>
-      <tr class="border-t"><td class="p-1.5">第一次就猜中</td><td class="p-1.5">${SECRET}</td><td class="p-1.5">1 次</td><td class="p-1.5">你懂我！</td></tr>
-      <tr class="border-t"><td class="p-1.5">第二次才猜中</td><td class="p-1.5">10、${SECRET}</td><td class="p-1.5">2 次</td><td class="p-1.5">你懂我！</td></tr>
-      <tr class="border-t"><td class="p-1.5">兩次都猜錯</td><td class="p-1.5">10、20</td><td class="p-1.5">2 次</td><td class="p-1.5">你猜不透我！</td></tr></table>
-      <ul class="list-disc list-inside space-y-1 text-xs mt-2 text-slate-500">
-      <li>訊息文字要包含「你懂我」或「猜不透」，標點符號不影響</li>
-      <li>第一次猜錯時可以提示「再猜一次」，但不要說「你猜不透我！」（還有第二次機會）</li></ul>` }
+  10: { short: '三數之和', desc: `<p>用「詢問並等待」依序輸入 A、B、C 三個數，把三個數相加，再用「說」顯示總和。</p>`
+      + exBox('2、5、9', '說出 16（2 ＋ 5 ＋ 9 ＝ 16）') },
+  1: { short: '三數平均', desc: `<p>用「詢問並等待」依序輸入 A、B、C 三個數，先把三個數相加，再除以 3，用「說」顯示平均數。</p>`
+      + exBox('4、5、9', '說出 6（（4 ＋ 5 ＋ 9）÷ 3 ＝ 6）') },
+  2: { short: '回購指數', desc: `<p>用「詢問並等待」輸入某項食物的美味指數和價格滿意指數（1～5 分），算出 回購指數 ＝ 美味指數 × ${W_TASTE} ＋ 價格滿意指數 × ${W_PRICE}；回購指數 ${BUY_LINE} 分（含）以上就說「想要回購」，否則說「不想回購」。</p>`
+      + exBox('美味指數 3、價格滿意指數 3', `回購指數 ＝ 3 × ${W_TASTE} ＋ 3 × ${W_PRICE} ＝ 3，剛好 ${BUY_LINE} 分也算，說出「想要回購」`) },
+  4: { short: '100＋…＋N', desc: `<p>用「詢問並等待」輸入一個大於 100 的數 N，用「重複直到」計算 100 ＋ 101 ＋ ⋯ ＋ N 的總和，再用「說」顯示總和。</p>`
+      + exBox('103', '說出 406（100 ＋ 101 ＋ 102 ＋ 103 ＝ 406）') },
+  11: { short: '密碼檢查', desc: `<p>先把變數「密碼」設為 ${PASSWORD}。用「詢問並等待」讓使用者輸入一次密碼，再用「如果…那麼…否則」判斷：輸入的和密碼一樣就說「密碼正確」，不一樣就說「密碼錯誤」。</p>`
+      + exBox('5678', `和密碼 ${PASSWORD} 不一樣，說出「密碼錯誤」`) }
 };
 
 // ---------- 檢測項目說明（點擊彈窗） ----------
@@ -531,6 +505,12 @@ const lbl = t => ['label', t, 0];
 const ANS = '( 詢問的答案 )';
 
 const HINTS = {
+  10: [
+    { tip: '用「詢問並等待」問 3 次，每問完一次就把「詢問的答案」存進變數（下一次詢問會蓋掉答案）。', good: [ask('A 是多少?'), setv('A', ANS), ask('B 是多少?'), setv('B', ANS), ask('C 是多少?'), setv('C', ANS)], bad: [ask('請輸入三個數'), setv('A', ANS)] },
+    { tip: '「＋」積木一次只能加兩個數，所以要把一個「＋」放進另一個「＋」裡面。', good: [setv('總和', '( ( A + B ) + C )')], bad: [setv('總和', '( A + B )'), lbl('（少加了 C）')] },
+    { tip: '算出總和後，用「說」積木顯示出來，系統才抓得到答案。', good: [setv('總和', '( ( A + B ) + C )'), say('( 總和 )')], bad: [setv('總和', '( ( A + B ) + C )')] },
+    { tip: '三個數都要加到，而且要用變數裡的數字，不要直接寫答案。',
+      good: [flagB(), ask('A 是多少?'), setv('A', ANS), ask('B 是多少?'), setv('B', ANS), ask('C 是多少?'), setv('C', ANS), say('( ( A + B ) + C )')], bad: [say('( ( A + B ) × C )'), lbl('（用錯運算）')] }],
   1: [
     { tip: '用「詢問並等待」問 3 次，每問完一次就把「詢問的答案」存進變數（下一次詢問會蓋掉答案）。', good: [ask('A 是多少?'), setv('A', ANS), ask('B 是多少?'), setv('B', ANS), ask('C 是多少?'), setv('C', ANS)], bad: [ask('請輸入三個數'), setv('A', ANS)] },
     { tip: '先把三個數加起來，再整個除以 3。積木要「加法包在除法裡面」。', good: [setv('平均', '( ( ( A + B ) + C ) ÷ 3 )')], bad: [setv('平均', '( ( A + B ) + ( C ÷ 3 ) )'), lbl('（只有 C 被除以 3）')] },
@@ -540,17 +520,11 @@ const HINTS = {
   2: [
     { tip: '問題文字要寫出「美味」或「價格」，系統才知道哪一個是哪一個。也可以先問要評哪一項食物。', good: [ask('你想評哪一項食物?'), setv('食物', ANS), ask('美味指數(1~5)?'), setv('美味', ANS), ask('價格滿意指數(1~5)?'), setv('價格', ANS)], bad: [ask('請輸入兩個分數'), setv('美味', ANS)] },
     { tip: `美味占 ${W_TASTE * 100}%、價格滿意占 ${W_PRICE * 100}%，所以是「美味 × ${W_TASTE} ＋ 價格 × ${W_PRICE}」。`, good: [setv('回購指數', `( ( 美味 × ${W_TASTE} ) + ( 價格 × ${W_PRICE} ) )`)], bad: [setv('回購指數', '( ( 美味 + 價格 ) ÷ 2 )')] },
-    { tip: `「${BUY_LINE} 分視為想要回購」，所以剛好 ${BUY_LINE} 分也算。Scratch 沒有「≥」，可以寫「回購指數 ＞ 2.99」或「不成立（回購指數 ＜ ${BUY_LINE}）」。`,
-      good: [iff(`< 不成立 < 回購指數 < ${BUY_LINE} > >`), say('我想要回購！', 1), els(), say('我不想回購', 1)], bad: [iff(`< 回購指數 > ${BUY_LINE} >`), say('我想要回購！', 1), lbl(`（剛好 ${BUY_LINE} 分會被判成不回購）`)] },
+    { tip: `「${BUY_LINE} 分（含）以上想要回購」，剛好 ${BUY_LINE} 分也算。Scratch 沒有「≥」，可以寫「回購指數 ＞ 2」或「不成立（回購指數 ＜ ${BUY_LINE}）」。`,
+      good: [iff(`< 回購指數 > 2 >`), say('我想要回購！', 1), els(), say('我不想回購', 1)], bad: [iff(`< 回購指數 > ${BUY_LINE} >`), say('我想要回購！', 1), els(), say('我不想回購', 1), lbl(`（剛好 ${BUY_LINE} 分會被判成不回購）`)] },
     { tip: '回購指數要算對（存進變數或說出來都可以），並說出想不想回購（不想回購的句子請包含「不」字）。',
-      good: [setv('回購指數', `( ( 美味 × ${W_TASTE} ) + ( 價格 × ${W_PRICE} ) )`), iff(`< 不成立 < 回購指數 < ${BUY_LINE} > >`), say('我想要回購！', 1), els(), say('我不想回購', 1)],
-      bad: [setv('回購指數', '( ( 美味 + 價格 ) ÷ 2 )'), iff(`< 不成立 < 回購指數 < ${BUY_LINE} > >`), say('我想要回購！', 1), els(), say('我不想回購', 1), lbl('（回購指數算錯）')] }],
-  3: [
-    { tip: '用「×」運算積木來計算。', good: [setv('積', '( ( ( 1 × 2 ) × 3 ) × 4 )')], bad: [setv('積', '( 1 + 2 + 3 + 4 )')] },
-    { tip: '把計算結果存進變數（例如「積」），再把變數說出來。', good: [setv('積', '( ( ( 1 × 2 ) × 3 ) × 4 )'), say('( 積 )')], bad: [say('24')] },
-    { tip: '用「說」積木把結果顯示出來。', good: [say('( 積 )')], bad: [setv('積', '( ( ( 1 × 2 ) × 3 ) × 4 )')] },
-    { tip: '也可以用迴圈：積從 1 開始，數從 1 開始，重複 4 次（積 ＝ 積 × 數、數 增加 1）。',
-      good: [flagB(), setv('積', 1), setv('數', 1), rp(4), setv('積', '( 積 × 數 )', 1), chg('數', 1, 1), say('( 積 )')], bad: [setv('積', 0), rp(4), setv('積', '( 積 × 數 )', 1), lbl('（積從 0 開始，乘多少都是 0）')] }],
+      good: [setv('回購指數', `( ( 美味 × ${W_TASTE} ) + ( 價格 × ${W_PRICE} ) )`), iff(`< 回購指數 > 2 >`), say('我想要回購！', 1), els(), say('我不想回購', 1)],
+      bad: [setv('回購指數', '( ( 美味 + 價格 ) ÷ 2 )'), iff(`< 回購指數 > 2 >`), say('我想要回購！', 1), els(), say('我不想回購', 1), lbl('（回購指數算錯）')] }],
   4: [
     { tip: '用「詢問並等待」取得 N，或直接「變數 N 設為 105」。', good: [ask('N 是多少?(大於 100)'), setv('N', ANS)], bad: [ru('< 目前的數 > 105 >')] },
     { tip: '不知道要重複幾次，但知道「目前的數超過 N 就停」，用「重複直到」最方便。', good: [ru('< 目前的數 > N >'), chg('總和', '( 目前的數 )', 1), chg('目前的數', 1, 1)], bad: [chg('總和', 100), chg('總和', 101)] },
@@ -558,15 +532,13 @@ const HINTS = {
     { tip: '開始前一定要設初始值：總和＝0、目前的數＝100，不然第二次執行會接著上一次的結果繼續加。',
       good: [flagB(), ask('N 是多少?'), setv('N', ANS), setv('總和', 0), setv('目前的數', 100), ru('< 目前的數 > N >'), chg('總和', '( 目前的數 )', 1), chg('目前的數', 1, 1), say('( 總和 )')],
       bad: [ask('N 是多少?'), setv('N', ANS), ru('< 目前的數 > N >'), chg('總和', '( 目前的數 )', 1), chg('目前的數', 1, 1)] }],
-  6: [
-    { tip: `一開始先「變數 數字 設為 ${SECRET}」，之後拿使用者輸入的答案和它比較。`, good: [setv('數字', SECRET)], bad: [lbl(`（沒有變數，直接在每個判斷裡寫 ${SECRET} 也會被接受，但用變數比較好改）`)] },
-    { tip: '第一次猜錯時，才在「否則」裡面再詢問一次；猜對就不用再問。最多只能問兩次。', good: [ask('猜猜我心裡的數字'), iff(`< 詢問的答案 = 數字 >`), say('你懂我！', 1), els(), ask('再猜一次', 1)], bad: [ask('猜猜我心裡的數字'), ask('再猜一次'), lbl('（不管對錯都問兩次）')] },
-    { tip: '用「如果…那麼…否則」比較「詢問的答案」和「數字」是否相等。第二次的判斷要放在第一次的「否則」裡面。',
-      good: [iff('< 詢問的答案 = 數字 >'), say('你懂我！', 1), els(), ask('再猜一次', 1), iff('< 詢問的答案 = 數字 >', 1), say('你懂我！', 2), els(1), say('你猜不透我！', 2)],
-      bad: [iff('< 詢問的答案 = 數字 >'), say('你懂我！', 1), els(), say('你猜不透我！', 1), lbl('（猜錯沒有第二次機會）')] },
-    { tip: '想一想三種情況：第一次就猜中（只問一次，說「你懂我！」）、第二次才猜中（說「你懂我！」）、兩次都錯（說「你猜不透我！」）。',
-      good: [flagB(), setv('數字', SECRET), ask('猜猜我心裡的數字'), iff('< 詢問的答案 = 數字 >'), say('你懂我！', 1), els(), ask('再猜一次', 1), iff('< 詢問的答案 = 數字 >', 1), say('你懂我！', 2), els(1), say('你猜不透我！', 2)],
-      bad: [flagB(), setv('數字', SECRET), ask('猜猜我心裡的數字'), iff('< 詢問的答案 = 數字 >'), say('你懂我！', 1), els(), ask('再猜一次', 1), say('你猜不透我！', 1), lbl('（第二次就算猜對也說猜不透）')] }]
+  11: [
+    { tip: `一開始先「變數 密碼 設為 ${PASSWORD}」，之後拿使用者輸入的答案和它比較。`, good: [setv('密碼', PASSWORD)], bad: [lbl(`（沒有變數，直接在條件裡寫 ${PASSWORD} 也會被接受，但用變數比較好改）`)] },
+    { tip: '用「詢問並等待」讓使用者輸入密碼，只要問一次。', good: [ask('請輸入密碼')], bad: [ask('請輸入密碼'), ask('再輸入一次'), lbl('（問了兩次）')] },
+    { tip: '用「如果…那麼…否則」比較「詢問的答案」和「密碼」是否相等。', good: [iff('< 詢問的答案 = 密碼 >'), say('密碼正確', 1), els(), say('密碼錯誤', 1)], bad: [iff('< 詢問的答案 = 密碼 >'), say('密碼正確', 1), lbl('（沒有「否則」，輸入錯誤時什麼都沒說）')] },
+    { tip: '輸入對說「密碼正確」，輸入錯說「密碼錯誤」，兩句話放在不同的分支裡。',
+      good: [flagB(), setv('密碼', PASSWORD), ask('請輸入密碼'), iff('< 詢問的答案 = 密碼 >'), say('密碼正確', 1), els(), say('密碼錯誤', 1)],
+      bad: [flagB(), setv('密碼', PASSWORD), ask('請輸入密碼'), iff('< 詢問的答案 = 密碼 >'), say('密碼錯誤', 1), els(), say('密碼正確', 1), lbl('（兩句話放反了）')] }]
 };
 
 function hintBlocks(list) {
@@ -615,9 +587,6 @@ function idError() {
 }
 const student = () => ({ className: $('cls').value.trim(), seatNo: $('seat').value.trim(), studentName: $('name').value.trim() });
 
-const levelTag = id => LEVEL[id] === '基礎'
-  ? '<span class="text-[11px] font-bold px-1.5 py-0.5 rounded bg-sky-100 text-sky-700">基礎</span>'
-  : '<span class="text-[11px] font-bold px-1.5 py-0.5 rounded bg-fuchsia-100 text-fuchsia-700">進階</span>';
 
 function buildGroups() {
   // 只有一份作業時，不顯示切換按鈕
@@ -629,7 +598,7 @@ function buildGroups() {
 }
 function buildTabs() {
   $('tabs').innerHTML = gIds().map(id => `<button id="tab${id}" onclick="switchTask(${id})" class="text-left p-3 rounded-2xl bg-white border-2 shadow-sm">
-    <div class="flex items-center gap-1.5 mb-0.5">${levelTag(id)}<b class="text-sm">${localNo(id)}. ${TASKS[id].short}</b></div>
+    <div class="flex items-center gap-1.5 mb-0.5"><b class="text-sm">${localNo(id)}. ${TASKS[id].short}</b></div>
     <div class="text-xs text-slate-500">${POINTS[id]} 分｜<b id="st${id}">未繳交</b></div></button>`).join('');
   $('groupLabel').innerText = GROUPS.length > 1 ? GROUPS[curGroup].name : '';
   $('maxTotal').innerText = groupMax(curGroup);
@@ -669,7 +638,7 @@ function switchTask(id) {
     $('tab' + t).classList.toggle('border-indigo-500', t === id);
     $('tab' + t).classList.toggle('border-transparent', t !== id);
   });
-  $('ttitle').innerHTML = `${levelTag(id)} ${GROUPS[groupOf(id)].name}・第 ${localNo(id)} 題｜${TASKS[id].short}（${POINTS[id]} 分）`;
+  $('ttitle').innerHTML = `${GROUPS[groupOf(id)].name}・第 ${localNo(id)} 題｜${TASKS[id].short}（${POINTS[id]} 分）`;
   $('tdesc').innerHTML = TASKS[id].desc;
   refresh();
 }
@@ -973,7 +942,7 @@ function teacherRender() {
         return `<td class="py-3 px-3 text-center" title="${tip}"><span class="inline-block px-2.5 py-1 rounded-lg font-bold whitespace-nowrap ${full ? 'bg-emerald-500/15 text-emerald-400 border border-emerald-500/30' : 'bg-amber-500/15 text-amber-400 border border-amber-500/30'}">${full ? '✔ ' : ''}${sc} 分</span></td>`;
       }).join('');
       return `<tr class="hover:bg-slate-800/40 transition">
-        <td class="py-3 px-4 font-bold text-white whitespace-nowrap sticky left-0 bg-slate-900 z-10 w-36 min-w-[9rem]">第 ${localNo(id)} 題<span class="ml-1 text-[11px] font-semibold ${LEVEL[id] === '基礎' ? 'text-sky-400' : 'text-fuchsia-400'}">${LEVEL[id]}・${max} 分</span><br><span class="font-normal text-[11px] text-slate-400">${esc(TASKS[id].short)}</span></td>
+        <td class="py-3 px-4 font-bold text-white whitespace-nowrap sticky left-0 bg-slate-900 z-10 w-36 min-w-[9rem]">第 ${localNo(id)} 題<span class="ml-1 text-[11px] font-semibold text-slate-400">${max} 分</span><br><span class="font-normal text-[11px] text-slate-400">${esc(TASKS[id].short)}</span></td>
         <td class="py-3 px-3 text-center whitespace-nowrap sticky left-[9rem] bg-slate-900 z-10">
           <div class="font-black text-base ${submitted ? 'text-amber-400' : 'text-slate-600'}">${submitted} / ${names.length}</div>
           <div class="text-[11px] text-emerald-400">平均 ${avg} 分</div></td>
