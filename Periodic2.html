@@ -20,7 +20,7 @@
     <p class="text-xl mt-3 text-orange-50">Scratch 程式設計：星星三角形</p>
     <div class="mt-10 grid grid-cols-2 gap-4 max-w-md">
       <div class="bg-white/15 rounded-2xl p-5"><div class="text-sm text-orange-50">作答時間</div><div class="text-3xl font-black"><span id="lblMin">30</span> 分鐘</div></div>
-      <div class="bg-white/15 rounded-2xl p-5"><div class="text-sm text-orange-50">題數</div><div class="text-3xl font-black"><span id="lblCnt">3</span> 題</div></div>
+      <div class="bg-white/15 rounded-2xl p-5"><div class="text-sm text-orange-50">題數</div><div class="text-3xl font-black"><span id="lblCnt">2</span> 題</div></div>
     </div>
     <ul class="mt-8 space-y-3 text-lg">
       <li>⏱ 按下「開始測驗」後立即開始計時（填寫班級、座號、姓名也算在作答時間內）</li>
@@ -79,7 +79,7 @@
     <p id="loginErr" class="text-sm text-rose-500 font-bold mt-2 min-h-[1.25rem]">請先填寫班級、座號、姓名並按「確認身分」，確認後才可以繳交。</p>
   </div>
 
-  <div id="tabs" class="grid grid-cols-1 sm:grid-cols-3 gap-3 mb-5"></div>
+  <div id="tabs" class="grid grid-cols-1 sm:grid-cols-2 gap-3 mb-5"></div>
 
   <div class="max-w-3xl mx-auto">
       <div class="bg-white rounded-2xl p-5 shadow-sm border">
@@ -144,7 +144,7 @@
         <h2 class="text-sm font-bold text-slate-200">各題繳交狀況與得分（每人每題取最新一次繳交）</h2>
         <input id="t-filter" type="text" placeholder="搜尋班級、座號或姓名" class="bg-slate-950 border border-slate-800 text-xs text-white px-3 py-1.5 rounded-lg focus:outline-none focus:border-amber-500 w-44" oninput="teacherRender()">
       </div>
-      <p class="text-[11px] text-slate-500 mb-3">共 3 題、100 分（30、30、40），各題依檢測項目通過比例給分。綠色 = 該題滿分；黃色 = 已繳交但未滿分（滑鼠移上去看未通過項目）；— = 尚未繳交。「繳交人數」以全班已有紀錄的學生為基準，不受搜尋影響。學生以「班級＋座號＋姓名」辨識。</p>
+      <p class="text-[11px] text-slate-500 mb-3">共 2 題、100 分（40、60），各題依檢測項目通過比例給分。綠色 = 該題滿分；黃色 = 已繳交但未滿分（滑鼠移上去看未通過項目）；— = 尚未繳交。「繳交人數」以全班已有紀錄的學生為基準，不受搜尋影響。學生以「班級＋座號＋姓名」辨識。</p>
       <div class="overflow-x-auto">
         <table class="w-full text-left text-xs text-slate-200">
           <thead id="t-thead" class="bg-slate-950 text-slate-400 text-[11px] border-b border-slate-800"></thead>
@@ -180,8 +180,8 @@ let cur = 1, busy = false;
 const $ = id => document.getElementById(id);
 
 // ---------- 題目設定（只留畫面說明會用到的數字；評分全部在 Apps Script） ----------
-const TASK_IDS = [1, 2, 3];
-const POINTS = { 1: 30, 2: 30, 3: 40 };   // 合計 100 分
+const TASK_IDS = [1, 3];   // 原第 2 題（倒直角三角形）已拿掉；內部題號 3（正三角形）在畫面上顯示為第 2 題
+const POINTS = { 1: 40, 3: 60 };   // 合計 100 分
 const SIDE = 40, GAP_X = 50, GAP_Y = 43, MIN_K = 2, MAX_K = 4;
 const toN = x => { if (x === true) return 1; const n = Number(x); return (x === '' || x == null || isNaN(n)) ? 0 : n; };
 
@@ -189,9 +189,7 @@ const toN = x => { if (x === true) return 1; const n = Number(x); return (x === 
 const TASKS = {
   1: { short: '直角三角形', title: `第 1 題｜星星排成直角三角形（${POINTS[1]} 分）`,
     desc: `<p class="font-bold">把星星排成直角三角形：第 1 層 1 顆，每往下一層多 1 顆。</p>` },
-  2: { short: '倒直角三角形', title: `第 2 題｜星星排成倒過來的直角三角形（${POINTS[2]} 分）`,
-    desc: `<p class="font-bold">把星星排成倒過來的直角三角形：每往下一層少 1 顆，最後一層 1 顆。</p>` },
-  3: { short: '正三角形', title: `第 3 題｜星星排成正三角形（${POINTS[3]} 分）`,
+  3: { short: '正三角形', title: `第 2 題｜星星排成正三角形（${POINTS[3]} 分）`,
     desc: `<p class="font-bold">把星星排成尖端朝上的正三角形。</p>` }
 };
 
@@ -200,7 +198,7 @@ const EXAM_MS = EXAM_MIN * 60 * 1000;
 const res = {};
 TASK_IDS.forEach(id => res[id] = { fileName: '', submitted: false });
 
-const NO = id => id;   // 二年級題號就是畫面題號
+const NO = id => TASK_IDS.indexOf(id) + 1;   // 畫面上顯示的題號（內部 3 → 第 2 題）
 const esc = s => String(s == null ? '' : s).replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
 const FIELDS = ['cls', 'seat', 'name'];
 const FIELD_LABEL = { cls: '班級', seat: '座號', name: '姓名' };
@@ -212,7 +210,7 @@ let T0 = null;         // 計時起點（這台電腦的時間）：按「開始
 const CLICK_KEY = 'g2_exam_click', WHO_KEY = 'g2_exam_who';   // 重新整理網頁時接續計時用；考試結束就清掉，下一位同學用這台電腦不受影響
 let exam = null;       // { start, ended, done: { taskId: fileName } }，存在這台電腦的瀏覽器裡
 let examTimer = null, pendingEnd = false;
-const examKey = () => `tri_exam_${STU.className}_${STU.seatNo}_${STU.studentName}`;
+const examKey = () => `tri2_exam_${STU.className}_${STU.seatNo}_${STU.studentName}`;
 const saveExam = () => { try { localStorage.setItem(examKey(), JSON.stringify(exam)); } catch (e) {} };
 const examActive = () => !!(T0 && !(exam && exam.ended) && Date.now() < T0 + EXAM_MS);
 
@@ -466,8 +464,8 @@ async function processFile(file) {
     if (/已經繳交過/.test(e.message || '')) {   // 伺服器說這題交過了（例如清掉瀏覽器資料後再交）→ 直接鎖住
       const r = res[taskId]; r.submitted = true; r.fileName = r.fileName || '（先前已繳交）';
       exam.done[taskId] = r.fileName; saveExam(); refresh();
-      feedback(`第 ${taskId} 題先前已繳交`, '每題只能上傳一次，已鎖定無法再修改。');
-      alert(`第 ${taskId} 題先前已經繳交過了，無法再繳交。`);
+      feedback(`第 ${NO(taskId)} 題先前已繳交`, '每題只能上傳一次，已鎖定無法再修改。');
+      alert(`第 ${NO(taskId)} 題先前已經繳交過了，無法再繳交。`);
       if (pendingEnd) { const pe = pendingEnd; pendingEnd = false; endExam(pe); }
       return;
     }
@@ -579,7 +577,7 @@ function teacherRender() {
         return `<td class="py-3 px-3 text-center" title="${tip}"><span class="inline-block px-2.5 py-1 rounded-lg font-bold whitespace-nowrap ${full ? 'bg-emerald-500/15 text-emerald-400 border border-emerald-500/30' : 'bg-amber-500/15 text-amber-400 border border-amber-500/30'}">${full ? '✔ ' : ''}${sc} 分</span></td>`;
       }).join('');
       return `<tr class="hover:bg-slate-800/40 transition">
-        <td class="py-3 px-4 font-bold text-white whitespace-nowrap sticky left-0 bg-slate-900 z-10 w-36 min-w-[9rem]">第 ${id} 題<span class="ml-1 text-[11px] font-semibold text-amber-400">（${max} 分）</span><br><span class="font-normal text-[11px] text-slate-400">${esc(TASKS[id].short)}</span></td>
+        <td class="py-3 px-4 font-bold text-white whitespace-nowrap sticky left-0 bg-slate-900 z-10 w-36 min-w-[9rem]">第 ${NO(id)} 題<span class="ml-1 text-[11px] font-semibold text-amber-400">（${max} 分）</span><br><span class="font-normal text-[11px] text-slate-400">${esc(TASKS[id].short)}</span></td>
         <td class="py-3 px-3 text-center whitespace-nowrap sticky left-[9rem] bg-slate-900 z-10">
           <div class="font-black text-base ${submitted ? 'text-amber-400' : 'text-slate-600'}">${submitted} / ${names.length}</div>
           <div class="text-[11px] text-emerald-400">平均 ${avg} 分</div></td>
@@ -603,7 +601,7 @@ function teacherRender() {
       <td class="py-2.5 px-4 text-slate-300">${esc(r.className) || '-'}</td>
       <td class="py-2.5 px-4 text-slate-300">${esc(r.seatNo) || '-'}</td>
       <td class="py-2.5 px-4 font-bold text-white">${esc(r.studentName) || '未填寫'}</td>
-      <td class="py-2.5 px-4 text-slate-300">第 ${esc(r.taskId)} 題</td>
+      <td class="py-2.5 px-4 text-slate-300">第 ${NO(Number(r.taskId))} 題 ${esc((TASKS[Number(r.taskId)] || {}).short || '')}</td>
       <td class="py-2.5 px-4 text-slate-400">${esc(r.fileName) || '-'}</td>
       <td class="py-2.5 px-4 font-bold ${sc === max ? 'text-emerald-400' : 'text-amber-400'}">${sc} / ${max}（${Number(r.passed)}/${Number(r.total)} 項）</td>
       <td class="py-2.5 px-4 text-slate-400">${esc(r.failed) || '—'}</td></tr>`;
