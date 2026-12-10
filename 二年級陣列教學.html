@@ -1,0 +1,370 @@
+<!doctype html><html><head><meta charset=utf8><meta name=viewport content="width=device-width,initial-scale=1,viewport-fit=cover"><style>:root{color-scheme:light;box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}html{scroll-padding-top:env(safe-area-inset-top,0px)}body{margin:0;padding:0;font:14px -apple-system,BlinkMacSystemFont,sans-serif;background:#fff;color:#000}img{max-width:100%}[hidden]:not([hidden=until-found i]){display:none!important}</style></head><body>
+<title>陣列置物櫃</title>
+<meta name="claude:search" content="國中資訊科技「陣列」單元的互動教學與練習頁，以 Scratch 清單為主，把陣列畫成一排有編號的置物櫃。可以點櫃子看索引、練習讀取寫入添加插入刪除、猜操作小遊戲、調整二維陣列大小並看 [列,行]、判斷幾維陣列。白底、番茄紅置物櫃、橘色 Scratch 清單視窗。">
+<meta name="claude:viewport-fit-sides" content="cover">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Huninn&family=Noto+Sans+TC:wght@400;500;700&family=JetBrains+Mono:wght@500;700&display=swap" rel="stylesheet">
+<style>
+/* LAYOUT: 單欄捲動、黏著目錄；每節一個可操作的區塊，內容對應 Scratch 清單與二維陣列考點
+   PICTURE: 一排會亮起、會搬動的番茄紅置物櫃 + 橘色 Scratch 清單視窗
+   COLOUR: 白底、番茄紅櫃、黃色門牌、青綠程式區、Scratch 橘 */
+:root{--bg:#ffffff;--ink:#1c1b1f;--mute:#5d5a55;--soft:#f6f3ee;--line:#e3ded5;--lock:#e1502b;--tag:#ffc83a;--teal:#0e6f70;--on-teal:#ffffff;--deep:#0c3b3c;--ok:#137a3a;--bad:#c42a2a;--scr:#ff8c1a;--scr-d:#c96400;--blk:#ffedd6;--blk-ink:#5a2d00;--ink-on-deep:#e9fffb}
+@media (prefers-color-scheme:dark){:root:not([data-theme="light"]){--bg:#131519;--ink:#ecebe7;--mute:#a7a49e;--soft:#1b1e24;--line:#2d3139;--lock:#cf4b29;--teal:#38b9b1;--on-teal:#062223;--deep:#0b2a2b;--ok:#4cc77a;--bad:#ff7a7a;--blk:#3a2a18;--blk-ink:#ffd9ae;color-scheme:dark}}
+:root[data-theme="dark"]{--bg:#131519;--ink:#ecebe7;--mute:#a7a49e;--soft:#1b1e24;--line:#2d3139;--lock:#cf4b29;--teal:#38b9b1;--on-teal:#062223;--deep:#0b2a2b;--ok:#4cc77a;--bad:#ff7a7a;--blk:#3a2a18;--blk-ink:#ffd9ae;color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.65 "Noto Sans TC",system-ui,sans-serif;overflow-x:clip}
+body::before{content:"";position:fixed;inset:0 0 auto;height:env(safe-area-inset-top,0px);z-index:10;background:var(--bg)}
+h1,h2,h3{font-family:Huninn,"Noto Sans TC",sans-serif;font-weight:400;line-height:1.15;text-wrap:balance;margin:0 0 .4em}
+h2{font-size:clamp(28px,4vw,40px)}h3{font-size:21px}
+p{max-width:68ch;margin:0 0 1em}code,.mono{font-family:"JetBrains Mono",monospace;font-size:.92em}code{overflow-wrap:anywhere}
+.band{padding-block:clamp(32px,5vw,64px)}
+.wrap{max-width:1180px;margin:0 auto;padding-left:max(16px,env(safe-area-inset-left,0px));padding-right:max(16px,env(safe-area-inset-right,0px))}
+.small{font-size:13px;color:var(--mute)}html{scroll-padding-top:72px;scroll-behavior:smooth}
+.soft{background:var(--soft)}
+button,select,input{font:inherit;font-size:16px;color:inherit}
+.btn{min-height:44px;padding:8px 16px;border-radius:10px;border:1.5px solid var(--line);background:var(--bg);cursor:pointer;font-weight:500}
+.btn:hover{border-color:var(--ink)}.btn:focus-visible,.lk:focus-visible,.cell:focus-visible,input:focus-visible,select:focus-visible,a:focus-visible,.q button:focus-visible,.chip:focus-visible,.seg button:focus-visible{outline:3px solid var(--teal);outline-offset:2px}
+.btn.pri{background:var(--ink);color:var(--bg);border-color:var(--ink)}.btn[disabled]{opacity:.45;cursor:not-allowed}
+input,select{min-height:44px;border:1.5px solid var(--line);border-radius:10px;background:var(--bg);padding:6px 10px}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}html{scroll-behavior:auto}}
+/* 置物櫃 */
+.row{display:flex;gap:10px;overflow-x:auto;padding:14px 4px 16px;align-items:flex-end}
+.lk{flex:1 0 76px;max-width:132px;border:0;border-radius:10px 10px 5px 5px;background:var(--lock);color:#fff;padding:8px 7px 10px;cursor:pointer;text-align:center;box-shadow:inset 0 -7px 0 rgba(0,0,0,.2),inset 3px 0 0 rgba(255,255,255,.2),0 6px 0 -2px var(--line);transition:transform .25s,background .25s}
+.lk .no{display:block;background:var(--tag);color:#1c1b1f;font:700 14px "JetBrains Mono",monospace;border-radius:5px;padding:3px 0}
+.lk .vent{display:block;height:16px;margin:9px 8px;background:repeating-linear-gradient(transparent 0 3px,rgba(0,0,0,.25) 3px 5px)}
+.lk .val{display:block;background:rgba(255,255,255,.94);color:#1c1b1f;border-radius:6px;padding:10px 2px;margin:0 3px;font:700 clamp(17px,2.6vw,24px) "JetBrains Mono","Noto Sans TC",monospace;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.lk.on{transform:translateY(-8px);background:var(--teal);color:var(--on-teal)}
+.lk.gap{background:transparent;color:var(--mute);box-shadow:none;outline:2px dashed var(--line);outline-offset:-2px}
+.lk.gap .val{background:transparent;color:var(--mute)}
+.seg{display:inline-flex;border:1.5px solid var(--line);border-radius:12px;padding:3px;gap:3px;flex-wrap:wrap}
+.seg button{min-height:40px;border:0;border-radius:9px;background:none;padding:6px 14px;cursor:pointer}
+.seg button[aria-pressed=true]{background:var(--ink);color:var(--bg)}
+.panel{background:var(--soft);border:1px solid var(--line);border-radius:16px;padding:18px}
+.cab{background:var(--soft);border:1px solid var(--line);border-radius:18px;padding:16px 16px 6px}
+.soft .cab{background:var(--bg)}
+.out{font-family:"JetBrains Mono","Noto Sans TC",monospace;font-size:15px;background:var(--deep);color:var(--ink-on-deep);border-radius:12px;padding:12px 16px;min-height:48px;overflow-wrap:anywhere}
+.ctl{display:flex;flex-wrap:wrap;gap:10px;align-items:center}
+.err{color:var(--bad)}
+/* Scratch 清單視窗 */
+.mon{border:2px solid var(--scr-d);border-radius:8px;background:var(--bg);width:150px;flex:none;font-size:14px;overflow:hidden}
+.mon .mh{background:var(--scr);color:#1c1b1f;font-weight:700;text-align:center;padding:2px 6px}
+.mon .mr{display:flex;gap:6px;padding:2px 6px;align-items:center;border-top:1px solid var(--line)}
+.mon .mi{flex:none;width:1.6em;color:var(--mute);font:500 12px "JetBrains Mono",monospace;text-align:right}
+.mon .mv{flex:1;border:1px solid var(--scr-d);border-radius:3px;background:var(--blk);color:var(--blk-ink);padding:0 6px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.mon .mr.hi .mv{background:var(--scr);color:#1c1b1f;font-weight:700}
+.mon .mf{font-size:12px;text-align:center;color:var(--mute);border-top:1px solid var(--line);padding:2px}
+.blk{display:inline-block;background:var(--scr);color:#1c1b1f;border-radius:6px;padding:3px 10px;font-weight:500;line-height:1.5;margin:2px 0;box-shadow:inset 0 -3px 0 rgba(0,0,0,.18)}
+.blk i{font-style:normal;background:var(--bg);color:var(--ink);border-radius:10px;padding:0 8px;margin:0 2px}
+/* 表格 */
+.tw{overflow-x:auto}
+table.g{border-collapse:separate;border-spacing:4px;margin:6px 0}
+table.g th{font:500 13px "Noto Sans TC",sans-serif;color:var(--mute);padding:2px 8px;white-space:nowrap}
+table.g td{padding:0}
+table.g .cell,table.g .st{display:block;min-width:56px;min-height:44px;border-radius:8px;border:1.5px solid var(--line);background:var(--bg);font:700 16px "JetBrains Mono",monospace;padding:6px 10px;text-align:center;line-height:1.8}
+table.g .cell{cursor:pointer}
+table.g .cell:hover{border-color:var(--ink)}
+table.g .cell.on{background:var(--teal);color:var(--on-teal);border-color:var(--teal)}
+table.g .cell.last{border-style:dashed}
+.cap{font:700 15px "JetBrains Mono","Noto Sans TC",monospace;color:var(--mute);margin:0 0 4px}
+nav.toc{position:sticky;top:env(safe-area-inset-top,0px);z-index:5;background:var(--bg);border-bottom:1px solid var(--line)}
+nav.toc .scroll{display:flex;gap:4px;overflow-x:auto;max-width:1180px;margin:0 auto;padding:8px max(16px,env(safe-area-inset-left,0px))}
+nav.toc a{flex:none;color:var(--ink);text-decoration:none;padding:8px 12px;border-radius:8px;font-size:15px}
+nav.toc a:hover{background:var(--soft)}
+@media(max-width:900px){nav.toc{position:static}}
+.hero h1{font-size:clamp(34px,5.4vw,52px)}
+.hero .lead{font-size:17px;color:var(--mute)}
+.hgrid{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,320px);gap:22px;align-items:start;margin-top:18px}
+.hgrid .side{display:flex;gap:14px;flex-wrap:wrap;align-items:flex-start}
+.hgrid .side .out{flex:1 1 170px}
+@media(max-width:760px){.hgrid{grid-template-columns:minmax(0,1fr)}}
+.two{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:18px;margin-top:18px}
+.feat{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:18px;margin-top:26px}
+.feat div{border-top:3px solid var(--ink);padding-top:10px}
+.verdict{font-weight:700;margin:10px 0 0}.bad{color:var(--bad)}.good{color:var(--ok)}
+.vars{background:var(--bg);border:1px solid var(--line);border-radius:12px;padding:12px 16px;font-size:15px}
+@media(max-width:760px){.two,.feat{grid-template-columns:minmax(0,1fr)}}
+.lab-grid{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,340px);gap:22px;margin-top:16px}
+.ops{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px;margin-top:12px}
+.ops .btn{text-align:start}
+.stat{display:flex;gap:22px;flex-wrap:wrap;margin-top:12px}
+.stat b{font:700 26px "JetBrains Mono",monospace;display:block}
+@media(max-width:860px){.lab-grid{grid-template-columns:minmax(0,1fr)}}
+table.cmp{border-collapse:collapse;width:100%;margin-top:18px;font-size:15px}
+table.cmp th,table.cmp td{border-bottom:1px solid var(--line);padding:8px 10px;text-align:start;vertical-align:top}
+table.cmp th{font-weight:700}
+.ba{display:flex;gap:14px;align-items:center;flex-wrap:wrap;margin:14px 0}
+.ba .arrow{font-size:28px;color:var(--mute)}
+.opt5{display:flex;flex-wrap:wrap;gap:8px}
+.chip{min-height:44px;border:1.5px solid var(--line);border-radius:999px;background:var(--bg);padding:6px 16px;cursor:pointer;font-weight:500}
+.chip[aria-pressed=true]{background:var(--teal);color:var(--on-teal);border-color:var(--teal)}
+.stp{display:inline-flex;align-items:center;gap:8px}
+.stp b{display:inline-block;min-width:1.6em;text-align:center;font:700 20px "JetBrains Mono",monospace}
+.formula{font:700 clamp(18px,3vw,26px)/1.4 "JetBrains Mono","Noto Sans TC",monospace;margin:6px 0;overflow-wrap:anywhere}
+.formula .hl{color:var(--teal)}
+
+footer{border-top:1px solid var(--line)}
+</style>
+
+<nav class="toc" aria-label="章節"><div class="scroll">
+  <a href="#top">認識陣列</a><a href="#why">為什麼用清單</a><a href="#lab">五種操作</a><a href="#guess">猜操作</a><a href="#grid">二維陣列</a><a href="#dims">幾維陣列</a>
+</div></nav>
+
+<header class="band hero" id="top"><div class="wrap">
+  <p class="small">國中資訊科技 · 陣列與 Scratch 清單</p>
+  <h1>陣列，就是一排有編號的置物櫃</h1>
+  <p class="lead">整排櫃子共用一個名字，每一格靠「索引值」找到。在 Scratch 裡，這排櫃子就是「清單」，編號從 1 開始。點點看每一格。</p>
+  <div class="hgrid">
+    <div class="cab">
+      <span class="cap">名單（一維陣列，共 5 個元素）</span>
+      <div class="row" id="heroRow"></div>
+      <p class="small" style="margin:0 0 8px">門牌上的黃色數字就是索引值。</p>
+    </div>
+    <div class="side">
+      <div id="heroMon"></div>
+      <div class="out" id="heroOut" aria-live="polite">點一格櫃子…</div>
+    </div>
+  </div>
+</div></header>
+
+<section class="band soft" id="why"><div class="wrap">
+  <h2>為什麼要用清單？</h2>
+  <p>全班 25 位同學的姓名，如果建 25 個變數，名字難記、也沒辦法一次處理。清單把同一類的資料收在同一個名字底下，再用索引值逐格存取。</p>
+  <div class="two">
+    <div><h3>25 個變數</h3>
+      <div class="vars">姓名1、姓名2、姓名3 …… 姓名25<br>要新增一位同學？再建一個新變數。</div>
+      <p class="verdict bad">麻煩、容易漏，也很難用迴圈處理。</p></div>
+    <div><h3>1 個清單</h3>
+      <div class="vars">名單：<span class="blk"><i>名單</i> 的第 <i>3</i> 項</span><br>資料一多，清單長度會自己跟著增加。</div>
+      <p class="verdict good">只要 1 個清單，就能存放全班的姓名。</p></div>
+  </div>
+  <div class="feat">
+    <div><h3>元素</h3><p>陣列中存放的每一筆資料，叫做「元素」。</p></div>
+    <div><h3>索引值</h3><p>每個元素的位置編號，用 <code>名稱[索引]</code> 存取。Scratch 的索引值<b>從 1 開始</b>。</p></div>
+    <div><h3>維度</h3><p>要用幾個編號才能指到一個元素，就是幾維。Scratch 的清單是<b>一維陣列</b>。</p></div>
+  </div>
+</div></section>
+
+<section class="band" id="lab"><div class="wrap">
+  <h2>五種操作：讀取、寫入、添加、插入、刪除</h2>
+  <p>清單 <code>W</code> 最多 8 格。每按一次，看看<b>長度</b>有沒有變、<b>別的元素</b>有沒有被搬動。重點：「寫入」只換掉一格，長度不變；「插入」和「刪除」會讓後面的元素搬家，長度改變。</p>
+  <div class="lab-grid">
+    <div>
+      <div class="cab">
+        <span class="mono small">W · 長度 <b id="lLen">4</b></span>
+        <div class="row" id="labRow"></div>
+      </div>
+      <div class="out" id="lCode" style="margin-top:14px">W = 2、4、6、8</div>
+      <p id="lNote" class="small" style="margin-top:8px" aria-live="polite">選好第幾項與數字，再按右邊的操作。</p>
+      <div class="stat">
+        <div><span class="small">長度</span><b id="sLen">4</b></div>
+        <div><span class="small">搬動的元素</span><b id="sMove">0</b></div>
+      </div>
+    </div>
+    <div class="panel" style="background:var(--bg)">
+      <div class="ctl">
+        <label>第 i 項 <input id="li" type="number" value="2" min="1" max="9" style="width:76px;text-align:center"></label>
+        <label>數字 x <input id="lx" type="number" value="0" min="-99" max="99" style="width:84px;text-align:center"></label>
+      </div>
+      <div class="ops" id="ops">
+        <button class="btn" data-op="read">讀取 第 i 項</button>
+        <button class="btn" data-op="set">寫入 第 i 項＝x</button>
+        <button class="btn" data-op="append">添加 x（放最後）</button>
+        <button class="btn" data-op="insert">插入 x 為第 i 項</button>
+        <button class="btn" data-op="del">刪除 第 i 項</button>
+      </div>
+      <div class="ctl" style="margin-top:12px">
+        <button class="btn" id="undo" disabled>復原上一步</button>
+        <button class="btn" id="reset">重新開始</button>
+      </div>
+      <p class="small" id="blkNote" style="margin-top:12px">對應的 Scratch 積木會顯示在這裡。</p>
+    </div>
+  </div>
+  <div class="tw"><table class="cmp">
+    <tr><th>操作</th><th>Scratch 積木</th><th>長度</th><th>其他元素</th></tr>
+    <tr><td>讀取</td><td><span class="blk"><i>清單</i> 的第 <i>n</i> 項</span></td><td>不變</td><td>完全不變</td></tr>
+    <tr><td>寫入</td><td><span class="blk">替換 <i>清單</i> 的第 <i>n</i> 項為 <i>x</i></span></td><td>不變</td><td>只有那一格換成新資料</td></tr>
+    <tr><td>添加</td><td><span class="blk">將 <i>x</i> 加到 <i>清單</i></span></td><td>＋1</td><td>不用搬動，放在最後面</td></tr>
+    <tr><td>插入</td><td><span class="blk">將 <i>x</i> 插入 <i>清單</i> 的第 <i>n</i> 項</span></td><td>＋1</td><td>第 n 項之後的元素都往後移一格</td></tr>
+    <tr><td>刪除</td><td><span class="blk">刪除 <i>清單</i> 的第 <i>n</i> 項</span></td><td>－1</td><td>後面的元素往前補，不會留下 0</td></tr>
+  </table></div>
+</div></section>
+
+<section class="band soft" id="guess"><div class="wrap">
+  <h2>猜猜看：剛才做了什麼操作？</h2>
+  <p>考試常看「操作前、操作後」來判斷操作。先比長度，再比內容，就能分出來。</p>
+  <div class="ba" id="gBox"></div>
+  <div class="opt5" id="gOpts">
+    <button class="btn" data-g="讀取">讀取</button><button class="btn" data-g="寫入">寫入</button><button class="btn" data-g="添加">添加</button><button class="btn" data-g="插入">插入</button><button class="btn" data-g="刪除">刪除</button>
+  </div>
+  <p id="gMsg" style="margin-top:14px;min-height:3.4em" aria-live="polite"></p>
+  <div class="ctl"><button class="btn pri" id="gNext">下一題</button><span class="small" id="gScore">答對 0 / 0</span></div>
+</div></section>
+
+<section class="band" id="grid"><div class="wrap">
+  <h2>二維陣列：要用兩個編號才找得到</h2>
+  <p>座位表、成績單都是表格。要指到一格，要說「第幾<b>列</b>（橫的）、第幾<b>行</b>（直的）」，寫成 <code>名稱[列, 行]</code>。如果最後一個元素是 <code>[5, 6]</code>，就代表有 5 列 6 行，共 5 × 6 ＝ 30 個元素。</p>
+  <div class="two">
+    <div>
+      <h3>調整座位表的大小</h3>
+      <div class="ctl">
+        <span class="stp">列 <button class="btn" id="rM" aria-label="列數減一">−</button><b id="rV">4</b><button class="btn" id="rP" aria-label="列數加一">＋</button></span>
+        <span class="stp">行 <button class="btn" id="cM" aria-label="行數減一">−</button><b id="cV">5</b><button class="btn" id="cP" aria-label="行數加一">＋</button></span>
+      </div>
+      <div class="cab tw" style="margin-top:12px"><div class="cap">座位表</div><div id="seatT"></div></div>
+      <div class="out" id="seatOut" style="margin-top:12px" aria-live="polite"></div>
+    </div>
+    <div>
+      <h3>讀取成績單</h3>
+      <p class="small">先數第幾列、第幾行，再點點看。</p>
+      <div class="cab tw"><div class="cap">成績</div><div id="scoreT"></div></div>
+      <div class="out" id="scoreOut" style="margin-top:12px" aria-live="polite">點一格成績…</div>
+    </div>
+  </div>
+</div></section>
+
+<section class="band soft" id="dims"><div class="wrap">
+  <h2>要用幾維陣列？看有幾個「分類方式」</h2>
+  <p>一維 <code>Z[3]</code>，二維 <code>Z[3, 4]</code>，三維 <code>Z[2, 3, 4]</code>。數一數方括號裡有幾個數字，就是幾維。要記錄的資料需要幾個項目才能分清楚，就要用幾維。</p>
+  <p><b>例子：</b>全校各科期末考成績。選出分類時用到的項目：</p>
+  <div class="opt5" id="dChips">
+    <button class="chip" data-d="年級" data-n="3" aria-pressed="false">年級（3）</button>
+    <button class="chip" data-d="班級" data-n="6" aria-pressed="false">班級（6）</button>
+    <button class="chip" data-d="座號" data-n="40" aria-pressed="true">座號（40）</button>
+    <button class="chip" data-d="科目" data-n="7" aria-pressed="true">科目（7）</button>
+  </div>
+  <div class="cab" style="margin-top:16px;padding-bottom:12px"><div class="formula" id="dForm"></div><div class="out" id="dOut" aria-live="polite" style="margin-top:8px"></div></div>
+</div></section>
+
+
+<footer class="band small"><div class="wrap">本頁以 Scratch 清單為主；Scratch 清單的索引值從 1 開始，清單屬於一維陣列。</div></footer>
+
+<script>
+{
+const $=id=>document.getElementById(id);
+const reduce=matchMedia('(prefers-reduced-motion: reduce)').matches;
+const esc=s=>String(s).replace(/[&<>]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;'}[c]));
+const rnd=n=>Math.floor(Math.random()*n);
+
+function lockers(arr,hi=[]){
+  return arr.map((v,i)=>{const gap=v==='';
+    return `<button class="lk${hi.includes(i)?' on':''}${gap?' gap':''}" data-i="${i}" aria-label="索引 ${i+1}，內容 ${gap?'空':v}"><span class="no">${i+1}</span><span class="vent"></span><span class="val">${gap?'—':esc(v)}</span></button>`;}).join('');
+}
+function mon(name,arr,hi){
+  return `<div class="mon"><div class="mh">${name}</div>${arr.map((v,i)=>`<div class="mr${hi===i+1?' hi':''}"><span class="mi">${i+1}</span><span class="mv">${esc(v)}</span></div>`).join('')}<div class="mf">長度 ${arr.length}</div></div>`;
+}
+function tbl(name,rowL,colL,data,o={}){
+  const sel=o.sel||[0,0];
+  return `<table class="g"><tr><th></th>${colL.map(c=>`<th scope="col">${c}</th>`).join('')}</tr>${data.map((row,r)=>`<tr><th scope="row">${rowL[r]}</th>${row.map((v,c)=>o.click
+    ?`<td><button class="cell${sel[0]===r+1&&sel[1]===c+1?' on':''}${o.last&&r===data.length-1&&c===row.length-1?' last':''}" data-r="${r+1}" data-c="${c+1}" aria-label="第 ${r+1} 列第 ${c+1} 行">${v}</button></td>`
+    :`<td><span class="st">${v}</span></td>`).join('')}</tr>`).join('')}</table>`;
+}
+const blk=(h)=>`<span class="blk">${h}</span>`;
+const v=x=>`<i>${x}</i>`;
+
+/* 認識陣列 */
+const names=['小安','阿志','智勛','小美','大雄'];let heroSel=-1;
+function hero(){
+  $('heroRow').innerHTML=lockers(names,heroSel<0?[]:[heroSel]);
+  $('heroMon').innerHTML=mon('名單',names,heroSel<0?0:heroSel+1);
+  if(heroSel>=0){const i=heroSel+1;$('heroOut').innerHTML=`名單[${i}] → ${names[heroSel]}<br><span class="small" style="color:inherit;opacity:.8">就是清單的第 ${i} 項</span>`;}
+}
+$('heroRow').addEventListener('click',e=>{const b=e.target.closest('.lk');if(b){heroSel=+b.dataset.i;hero();}});
+hero();
+
+/* 五種操作 */
+const START=[2,4,6,8];let W=START.slice(),hist=[],busy=false;
+function drawLab(arr,hi=[]){$('labRow').innerHTML=lockers(arr,hi);$('lLen').textContent=arr.filter(x=>x!=='').length;}
+function setBusy(b){busy=b;document.querySelectorAll('#ops .btn,#reset').forEach(x=>x.disabled=b);$('undo').disabled=b||!hist.length;}
+function play(steps,done){setBusy(true);let k=0;
+  const nx=()=>{const s=steps[k++];drawLab(s.a,s.hi||[]);$('lNote').textContent=s.n;
+    if(k<steps.length)setTimeout(nx,reduce?0:480);else{done&&done();setBusy(false);}};nx();}
+function stat(len,m){$('sLen').textContent=len;$('sMove').textContent=m;}
+function fail(m){$('lNote').innerHTML=`<span class="err">${m}</span>`;}
+const show=(code,b)=>{$('lCode').textContent=code;$('blkNote').innerHTML=b;};
+$('ops').addEventListener('click',e=>{
+  const b=e.target.closest('[data-op]');if(!b||busy)return;
+  const op=b.dataset.op,n=W.length;let i=parseInt($('li').value,10),x=parseInt($('lx').value,10);
+  if(isNaN(x))x=0;
+  const j=i-1,ok=!isNaN(i)&&i>=1&&i<=n;
+  if(['read','set','del'].includes(op)&&!ok)return fail(`目前清單有 ${n} 項，第 i 項要在 1 ~ ${n} 之間。`);
+  if(op==='insert'&&(isNaN(i)||i<1||i>n+1))return fail(`插入的位置要在 1 ~ ${n+1} 之間。`);
+  if((op==='append'||op==='insert')&&n>=8)return fail('清單已滿 8 格，先刪除一些再試。');
+  const keep=()=>hist.push(W.slice());
+  if(op==='read'){show(`W 的第 ${i} 項 → ${W[j]}`,blk(`${v('W')} 的第 ${v(i)} 項`));stat(n,0);
+    play([{a:W,hi:[j],n:`讀取只是「看」第 ${i} 項，清單的長度和內容都沒變。`}]);}
+  if(op==='set'){keep();const old=W[j];W[j]=x;show(`W 的第 ${i} 項 ＝ ${x}`,blk(`替換 ${v('W')} 的第 ${v(i)} 項為 ${v(x)}`));stat(n,0);
+    play([{a:W,hi:[j],n:`把 ${old} 換成 ${x}，其他格子都沒動，長度還是 ${n}。`}]);}
+  if(op==='append'){keep();W.push(x);show(`添加 ${x}`,blk(`將 ${v(x)} 加到 ${v('W')}`));stat(n+1,0);
+    play([{a:W,hi:[n],n:`放在最後面的第 ${n+1} 項，不用搬任何元素，長度變成 ${n+1}。`}]);}
+  if(op==='insert'){keep();const s=W.slice(),st=[];s.push('');st.push({a:s.slice(),hi:[n],n:'尾端先多出一格空位。'});
+    for(let k=n;k>j;k--){s[k]=s[k-1];s[k-1]='';st.push({a:s.slice(),hi:[k],n:`把第 ${k} 項的 ${s[k]} 往後搬到第 ${k+1} 項。`});}
+    s[j]=x;st.push({a:s.slice(),hi:[j],n:`空出的第 ${i} 項放進 ${x}。共搬動 ${n-j} 個，長度變成 ${n+1}。`});
+    W=s;show(`插入 ${x} 為第 ${i} 項`,blk(`將 ${v(x)} 插入 ${v('W')} 的第 ${v(i)} 項`));stat(n+1,n-j);play(st);}
+  if(op==='del'){keep();const s=W.slice(),st=[],gone=s[j];s[j]='';st.push({a:s.slice(),hi:[j],n:`刪除第 ${i} 項的 ${gone}。`});
+    for(let k=j;k<n-1;k++){s[k]=s[k+1];s[k+1]='';st.push({a:s.slice(),hi:[k],n:`把第 ${k+2} 項的 ${s[k]} 往前補到第 ${k+1} 項。`});}
+    s.pop();st.push({a:s.slice(),hi:[],n:`長度變成 ${n-1}。共搬動 ${n-1-j} 個，被刪掉的位置不會留下 0。`});
+    W=s;show(`刪除第 ${i} 項（${gone}）`,blk(`刪除 ${v('W')} 的第 ${v(i)} 項`));stat(n-1,n-1-j);play(st);}
+});
+$('undo').onclick=()=>{if(busy||!hist.length)return;W=hist.pop();drawLab(W);show('（已復原上一步）','對應的 Scratch 積木會顯示在這裡。');$('lNote').textContent='回到上一個狀態。';stat(W.length,0);setBusy(false);};
+$('reset').onclick=()=>{W=START.slice();hist=[];drawLab(W);show('W = 2、4、6、8','對應的 Scratch 積木會顯示在這裡。');$('lNote').textContent='已重新開始。';stat(4,0);setBusy(false);};
+drawLab(W);
+
+/* 猜操作 */
+let G=null,gTot=0,gOk=0,gDone=false;
+function gen(){
+  const n=4+rnd(2),pool=[];while(pool.length<n+1){const x=1+rnd(20);if(!pool.includes(x))pool.push(x);}
+  const before=pool.slice(0,n),nv=pool[n],op=['讀取','寫入','添加','插入','刪除'][rnd(5)],a=before.slice();let j=rnd(n),note='';
+  if(op==='讀取'){note='兩邊完全一樣，只是把資料「看」過一遍。';}
+  if(op==='寫入'){a[j]=nv;note=`長度沒變，只有第 ${j+1} 項從 ${before[j]} 變成 ${nv}。`;}
+  if(op==='添加'){a.push(nv);note=`長度多 1，新資料 ${nv} 放在最後面。`;}
+  if(op==='插入'){a.splice(j,0,nv);note=`長度多 1，新資料 ${nv} 出現在第 ${j+1} 項，原本的元素往後移。`;}
+  if(op==='刪除'){a.splice(j,1);note=`長度少 1，第 ${j+1} 項的 ${before[j]} 不見了，後面的元素往前補。`;}
+  G={before,after:a,op,note};gDone=false;
+  $('gBox').innerHTML=`${mon('W',before)}<span class="arrow" aria-hidden="true">→</span>${mon('W',a)}<span class="small">操作前 → 操作後</span>`;
+  $('gMsg').textContent='';document.querySelectorAll('#gOpts .btn').forEach(b=>b.disabled=false);
+}
+$('gOpts').addEventListener('click',e=>{const b=e.target.closest('[data-g]');if(!b||gDone)return;gDone=true;gTot++;
+  const ok=b.dataset.g===G.op;if(ok)gOk++;
+  $('gMsg').innerHTML=`<b class="${ok?'good':'bad'}">${ok?'答對了！':'答案是「'+G.op+'」。'}</b> ${G.note}`;
+  $('gScore').textContent=`答對 ${gOk} / ${gTot}`;
+  document.querySelectorAll('#gOpts .btn').forEach(x=>x.disabled=true);});
+$('gNext').onclick=gen;gen();
+
+/* 二維陣列 */
+let R=4,C=5,seat=[0,0];
+function seatDraw(){
+  R=Math.max(1,Math.min(6,R));C=Math.max(1,Math.min(8,C));
+  $('rV').textContent=R;$('cV').textContent=C;
+  if(seat[0]>R||seat[1]>C)seat=[0,0];
+  const d=Array.from({length:R},(_,r)=>Array.from({length:C},(_,c)=>`${r+1},${c+1}`));
+  $('seatT').innerHTML=tbl('座位表',d.map((_,r)=>`列 ${r+1}`),d[0].map((_,c)=>`行 ${c+1}`),d,{click:true,sel:seat,last:true});
+  const last=`座位表[${R}, ${C}]`;
+  $('seatOut').innerHTML=(seat[0]?`座位表[${seat[0]}, ${seat[1]}] → 第 ${seat[0]} 列、第 ${seat[1]} 行<br>`:'')+`最後一個元素是 ${last}（虛線框）<br>元素個數 ＝ ${R} × ${C} ＝ ${R*C}`;
+}
+$('rM').onclick=()=>{R--;seatDraw()};$('rP').onclick=()=>{R++;seatDraw()};
+$('cM').onclick=()=>{C--;seatDraw()};$('cP').onclick=()=>{C++;seatDraw()};
+$('seatT').addEventListener('click',e=>{const b=e.target.closest('.cell');if(b){seat=[+b.dataset.r,+b.dataset.c];seatDraw();}});
+seatDraw();
+const SN=['小安','小美','小傑','小玲'],SC=['國文','英文','數學'],SD=[[78,85,90],[92,88,76],[65,70,81],[84,95,73]];let ss=[0,0];
+function scoreDraw(){$('scoreT').innerHTML=tbl('成績',SN,SC,SD,{click:true,sel:ss});
+  if(ss[0])$('scoreOut').textContent=`成績[${ss[0]}, ${ss[1]}] → 第 ${ss[0]} 列 ${SN[ss[0]-1]}、第 ${ss[1]} 行 ${SC[ss[1]-1]} ＝ ${SD[ss[0]-1][ss[1]-1]}`;}
+$('scoreT').addEventListener('click',e=>{const b=e.target.closest('.cell');if(b){ss=[+b.dataset.r,+b.dataset.c];scoreDraw();}});
+scoreDraw();
+
+/* 幾維 */
+function dimDraw(){
+  const on=[...document.querySelectorAll('#dChips .chip')].filter(b=>b.getAttribute('aria-pressed')==='true');
+  const k=on.length;
+  $('dForm').innerHTML=k?`成績[<span class="hl">${on.map(b=>b.dataset.d).join(', ')}</span>]`:'成績[ ]';
+  if(!k){$('dOut').textContent='至少選一個項目。';return;}
+  const prod=on.reduce((a,b)=>a*+b.dataset.n,1);
+  const nm=['','一','二','三','四'][k];
+  $('dOut').innerHTML=`需要 ${k} 個編號 → ${nm}維陣列<br>元素個數 ＝ ${on.map(b=>b.dataset.n).join(' × ')} ＝ ${prod}`;
+}
+$('dChips').addEventListener('click',e=>{const b=e.target.closest('.chip');if(!b)return;b.setAttribute('aria-pressed',b.getAttribute('aria-pressed')!=='true');dimDraw();});
+dimDraw();
+
+}
+</script>
+
+</body></html>
