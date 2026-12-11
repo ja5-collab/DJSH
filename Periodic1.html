@@ -3,7 +3,7 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
-<title>一年級第二次實作評量</title>
+<title>大橋國中一年級資訊科技第二次實作評量</title>
 <script src="https://cdn.tailwindcss.com"></script>
 <script src="https://cdnjs.cloudflare.com/ajax/libs/jszip/3.10.1/jszip.min.js"></script>
 </head>
@@ -12,37 +12,32 @@
 <!-- ================= 學生繳交畫面（網址後面沒有 #TEACHER 時顯示） ================= -->
 <div id="student-view">
 
-<!-- ===== 登入畫面：填好身分後按「開始作答」才開始計時 ===== -->
+<!-- ===== 開始畫面 ===== -->
 <div id="login" class="fixed inset-0 z-[60] bg-white flex flex-col lg:flex-row overflow-auto">
   <section class="lg:w-1/2 bg-gradient-to-br from-orange-500 to-amber-500 text-white flex flex-col justify-center px-8 sm:px-16 py-12">
     <div class="text-6xl mb-6">📝</div>
-    <h1 class="text-4xl sm:text-5xl font-black tracking-wide">一年級第二次實作評量</h1>
+    <h1 class="text-4xl sm:text-5xl font-black tracking-wide leading-tight">大橋國中一年級<br>資訊科技第二次實作評量</h1>
     <p class="text-xl mt-3 text-orange-50">Scratch 程式設計</p>
-    <div class="mt-10 grid grid-cols-2 gap-4 max-w-md">
-      <div class="bg-white/15 rounded-2xl p-5"><div class="text-sm text-orange-50">作答時間</div><div class="text-3xl font-black"><span id="lblMin">35</span> 分鐘</div></div>
+    <div class="mt-10 grid grid-cols-1 gap-4 max-w-xs">
       <div class="bg-white/15 rounded-2xl p-5"><div class="text-sm text-orange-50">題數</div><div class="text-3xl font-black"><span id="lblCnt">3</span> 題</div></div>
     </div>
     <ul class="mt-8 space-y-3 text-lg">
-      <li>⏱ 按下「開始測驗」後立即開始計時（填寫班級、座號、姓名也算在作答時間內）</li>
       <li>🔒 每題只能上傳一次，繳交後就無法修改</li>
-      <li>⛔ 時間到後就無法再繳交</li>
-      <li>🕒 開始作答滿 <span id="lblEarly">5</span> 分鐘後，才可以提早交卷</li>
     </ul>
   </section>
   <section class="flex-1 flex items-center justify-center px-8 sm:px-16 py-12 bg-slate-50">
     <div class="w-full max-w-lg space-y-6 text-center">
-      <p class="text-xl font-bold text-slate-600">聽到老師說「開始」後，再按下面的按鈕</p>
       <button id="startBtn" onclick="startExam()" class="w-full bg-orange-500 hover:bg-orange-600 text-white text-3xl font-extrabold py-8 rounded-2xl shadow-lg">開始測驗</button>
       <p class="text-base text-slate-500">進入考卷後，先在最上方填寫班級、座號、姓名</p>
     </div>
   </section>
 </div>
 
-<!-- ===== 考試結束畫面：時間到自動跳轉，或按「結束作答」 ===== -->
+<!-- ===== 結束畫面：按「結束作答」後顯示 ===== -->
 <div id="ended" class="hidden fixed inset-0 z-[65] bg-slate-900 text-white flex flex-col items-center justify-center p-8 text-center">
-  <div id="endIcon" class="text-7xl mb-6">⏰</div>
+  <div id="endIcon" class="text-7xl mb-6">✅</div>
   <h2 class="text-6xl sm:text-7xl font-black tracking-widest">考試結束</h2>
-  <p id="endT" class="text-2xl text-slate-300 mt-5">作答時間已到</p>
+  <p id="endT" class="text-2xl text-slate-300 mt-5">你已結束作答</p>
   <div class="mt-10 bg-white/10 rounded-2xl px-10 py-6">
     <p id="endWho" class="text-xl font-bold"></p>
   </div>
@@ -52,13 +47,10 @@
 <header class="bg-orange-500 text-white shadow sticky top-0 z-50">
   <div class="max-w-6xl mx-auto px-4 py-3 flex flex-wrap items-center justify-between gap-2">
     <div>
-      <h1 class="text-xl font-extrabold leading-tight">一年級第二次實作評量</h1>
+      <h1 class="text-xl font-extrabold leading-tight">大橋國中一年級資訊科技第二次實作評量</h1>
       <p id="who" class="text-xs text-orange-100"></p>
     </div>
     <div class="flex items-center gap-3">
-      <div id="timerBox" class="bg-white text-orange-600 rounded-xl px-4 py-1.5 font-bold flex items-center gap-2">
-        <span class="text-xs">剩餘時間</span><span id="timer" class="text-2xl font-black tabular-nums">35:00</span>
-      </div>
       <button id="endBtn" onclick="finishEarly()" class="bg-white/20 hover:bg-white/30 text-white text-sm font-bold px-4 py-2 rounded-xl">結束作答</button>
     </div>
   </div>
@@ -189,38 +181,38 @@ const tasks = {
   1: {
     short: '飲料訂購計算',
     title: '第 1 題｜飲料訂購計算',
-    desc: `<p class="mb-1 font-bold">每杯飲料 ${DRINK} 元。輸入購買的杯數，算出總金額。</p>
+    desc: `<p class="mb-1 font-bold">【情境】飲料店每杯飲料 ${DRINK} 元。客人會告訴你要買幾杯，請你的程式算出「總金額」。</p>
       <ul class="list-disc list-inside space-y-1 text-xs">
-      <li>用「說」積木顯示總金額</li>
-      <li>例：買 2 杯，要說出 ${DRINK * 2}</li></ul>`
+      <li><b>要做什麼：</b>讓程式取得購買的杯數，算出總金額（杯數 × 每杯價錢），再讓角色把總金額「說」出來。</li>
+      <li><b>杯數怎麼來：</b>可以用「詢問並等待」讓使用者輸入，也可以自己先用變數設定好杯數，兩種做法都可以。</li>
+      <li><b>要說什麼：</b>只要說出「總金額」這一個數字就好。</li>
+      <li><b>例子：</b>買 2 杯，角色要說出 ${DRINK * 2}；買 10 杯，角色要說出 ${DRINK * 10}。</li>
+      <li><b>注意：</b>總金額要靠程式「算」出來，不能直接把答案寫進去。換不同的杯數，答案都要是對的。</li></ul>`
   },
   2: {
     short: '遊樂園門票',
     title: '第 2 題｜遊樂園門票',
-    desc: `<p class="mb-1 font-bold">全票每張 ${TICKET_FULL} 元，學生票每張 ${TICKET_STU} 元。輸入兩種票各買幾張，算出應付金額。</p>
+    desc: `<p class="mb-1 font-bold">【情境】遊樂園的全票每張 ${TICKET_FULL} 元，學生票每張 ${TICKET_STU} 元。請你的程式問客人兩種票各買幾張，再算出「應付金額」。</p>
       <ul class="list-disc list-inside space-y-1 text-xs">
-      <li>用「詢問並等待」分別詢問全票、學生票的張數（共問 2 次）</li>
-      <li>問題文字要寫出問的是「全票」還是「學生票」</li>
-      <li>用「說」積木顯示應付金額</li>
-      <li>例：全票 2 張、學生票 1 張，要說出 ${TICKET_FULL * 2 + TICKET_STU}</li></ul>`
+      <li><b>詢問：</b>用「詢問並等待」問 2 次，一次問全票張數、一次問學生票張數。問題文字要寫清楚是「全票」還是「學生票」，例如：「全票要買幾張？」。</li>
+      <li><b>記起來：</b>第 2 次詢問會把第 1 次的答案蓋掉，所以每次問完，要先把答案存進變數，最後才能一起計算。</li>
+      <li><b>計算：</b>應付金額 ＝ 全票張數 × ${TICKET_FULL} ＋ 學生票張數 × ${TICKET_STU}。</li>
+      <li><b>要說什麼：</b>用「說」說出應付金額這一個數字。</li>
+      <li><b>例子：</b>全票 2 張、學生票 1 張，角色要說出 ${TICKET_FULL * 2 + TICKET_STU}（${TICKET_FULL} × 2 ＋ ${TICKET_STU} × 1）。</li></ul>`
   },
   7: {
     short: '五角星',
     title: '第 3 題｜五角星',
-    desc: `<p class="mb-1 font-bold">用「重複執行 5 次」，以畫筆畫出一顆五角星。</p>
+    desc: `<p class="mb-1 font-bold">【要做什麼】讓角色用畫筆，畫出一顆五角星（★）。</p>
       <ul class="list-disc list-inside space-y-1 text-xs">
-      <li>五角星由 5 條一樣長的直線組成，一筆畫完，線條會在中間交叉</li>
-      <li>畫完要回到起點，圍成封閉的星形</li>
-      <li>星星的大小、顏色不限</li></ul>`
+      <li><b>形狀：</b>五角星由 5 條一樣長的直線組成，是「一筆畫」完成的，線條會在中間交叉。</li>
+      <li><b>規定：</b>要使用「重複執行 5 次」來畫，不能把同樣的積木複製貼上 5 次。</li>
+      <li><b>畫筆：</b>要先讓畫筆「下筆」，移動時才會留下線條。</li>
+      <li><b>想一想：</b>每畫完一條線，角色要轉幾度？轉了 5 次之後，要剛好回到起點，把星星的線條連起來，不能有缺口。</li>
+      <li><b>自由：</b>星星的大小、線條顏色不限，但每條線不要太短，要看得出星星的樣子。</li></ul>`
   }
 };
 
-const EXAM_MIN = 35;                       // 作答時間（分鐘）。Apps Script 裡的 EXAM_MIN 要設成一樣
-const EXAM_MS = EXAM_MIN * 60 * 1000;
-const EARLY_MIN = 5;                      // 開始作答滿幾分鐘後，才可以提早交卷
-// 距離可以提早交卷還有幾秒（0 表示已開放）
-const earlyWait = () => Math.max(0, Math.ceil((T0 + EARLY_MIN * 60 * 1000 - Date.now()) / 1000));
-const mmss = sec => `${String(Math.floor(sec / 60)).padStart(2, '0')}:${String(sec % 60).padStart(2, '0')}`;
 const res = {};
 TASK_IDS.forEach(id => res[id] = { fileName: '', submitted: false });
 
@@ -231,13 +223,13 @@ const CLASS_RE = /^1\d\d$/;   // 班級：一年級，1 開頭的三位數字，
 const SEAT_MAX = 99;          // 座號：1 到 SEAT_MAX（要改上限只改這裡；Apps Script 裡也有同一個設定）
 
 let STU = null;        // 按「確認身分」後固定的身分
-let T0 = null;         // 計時起點（這台電腦的時間）：按「開始測驗」的時刻；確認身分後改用伺服器登記的時間
-const CLICK_KEY = 'g1_exam_click', WHO_KEY = 'g1_exam_who';   // 重新整理網頁時接續計時用；考試結束就清掉，下一位同學用這台電腦不受影響
+let entered = false;   // 已按「開始測驗」進入試卷
+const WHO_KEY = 'g1_exam_who';   // 重新整理網頁時接續作答用；結束作答就清掉，下一位同學用這台電腦不受影響
 let exam = null;       // { start, ended, done: { taskId: fileName } }，存在這台電腦的瀏覽器裡
-let examTimer = null, pendingEnd = false;
+let pendingEnd = false;
 const examKey = () => `exam2v3_${STU.className}_${STU.seatNo}_${STU.studentName}`;
 const saveExam = () => { try { localStorage.setItem(examKey(), JSON.stringify(exam)); } catch (e) {} };
-const examActive = () => !!(T0 && !(exam && exam.ended) && Date.now() < T0 + EXAM_MS);
+const examActive = () => entered && !(exam && exam.ended);
 
 // 輸入時即時清理：全形數字轉半形、只留數字、班級最多 3 碼、座號最多 2 碼且不可 0 開頭
 function sanitize(f) {
@@ -277,45 +269,39 @@ window.addEventListener('DOMContentLoaded', () => {
   d.addEventListener('dragover', e => { e.preventDefault(); d.classList.add('bg-blue-50'); });
   d.addEventListener('dragleave', () => d.classList.remove('bg-blue-50'));
   d.addEventListener('drop', e => { e.preventDefault(); d.classList.remove('bg-blue-50'); if (e.dataTransfer.files[0]) processFile(e.dataTransfer.files[0]); });
-  $('lblMin').innerText = EXAM_MIN; $('lblCnt').innerText = TASK_IDS.length; $('lblEarly').innerText = EARLY_MIN;
+  $('lblCnt').innerText = TASK_IDS.length;
   buildTabs();
   switchTask(1);
   resumeExam();
 });
 
-// 重新整理網頁：如果這台電腦正在考試中，直接回到考卷、繼續計時（不會重新計時）
+// 重新整理網頁：如果這台電腦正在作答中，直接回到試卷（身分與已繳交的題目都還在）
 function resumeExam() {
-  let c = 0, w = null;
-  try { c = Number(localStorage.getItem(CLICK_KEY)) || 0; w = JSON.parse(localStorage.getItem(WHO_KEY) || 'null'); } catch (e) {}
-  if (!c || Date.now() >= c + EXAM_MS) { clearSession(); return; }
-  T0 = c;
+  let w = null;
+  try { w = JSON.parse(localStorage.getItem(WHO_KEY) || 'null'); } catch (e) {}
+  if (!w || !w.className) return;
+  entered = true;
   enterPaper();
-  if (w && w.className) { $('cls').value = w.className; $('seat').value = w.seatNo; $('name').value = w.studentName; confirmId(true); }
+  $('cls').value = w.className; $('seat').value = w.seatNo; $('name').value = w.studentName; confirmId(true);
 }
-const clearSession = () => { try { localStorage.removeItem(CLICK_KEY); localStorage.removeItem(WHO_KEY); } catch (e) {} };
+const clearSession = () => { try { localStorage.removeItem(WHO_KEY); } catch (e) {} };
 
-// ---------- 開始測驗與計時 ----------
+// ---------- 開始測驗 ----------
 function startExam() {
-  if (T0) return;
-  if (!confirm(`按「確定」後立即開始計時 ${EXAM_MIN} 分鐘。\n\n進入考卷後，請先填寫班級、座號、姓名。`)) return;
-  T0 = Date.now();
-  try { localStorage.setItem(CLICK_KEY, String(T0)); } catch (e) {}
+  if (entered) return;
+  entered = true;
   enterPaper();
 }
 
 function enterPaper() {
   $('login').classList.add('hidden');
   switchTask(cur);
-  tickTimer();
-  clearInterval(examTimer);
-  examTimer = setInterval(tickTimer, 1000);
   if (!STU) setTimeout(() => $('cls').focus(), 50);
 }
 
-// 確認身分：向伺服器登記（送出「從按開始到現在過了多久」，伺服器據此回推開始時間）
-// 同一人第二次登記，伺服器會回傳第一次的開始時間，所以換電腦、清掉瀏覽器資料也不能重新計時
+// 確認身分：固定身分，之後繳交都用這個身分
 async function confirmId(auto) {
-  if (STU || $('idBtn').disabled || !T0) return;
+  if (STU || $('idBtn').disabled || !entered) return;
   if (!examActive()) return;
   const bad = idError();
   if (bad) { $('loginErr').innerText = bad[1]; $(bad[0]).focus(); return; }
@@ -327,7 +313,7 @@ async function confirmId(auto) {
   try {
     out = await fetch(SHEET_API_URL, {
       method: 'POST', headers: { 'Content-Type': 'text/plain;charset=utf-8' },
-      body: JSON.stringify({ ...s, action: 'start', elapsed: Date.now() - T0, assignment: 'firstgrade' })
+      body: JSON.stringify({ ...s, action: 'start', assignment: 'firstgrade' })
     }).then(x => x.json());
   } catch (e) {
     $('loginErr').innerText = '無法連線到伺服器，請檢查網路後再按一次「確認身分」。';
@@ -335,20 +321,17 @@ async function confirmId(auto) {
     return;
   }
   $('idBtn').disabled = false; $('idBtn').innerText = '確認身分';
-  if (!out || !out.ok || !out.start) {
+  if (!out || !out.ok) {
     $('loginErr').innerText = (out && out.error) || '伺服器沒有回應，請再按一次「確認身分」。';
     return;
   }
 
   STU = Object.freeze(s);
-  T0 = Number(out.start) - (Number(out.now) - Date.now());   // 換算成這台電腦的時鐘（電腦時間不準也沒關係）
   let saved = null;
   try { saved = JSON.parse(localStorage.getItem(examKey()) || 'null'); } catch (e) {}
   exam = saved && saved.done ? saved : { ended: false, done: {} };
-  exam.start = T0;
-  if (out.ended) { exam.ended = true; exam.endReason = exam.endReason || 'time'; }
   saveExam();
-  try { localStorage.setItem(CLICK_KEY, String(T0)); localStorage.setItem(WHO_KEY, JSON.stringify(s)); } catch (e) {}
+  try { localStorage.setItem(WHO_KEY, JSON.stringify(s)); } catch (e) {}
   TASK_IDS.forEach(id => { if (exam.done[id] !== undefined) { res[id].submitted = true; res[id].fileName = exam.done[id]; } });
 
   ['cls', 'seat', 'name'].forEach(f => { $(f).readOnly = true; $(f).classList.add('bg-slate-100', 'text-slate-500'); });
@@ -357,30 +340,13 @@ async function confirmId(auto) {
   $('loginErr').innerText = '';
   $('who').innerText = `${STU.className} 班 ${STU.seatNo} 號 ${STU.studentName}`;
   switchTask(cur);
-  tickTimer();
-}
-
-function tickTimer() {
-  if (!T0) return;
-  const left = Math.max(0, T0 + EXAM_MS - Date.now());
-  const sec = Math.ceil(left / 1000);
-  $('timer').innerText = `${String(Math.floor(sec / 60)).padStart(2, '0')}:${String(sec % 60).padStart(2, '0')}`;
-  const warn = sec <= 5 * 60;
-  $('timerBox').className = 'rounded-xl px-4 py-1.5 font-bold flex items-center gap-2 ' + (warn ? 'bg-rose-600 text-white animate-pulse' : 'bg-white text-orange-600');
-  const wait = earlyWait(), eb = $('endBtn');
-  eb.innerText = wait ? `結束作答（${mmss(wait)} 後開放）` : '結束作答';
-  eb.classList.toggle('opacity-50', wait > 0);
-  eb.classList.toggle('cursor-not-allowed', wait > 0);
-  if ((exam && exam.ended) || left <= 0) endExam(exam && exam.ended ? exam.endReason : 'time');
+  if (exam.ended) endExam('manual');   // 這個人先前已經按過「結束作答」
 }
 
 function endExam(reason) {
-  if (busy) { pendingEnd = reason || 'time'; return; }   // 正在送出的那一題先讓它送完
-  clearInterval(examTimer);
+  if (busy) { pendingEnd = reason || 'manual'; return; }   // 正在送出的那一題先讓它送完
   if (exam && !exam.ended) { exam.ended = true; exam.endReason = reason; saveExam(); }
   clearSession();
-  $('endIcon').style.display = reason === 'manual' ? 'none' : '';   // 提早結束不顯示圖示；時間到才顯示 ⏰
-  $('endT').innerText = reason === 'manual' ? '你已提早結束作答' : '作答時間已到';
   document.querySelectorAll('#student-view > header, #student-view > main').forEach(el => el.classList.add('hidden'));   // 直接換成結束畫面，看不到題目
   document.title = '考試結束';
   $('endWho').innerText = STU ? `${STU.className} 班 ${STU.seatNo} 號 ${STU.studentName}` : '（沒有確認身分，所有題目都未繳交）';  $('ended').classList.remove('hidden');
@@ -389,8 +355,6 @@ function endExam(reason) {
 
 function finishEarly() {
   if (!examActive() || busy) return;
-  const wait = earlyWait();
-  if (wait) { alert(`開始作答滿 ${EARLY_MIN} 分鐘後才可以提早交卷。\n\n還要等 ${mmss(wait)}。`); return; }
   const left = TASK_IDS.filter(id => !res[id].submitted).map(id => `第 ${NO(id)} 題`);
   const msg = left.length ? `還有 ${left.length} 題沒有繳交：${left.join('、')}\n\n` : '';
   if (confirm(`${msg}確定要結束作答嗎？結束後就不能再繳交任何一題。`)) endExam('manual');
@@ -411,7 +375,7 @@ function switchTask(id) {
 function refresh() {
   const r = res[cur];
   $('fname').innerText = r.fileName ? (r.submitted ? '已繳交：' : '') + r.fileName : '尚未選擇檔案';
-  const pk = $('pick'), badge = $('badge'), closed = !!T0 && !examActive(), noId = !STU;
+  const pk = $('pick'), badge = $('badge'), closed = entered && !examActive(), noId = !STU;
   pk.disabled = r.submitted || busy || closed || noId;
   $('drop').classList.toggle('opacity-60', r.submitted || closed);
   if (r.submitted) {
@@ -419,7 +383,7 @@ function refresh() {
     pk.className = 'bg-emerald-700 text-white text-sm font-extrabold px-6 py-3 rounded-xl cursor-not-allowed';
     badge.className = 'text-xs px-2.5 py-1 rounded-full font-bold bg-emerald-100 text-emerald-800'; badge.innerText = '已繳交';
   } else {
-    pk.innerText = closed ? '⏰ 已結束作答' : busy ? '送出中，請稍候…' : noId ? '請先在最上方確認身分' : '📤 上傳並繳交本題';
+    pk.innerText = closed ? '已結束作答' : busy ? '送出中，請稍候…' : noId ? '請先在最上方確認身分' : '📤 上傳並繳交本題';
     pk.className = 'text-sm font-extrabold px-6 py-3 rounded-xl ' + (closed || busy || noId ? 'bg-slate-300 text-slate-500 cursor-not-allowed' : 'bg-amber-500 hover:bg-amber-600 text-slate-900');
     badge.className = 'text-xs px-2.5 py-1 rounded-full font-bold bg-slate-100 text-slate-500'; badge.innerText = '未繳交';
   }
@@ -445,7 +409,7 @@ function startUpload() {
 
 async function processFile(file) {
   if (busy) return;
-  if (!examActive()) { feedback('已結束作答', '作答時間已結束，無法再繳交。'); return; }
+  if (!examActive()) { feedback('已結束作答', '已經結束作答，無法再繳交。'); return; }
   if (res[cur].submitted) { feedback('本題已繳交', '每題只能上傳一次，已鎖定無法再修改。'); return; }
   if (!STU) { feedback('請先確認身分', '在最上方填寫班級、座號、姓名，按「確認身分」後才可以繳交。'); return; }
   if (!/\.sb3$/i.test(file.name)) { feedback('檔案格式錯誤', '請上傳副檔名為 .sb3 的檔案。'); return; }
@@ -468,7 +432,7 @@ async function processFile(file) {
     feedback('已取消', '尚未繳交，確定好檔案後再按「上傳並繳交本題」。');
     return;
   }
-  if (!examActive()) { feedback('已結束作答', '作答時間已結束，無法再繳交。'); return; }
+  if (!examActive()) { feedback('已結束作答', '已經結束作答，無法再繳交。'); return; }
 
   busy = true; refresh();
   feedback('送出中，請稍候…', `正在繳交第 ${NO(taskId)} 題：${file.name}`);
@@ -487,7 +451,6 @@ async function processFile(file) {
     alert(`✅ 第 ${NO(taskId)} 題已繳交成功`);
   } catch (e) {
     busy = false;
-    if (/時間已結束/.test(e.message || '')) { feedback('已結束作答', e.message); pendingEnd = pendingEnd || 'time'; }
     if (/已經繳交過/.test(e.message || '')) {   // 伺服器說這題交過了（例如換瀏覽器後再交）→ 直接鎖住
       const r = res[taskId]; r.submitted = true; r.fileName = r.fileName || '（先前已繳交）';
       exam.done[taskId] = r.fileName; saveExam(); refresh();
@@ -664,7 +627,7 @@ function route() {
   const isT = location.hash.replace('#', '').toUpperCase() === 'TEACHER';
   $('student-view').classList.toggle('hidden', isT);
   $('teacher-view').classList.toggle('hidden', !isT);
-  document.title = isT ? 'Scratch 作業：教師成績看板' : '一年級第二次實作評量';
+  document.title = isT ? 'Scratch 作業：教師成績看板' : '大橋國中一年級資訊科技第二次實作評量';
   if (isT) {
     if (!tPw) {
       $('t-auth').classList.remove('hidden');
