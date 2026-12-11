@@ -3,105 +3,89 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
-<title>二年級第二次定期評量</title>
+<title>大橋國中二年級資訊科技第二次實作評量</title>
 <script src="https://cdn.tailwindcss.com"></script>
-<script src="https://cdnjs.cloudflare.com/ajax/libs/jszip/3.10.1/jszip.min.js"></script>
 </head>
-<body class="bg-slate-100 text-slate-800 min-h-screen pb-10" style="font-family:'Microsoft JhengHei',sans-serif">
+<body class="bg-slate-100 text-slate-800 min-h-screen pb-24" style="font-family:'Microsoft JhengHei',sans-serif">
 
-<!-- ================= 學生繳交畫面（網址後面沒有 #teacher 時顯示） ================= -->
+<!-- ================= 學生作答畫面（網址後面沒有 #teacher 時顯示） ================= -->
 <div id="student-view">
 
-<!-- ===== 登入畫面：填好身分後按「開始作答」才開始計時 ===== -->
+<!-- ===== 開始畫面 ===== -->
 <div id="login" class="fixed inset-0 z-[60] bg-white flex flex-col lg:flex-row overflow-auto">
-  <section class="lg:w-1/2 bg-gradient-to-br from-orange-500 to-amber-500 text-white flex flex-col justify-center px-8 sm:px-16 py-12">
-    <div class="text-6xl mb-6">📝</div>
-    <h1 class="text-4xl sm:text-5xl font-black tracking-wide">二年級第二次定期評量</h1>
-    <p class="text-xl mt-3 text-orange-50">Scratch 程式設計：星星三角形</p>
+  <section class="lg:w-1/2 bg-gradient-to-br from-sky-600 to-indigo-600 text-white flex flex-col justify-center px-8 sm:px-16 py-12">
+    <div class="text-6xl mb-6">🧩</div>
+    <h1 class="text-4xl sm:text-5xl font-black tracking-wide leading-tight">大橋國中二年級<br>資訊科技第二次實作評量</h1>
+    <p class="text-xl mt-3 text-sky-100">Scratch 函式與模組化</p>
     <div class="mt-10 grid grid-cols-2 gap-4 max-w-md">
-      <div class="bg-white/15 rounded-2xl p-5"><div class="text-sm text-orange-50">作答時間</div><div class="text-3xl font-black"><span id="lblMin">30</span> 分鐘</div></div>
-      <div class="bg-white/15 rounded-2xl p-5"><div class="text-sm text-orange-50">題數</div><div class="text-3xl font-black"><span id="lblCnt">2</span> 題</div></div>
+      <div class="bg-white/15 rounded-2xl p-4"><div class="text-sm text-sky-100">題數</div><div class="text-2xl font-black"><span id="lblCnt"></span> 題</div></div>
+      <div class="bg-white/15 rounded-2xl p-4"><div class="text-sm text-sky-100">滿分</div><div class="text-2xl font-black">100 分</div></div>
     </div>
     <ul class="mt-8 space-y-3 text-lg">
-      <li>⏱ 按下「開始測驗」後立即開始計時（填寫班級、座號、姓名也算在作答時間內）</li>
-      <li>🔒 每題只能上傳一次，繳交後就無法修改</li>
-      <li>⛔ 時間到後就無法再繳交</li>
+      <li>✍️ 答案會自動暫存在這台電腦，不小心重新整理也不會不見</li>
+      <li>🔒 全部作答完按「繳交試卷」，只能繳交一次，繳交後就無法修改</li>
     </ul>
   </section>
   <section class="flex-1 flex items-center justify-center px-8 sm:px-16 py-12 bg-slate-50">
     <div class="w-full max-w-lg space-y-6 text-center">
-      <p class="text-xl font-bold text-slate-600">聽到老師說「開始」後，再按下面的按鈕</p>
-      <button id="startBtn" onclick="startExam()" class="w-full bg-orange-500 hover:bg-orange-600 text-white text-3xl font-extrabold py-8 rounded-2xl shadow-lg">開始測驗</button>
-      <p class="text-base text-slate-500">進入考卷後，先在最上方填寫班級、座號、姓名</p>
+      <button id="startBtn" onclick="startExam()" class="w-full bg-indigo-600 hover:bg-indigo-700 text-white text-3xl font-extrabold py-8 rounded-2xl shadow-lg">開始測驗</button>
+      <p class="text-base text-slate-500">進入試卷後，先在最上方填寫班級、座號、姓名</p>
     </div>
   </section>
 </div>
 
-<!-- ===== 考試結束畫面：時間到自動跳轉，或按「結束作答」 ===== -->
-<div id="ended" class="hidden fixed inset-0 z-[65] bg-slate-900 text-white flex flex-col items-center justify-center p-8 text-center">
-  <div id="endIcon" class="text-7xl mb-6">⏰</div>
-  <h2 class="text-6xl sm:text-7xl font-black tracking-widest">考試結束</h2>
-  <p id="endT" class="text-2xl text-slate-300 mt-5">作答時間已到</p>
-  <div class="mt-10 bg-white/10 rounded-2xl px-10 py-6">
+<!-- ===== 考試結束畫面 ===== -->
+<div id="ended" class="hidden fixed inset-0 z-[65] bg-slate-900 text-white flex flex-col items-center justify-center p-6 text-center overflow-auto">
+  <div id="endIcon" class="text-7xl mb-6">✅</div>
+  <h2 class="text-6xl sm:text-7xl font-black tracking-widest">繳交完成</h2>
+  <p id="endT" class="text-2xl text-slate-300 mt-5"></p>
+  <div class="mt-10 bg-white/10 rounded-2xl px-10 py-6 space-y-2">
     <p id="endWho" class="text-xl font-bold"></p>
+    <p id="endSend" class="text-base text-slate-300"></p>
   </div>
+  <div id="resultBox" class="hidden mt-8 w-full max-w-2xl bg-white/10 rounded-2xl p-5"></div>
+  <button id="retryBtn" onclick="trySubmit()" class="hidden mt-6 bg-amber-500 hover:bg-amber-400 text-slate-900 font-extrabold px-8 py-3 rounded-xl">重新送出</button>
   <p class="text-lg text-slate-400 mt-10">請停止操作，安靜等待老師的指示。</p>
 </div>
 
-<header class="bg-orange-500 text-white shadow sticky top-0 z-50">
-  <div class="max-w-6xl mx-auto px-4 py-3 flex flex-wrap items-center justify-between gap-2">
+<header class="bg-indigo-600 text-white shadow sticky top-0 z-50">
+  <div class="max-w-4xl mx-auto px-4 py-3 flex flex-wrap items-center justify-between gap-2">
     <div>
-      <h1 class="text-xl font-extrabold leading-tight">二年級第二次定期評量</h1>
-      <p id="who" class="text-xs text-orange-100"></p>
+      <h1 class="text-xl font-extrabold leading-tight">Scratch 函式與模組化</h1>
+      <p id="who" class="text-xs text-indigo-100">尚未確認身分</p>
     </div>
     <div class="flex items-center gap-3">
-      <div id="timerBox" class="bg-white text-orange-600 rounded-xl px-4 py-1.5 font-bold flex items-center gap-2">
-        <span class="text-xs">剩餘時間</span><span id="timer" class="text-2xl font-black tabular-nums">30:00</span>
-      </div>
-      <button id="endBtn" onclick="finishEarly()" class="bg-white/20 hover:bg-white/30 text-white text-sm font-bold px-4 py-2 rounded-xl">結束作答</button>
+      <div class="text-xs text-indigo-100 text-right leading-tight">已作答<br><b id="prog" class="text-base text-white">0 / 16</b></div>
     </div>
   </div>
 </header>
 
-<main class="max-w-6xl mx-auto px-4 mt-5">
-  <!-- 身分欄（像考卷最上面的班級、座號、姓名）：確認後鎖定，才可以繳交 -->
-  <div id="idbar" class="bg-white rounded-2xl p-4 shadow-sm border-2 border-orange-300 mb-5">
+<main class="max-w-4xl mx-auto px-4 mt-5">
+  <!-- 身分欄：確認後鎖定，才可以作答 -->
+  <div id="idbar" class="bg-white rounded-2xl p-4 shadow-sm border-2 border-indigo-300 mb-5">
     <div class="flex flex-wrap items-end gap-3">
       <label class="text-sm font-bold text-slate-600">班級
-        <input id="cls" placeholder="201" maxlength="3" inputmode="numeric" autocomplete="off" class="mt-1 block w-24 bg-white border-2 border-slate-200 rounded-xl px-3 py-2 text-lg font-bold focus:outline-none focus:border-orange-400"></label>
+        <input id="cls" placeholder="701" maxlength="3" inputmode="numeric" autocomplete="off" class="mt-1 block w-24 bg-white border-2 border-slate-200 rounded-xl px-3 py-2 text-lg font-bold focus:outline-none focus:border-indigo-400"></label>
       <label class="text-sm font-bold text-slate-600">座號
-        <input id="seat" placeholder="5" maxlength="2" inputmode="numeric" autocomplete="off" class="mt-1 block w-20 bg-white border-2 border-slate-200 rounded-xl px-3 py-2 text-lg font-bold focus:outline-none focus:border-orange-400"></label>
+        <input id="seat" placeholder="5" maxlength="2" inputmode="numeric" autocomplete="off" class="mt-1 block w-20 bg-white border-2 border-slate-200 rounded-xl px-3 py-2 text-lg font-bold focus:outline-none focus:border-indigo-400"></label>
       <label class="text-sm font-bold text-slate-600">姓名
-        <input id="name" placeholder="姓名" maxlength="20" autocomplete="off" class="mt-1 block w-40 bg-white border-2 border-slate-200 rounded-xl px-3 py-2 text-lg font-bold focus:outline-none focus:border-orange-400"></label>
-      <button id="idBtn" onclick="confirmId()" class="bg-orange-500 hover:bg-orange-600 text-white font-extrabold px-5 py-2.5 rounded-xl">確認身分</button>
+        <input id="name" placeholder="姓名" maxlength="20" autocomplete="off" class="mt-1 block w-40 bg-white border-2 border-slate-200 rounded-xl px-3 py-2 text-lg font-bold focus:outline-none focus:border-indigo-400"></label>
+      <button id="idBtn" onclick="confirmId()" class="bg-indigo-600 hover:bg-indigo-700 text-white font-extrabold px-5 py-2.5 rounded-xl">確認身分</button>
       <span id="idOk" class="hidden text-emerald-700 font-bold py-2.5">✔ 已確認（不能再修改）</span>
     </div>
-    <p id="loginErr" class="text-sm text-rose-500 font-bold mt-2 min-h-[1.25rem]">請先填寫班級、座號、姓名並按「確認身分」，確認後才可以繳交。</p>
+    <p id="loginErr" class="text-sm text-rose-500 font-bold mt-2 min-h-[1.25rem]">請先填寫班級、座號、姓名並按「確認身分」，確認後才可以作答。</p>
   </div>
 
-  <div id="tabs" class="grid grid-cols-1 sm:grid-cols-2 gap-3 mb-5"></div>
+  <!-- 題目：確認身分前先遮住 -->
+  <div id="paperWrap" class="relative">
+    <div id="paperLock" class="absolute inset-0 z-10 bg-slate-100/80 backdrop-blur-sm rounded-2xl flex items-start justify-center pt-24 text-lg font-bold text-slate-500">🔒 請先在上方確認身分，才會顯示題目</div>
+    <div id="paper" class="space-y-4"></div>
+  </div>
 
-  <div class="max-w-3xl mx-auto">
-      <div class="bg-white rounded-2xl p-5 shadow-sm border">
-        <div class="flex justify-between items-center mb-3">
-          <h2 id="ttitle" class="font-bold text-lg"></h2>
-          <span id="badge" class="text-xs px-2.5 py-1 rounded-full font-bold bg-slate-100 text-slate-500">未繳交</span>
-        </div>
-        <div id="tdesc" class="text-sm bg-slate-50 p-3 rounded-xl border mb-4"></div>
-
-        <div id="drop" class="border-2 border-dashed border-slate-300 rounded-2xl p-5 text-center bg-slate-50">
-          <input type="file" id="file" accept=".sb3" class="hidden">
-          <p class="text-sm font-bold">拖曳或選擇本題的 Scratch 檔 (.sb3)</p>
-          <p id="fname" class="text-xs text-slate-400 my-1">尚未選擇檔案</p>
-          <button id="pick" onclick="startUpload()" class="bg-amber-500 hover:bg-amber-600 text-slate-900 text-sm font-extrabold px-6 py-3 rounded-xl">📤 上傳並繳交本題</button>
-          <p class="text-[11px] text-rose-500 mt-2">每題只能上傳一次，上傳後就無法修改</p>
-        </div>
-
-        <div id="fb" class="mt-4 p-4 rounded-xl bg-slate-50 border">
-          <b id="fbT" class="text-sm">準備就緒</b>
-          <p id="fbX" class="text-xs text-slate-500 mt-1">請按「上傳並繳交本題」選擇本題的 .sb3 檔案。</p>
-        </div>
-      </div>
+  <div class="mt-6 bg-white rounded-2xl p-5 shadow-sm border text-center space-y-3">
+    <p id="submitHint" class="text-sm text-slate-500"></p>
+    <button id="submitBtn" onclick="submitExam()" class="bg-emerald-600 hover:bg-emerald-700 text-white text-xl font-extrabold px-10 py-4 rounded-2xl disabled:bg-slate-300 disabled:text-slate-500 disabled:cursor-not-allowed">✅ 繳交試卷</button>
+    <p class="text-[11px] text-rose-500">只能繳交一次，繳交後就無法修改</p>
   </div>
 </main>
 
@@ -114,58 +98,41 @@
     <div class="bg-slate-900 border border-slate-800 rounded-2xl max-w-sm w-full p-6 text-center space-y-4 shadow-2xl">
       <div class="w-12 h-12 bg-amber-500/20 border border-amber-500/30 rounded-xl flex items-center justify-center mx-auto text-xl">🔒</div>
       <h2 class="text-lg font-bold text-white">教師身份驗證</h2>
-      <p class="text-xs text-slate-400">請輸入教師存取密碼以查看全班繳交狀況</p>
+      <p class="text-xs text-slate-400">請輸入教師存取密碼以查看全班成績</p>
       <input type="password" id="t-pass" placeholder="請輸入密碼" autocomplete="off" class="w-full bg-slate-950 border border-slate-800 text-center text-white py-2.5 rounded-xl text-sm focus:outline-none focus:border-amber-500">
       <button onclick="teacherUnlock()" class="w-full bg-amber-500 hover:bg-amber-400 text-slate-900 font-bold py-2.5 rounded-xl text-sm transition">解鎖看板</button>
-      <a href="#" class="block text-xs text-slate-500 hover:text-slate-300">← 回到學生繳交頁</a>
+      <a href="#" class="block text-xs text-slate-500 hover:text-slate-300">← 回到學生頁</a>
     </div>
   </div>
 
-  <div class="max-w-6xl mx-auto space-y-6">
+  <div class="max-w-7xl mx-auto space-y-6">
     <header class="flex flex-col sm:flex-row sm:items-center justify-between gap-4 border-b border-slate-800 pb-5">
       <div>
-        <h1 class="text-xl font-bold text-white">二年級第二次定期評量：教師成績看板</h1>
-        <p class="text-xs text-slate-400 mt-0.5">學生每繳交一題，紀錄會寫入 Google 試算表，此頁每 15 秒自動更新　<a href="#" class="text-amber-400 hover:underline">回學生頁</a></p>
+        <h1 class="text-xl font-bold text-white">Scratch 函式與模組化：教師成績看板</h1>
+        <p class="text-xs text-slate-400 mt-0.5">學生每繳交一份，紀錄會寫入 Google 試算表，此頁每 15 秒自動更新　<a href="#" class="text-amber-400 hover:underline">回學生頁</a></p>
       </div>
       <span id="t-live" class="text-xs font-semibold px-3 py-1.5 rounded-full bg-slate-800 border border-slate-700 text-slate-400 flex items-center gap-2">
         <span class="w-2 h-2 rounded-full bg-slate-500"></span>等待解鎖
       </span>
     </header>
 
-    <div class="grid grid-cols-1 gap-4 max-w-xs">
-      <div class="bg-slate-900 border border-slate-800 rounded-2xl p-5">
-        <div class="text-xs text-slate-400 font-medium mb-1">已繳交學生數</div>
-        <div id="t-stat" class="text-3xl font-black text-white">0</div>
-      </div>
+    <div class="grid grid-cols-2 sm:grid-cols-4 gap-4">
+      <div class="bg-slate-900 border border-slate-800 rounded-2xl p-5"><div class="text-xs text-slate-400 mb-1">已繳交人數</div><div id="t-n" class="text-3xl font-black text-white">0</div></div>
+      <div class="bg-slate-900 border border-slate-800 rounded-2xl p-5"><div class="text-xs text-slate-400 mb-1">平均分數</div><div id="t-avg" class="text-3xl font-black text-amber-400">-</div></div>
+      <div class="bg-slate-900 border border-slate-800 rounded-2xl p-5"><div class="text-xs text-slate-400 mb-1">最高分</div><div id="t-max" class="text-3xl font-black text-emerald-400">-</div></div>
+      <div class="bg-slate-900 border border-slate-800 rounded-2xl p-5"><div class="text-xs text-slate-400 mb-1">最低分</div><div id="t-min" class="text-3xl font-black text-rose-400">-</div></div>
     </div>
 
     <div class="bg-slate-900 border border-slate-800 rounded-2xl p-5 shadow-xl">
       <div class="flex items-center justify-between mb-1 gap-2">
-        <h2 class="text-sm font-bold text-slate-200">各題繳交狀況與得分（每人每題取最新一次繳交）</h2>
+        <h2 class="text-sm font-bold text-slate-200">全班作答結果（✔ 答對　✘ 答錯　· 未作答）</h2>
         <input id="t-filter" type="text" placeholder="搜尋班級、座號或姓名" class="bg-slate-950 border border-slate-800 text-xs text-white px-3 py-1.5 rounded-lg focus:outline-none focus:border-amber-500 w-44" oninput="teacherRender()">
       </div>
-      <p class="text-[11px] text-slate-500 mb-3">共 2 題、100 分（40、60），各題依檢測項目通過比例給分。綠色 = 該題滿分；黃色 = 已繳交但未滿分（滑鼠移上去看未通過項目）；— = 尚未繳交。「繳交人數」以全班已有紀錄的學生為基準，不受搜尋影響。學生以「班級＋座號＋姓名」辨識。</p>
+      <p class="text-[11px] text-slate-500 mb-3">最上面兩列是各題標準答案與全班答對率（紅色 = 答對率低於 50%，值得再講解）。滑鼠移到格子上可看學生選了什麼。學生以「班級＋座號」辨識。</p>
       <div class="overflow-x-auto">
         <table class="w-full text-left text-xs text-slate-200">
           <thead id="t-thead" class="bg-slate-950 text-slate-400 text-[11px] border-b border-slate-800"></thead>
-          <tbody id="t-tbody" class="divide-y divide-slate-800/60">
-            <tr><td class="py-12 text-center text-slate-500">請先輸入密碼解鎖</td></tr>
-          </tbody>
-        </table>
-      </div>
-    </div>
-
-    <div class="bg-slate-900 border border-slate-800 rounded-2xl p-5 shadow-xl">
-      <h2 class="text-sm font-bold text-slate-200 mb-3">繳交紀錄（最新在最上面）</h2>
-      <div class="overflow-x-auto max-h-96 overflow-y-auto">
-        <table class="w-full text-left text-xs text-slate-200">
-          <thead class="bg-slate-950 text-slate-400 text-[11px] border-b border-slate-800 sticky top-0">
-            <tr>
-              <th class="py-3 px-4">時間</th><th class="py-3 px-4">班級</th><th class="py-3 px-4">座號</th><th class="py-3 px-4">姓名</th>
-              <th class="py-3 px-4">題目</th><th class="py-3 px-4">檔案</th><th class="py-3 px-4">得分</th><th class="py-3 px-4">未通過項目</th>
-            </tr>
-          </thead>
-          <tbody id="t-log" class="divide-y divide-slate-800/60"></tbody>
+          <tbody id="t-tbody" class="divide-y divide-slate-800/60"><tr><td class="py-12 text-center text-slate-500">請先輸入密碼解鎖</td></tr></tbody>
         </table>
       </div>
     </div>
@@ -173,48 +140,112 @@
 </div><!-- /teacher-view -->
 
 <script>
-// ★ 部署好新的 Apps Script 後，把網址（…/exec）貼在這裡
+// ★ 部署好 Apps Script 後，把網址（…/exec）貼在這裡
 const SHEET_API_URL = "https://script.google.com/macros/s/AKfycbznXLGg36DUZ-_FK7sA1YDTWHUhjDp8yW_GnvtbdkXpFXL57EhesYtFKbeHlFwzqjq--g/exec";
-const ASSIGNMENT = 'tri';
-let cur = 1, busy = false;
 const $ = id => document.getElementById(id);
 
-// ---------- 題目設定（只留畫面說明會用到的數字；評分全部在 Apps Script） ----------
-const TASK_IDS = [1, 3];   // 原第 2 題（倒直角三角形）已拿掉；內部題號 3（正三角形）在畫面上顯示為第 2 題
-const POINTS = { 1: 40, 3: 60 };   // 合計 100 分
-const SIDE = 40, GAP_X = 50, GAP_Y = 43, MIN_K = 2, MAX_K = 4;
-const toN = x => { if (x === true) return 1; const n = Number(x); return (x === '' || x == null || isNaN(n)) ? 0 : n; };
+// ---------- 基本設定 ----------
+const CLASS_RE = /^[1-9]\d\d$/;            // 班級：三位數字，例如 701、715
+const SEAT_MAX = 99;                       // 座號：1 到 SEAT_MAX（Apps Script 裡也有同一個設定）
+const POINT = 6.25;                          // 每題配分（教師看板顯示用；實際計分在 Apps Script）
+const SAVE_PREFIX = 'func_exam_';          // localStorage 前綴
 
-// ---------- 題目說明（要改文字，改這裡） ----------
-const TASKS = {
-  1: { short: '直角三角形', title: `第 1 題｜星星排成直角三角形（${POINTS[1]} 分）`,
-    desc: `<p class="font-bold">把星星排成直角三角形：第 1 層 1 顆，每往下一層多 1 顆。</p>` },
-  3: { short: '正三角形', title: `第 2 題｜星星排成正三角形（${POINTS[3]} 分）`,
-    desc: `<p class="font-bold">把星星排成尖端朝上的正三角形。</p>` }
-};
+// ---------- 題目（沒有答案；答案只在 Apps Script） ----------
+// type: 'mc' 選擇題（opts 是文字，或 optImgs 是圖片）；'tf' 是非題
+// imgs：題目附圖（IMG 裡的圖片代號），可放多張，依序顯示
+const QUESTIONS = [
+  { type: 'mc', q: '下列關於Scratch函式中「參數」的敘述，何者有誤？',
+    opts: ['參數可以自訂名稱', '可傳入文字、數字', '函式中一定要有參數', '函式中可以有多個參數'] },
+  { type: 'mc', q: '下列關於Scratch函式的敘述，何者正確？',
+    opts: ['函式不能同時傳入多個參數', '使用函式一定可以讓程式碼更易讀', '同一個角色中可以使用多個相同名稱的函式', '在不同角色中分別設定一個函式，其函式名稱可以相同'] },
+  { type: 'mc', q: '在Scratch中，「函式積木」屬於下列哪一類積木？',
+    opts: ['動作類', '控制類', '自訂積木類', '感測類'] },
+  { type: 'mc', q: '下列何者並非將程式模組化的優點？',
+    opts: ['模組可以重複讀取、使用，節省記憶體空間', '經由模組化的程式，能夠大幅提升執行速度', '各模組具有功能獨立的特性，方便除錯及維護', '程式拆解成多個模組，多人同時進行開發，可以提高開發效率'] },
+  { type: 'mc', q: '小玲設計了一個有「邊長」參數的「畫正方形」函式，若呼叫此函式並傳入邊長100，則角色會畫出一個邊長為多少點的正方形？',
+    opts: ['25點', '50點', '100點', '400點'] },
+  { type: 'mc', q: '請問下列何者為模組化程式設計的優點？',
+    opts: ['增加可讀性，有助於程式的理解', '模組能重複取用，可節省記憶體空間', '大程式可拆分為多個模組同時開發，提升設計效率', '以上皆是'] },
 
-const EXAM_MIN = 30;                       // 作答時間（分鐘）。Apps Script 裡的 EXAM_MIN 要設成一樣
-const EXAM_MS = EXAM_MIN * 60 * 1000;
-const res = {};
-TASK_IDS.forEach(id => res[id] = { fileName: '', submitted: false });
+  { type: 'tf', q: '在繪製Scratch圖形前，為了確保畫面乾淨，每次執行程式都應該先使用「清除」積木來清除前一次的筆跡。' },
+  { type: 'tf', q: '附圖為某函式積木，則「角度」為此函式的名稱。', imgs: ['image18'] },
+  { type: 'tf', q: '在Scratch中，將重複的程式區塊定義成「函式」，可以讓程式碼更簡潔，但無法重複使用。' },
+  { type: 'tf', q: '使用函式的「參數」功能，可以讓同一個函式在被呼叫時，根據傳入的參數不同，而產生不同的執行結果。' },
+  { type: 'tf', q: '附圖為某函式積木，則「答案」為此函式的參數。', imgs: ['image19'] },
+  { type: 'tf', q: '使用「函式積木」來寫程式，將會讓程式「看起來」更長，因為多了函式定義，可讀性更低。' },
+  { type: 'tf', q: '參數可以方便我們改變函式中的某些數值，一個函式只能設定一個參數。' },
+  { type: 'tf', q: '若要繞著中心畫出「五個正四邊形」的幾何圖形，則每畫完一個正四邊形，鉛筆就須轉「360 / 4」度。' },
+  { type: 'tf', q: '如果一個程式使用「函式積木」進行模組化設計，未來需要修改某個重複程式片段時，會比不使用函式積木的程式更容易。' },
+  { type: 'tf', q: '要使用Scratch畫出正五邊形時，可透過重複「移動5次」和「右轉72度」來完成。' }
+];
+const MC_COUNT = QUESTIONS.filter(q => q.type === 'mc').length;
+const N = QUESTIONS.length;
+const LETTERS = ['A', 'B', 'C', 'D'];
 
-const NO = id => TASK_IDS.indexOf(id) + 1;   // 畫面上顯示的題號（內部 3 → 第 2 題）
 const esc = s => String(s == null ? '' : s).replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
 const FIELDS = ['cls', 'seat', 'name'];
 const FIELD_LABEL = { cls: '班級', seat: '座號', name: '姓名' };
-const CLASS_RE = /^2\d\d$/;   // 班級：二年級，2 開頭的三位數字，例如 201、215
-const SEAT_MAX = 99;          // 座號：1 到 SEAT_MAX（要改上限只改這裡；Apps Script 裡也有同一個設定）
 
-let STU = null;        // 按「確認身分」後固定的身分
-let T0 = null;         // 計時起點（這台電腦的時間）：按「開始測驗」的時刻；確認身分後改用伺服器登記的時間
-const CLICK_KEY = 'g2_exam_click', WHO_KEY = 'g2_exam_who';   // 重新整理網頁時接續計時用；考試結束就清掉，下一位同學用這台電腦不受影響
-let exam = null;       // { start, ended, done: { taskId: fileName } }，存在這台電腦的瀏覽器裡
-let examTimer = null, pendingEnd = false;
-const examKey = () => `tri2_exam_${STU.className}_${STU.seatNo}_${STU.studentName}`;
-const saveExam = () => { try { localStorage.setItem(examKey(), JSON.stringify(exam)); } catch (e) {} };
-const examActive = () => !!(T0 && !(exam && exam.ended) && Date.now() < T0 + EXAM_MS);
+// ---------- 狀態 ----------
+let STU = null;                 // 按「確認身分」後固定的身分
+let entered = false;           // 已按「開始測驗」進入試卷
+let ans = Array(N).fill('');    // 目前作答
+let finished = false;           // 已繳交（成功送到伺服器）
+let ending = false, sending = false, endReason = '';
+const WHO_KEY = 'func_exam_who';
+const ansKey = () => `${SAVE_PREFIX}${STU.className}_${STU.seatNo}`;
+const saveAns = () => { try { localStorage.setItem(ansKey(), JSON.stringify(ans)); } catch (e) {} };
+const examActive = () => entered && !ending;
 
-// 輸入時即時清理：全形數字轉半形、只留數字、班級最多 3 碼、座號最多 2 碼且不可 0 開頭
+// ---------- 畫出試卷 ----------
+function buildPaper() {
+  let html = '', lastType = '';
+  QUESTIONS.forEach((q, i) => {
+    if (q.type !== lastType) {
+      lastType = q.type;
+      const n = QUESTIONS.filter(x => x.type === q.type).length;
+      html += `<h2 class="pt-3 text-lg font-extrabold text-indigo-700">${q.type === 'mc' ? '一、選擇題' : '二、是非題（對的選 ○，錯的選 ╳）'}<span class="ml-2 text-sm font-bold text-slate-500">每題 ${POINT} 分，共 ${n * POINT} 分</span></h2>`;
+    }
+    const imgs = (q.imgs || []).map(k => `<img src="${IMG[k]}" alt="附圖" class="max-h-72 max-w-full object-contain bg-white border rounded-lg p-1">`).join('');
+    let choices = '';
+    if (q.type === 'mc') {
+      if (q.optImgs) {
+        choices = `<div class="grid grid-cols-2 sm:grid-cols-4 gap-3 mt-3">${q.optImgs.map((k, j) => optBtn(i, LETTERS[j], `<img src="${IMG[k]}" alt="選項${LETTERS[j]}" class="max-h-52 max-w-full object-contain mx-auto bg-white rounded">`, true)).join('')}</div>`;
+      } else {
+        choices = `<div class="grid grid-cols-1 sm:grid-cols-2 gap-2 mt-3">${q.opts.map((t, j) => optBtn(i, LETTERS[j], esc(t), false)).join('')}</div>`;
+      }
+    } else {
+      choices = `<div class="flex gap-3 mt-3">${[['O', '○　對'], ['X', '╳　錯']].map(([v, t]) => optBtn(i, v, t, false, true)).join('')}</div>`;
+    }
+    html += `<section id="q${i}" class="bg-white rounded-2xl p-5 shadow-sm border-2 border-transparent">
+      <div class="flex gap-3"><div class="shrink-0 w-9 h-9 rounded-full bg-indigo-600 text-white font-black flex items-center justify-center">${i + 1}</div>
+      <div class="flex-1"><p class="font-bold leading-relaxed">${esc(q.q)}</p>
+      ${imgs ? `<div class="flex flex-wrap gap-3 mt-3 items-start">${imgs}</div>` : ''}${choices}</div></div></section>`;
+  });
+  $('paper').innerHTML = html;
+}
+function optBtn(i, v, label, isImg, isTF) {
+  const head = isTF ? '' : `<b class="mr-2 text-indigo-700">(${v})</b>`;
+  return `<button type="button" data-q="${i}" data-v="${v}" onclick="pick(${i},'${v}')" class="opt text-left border-2 border-slate-200 hover:border-indigo-300 rounded-xl px-4 py-3 ${isTF ? 'flex-1 text-center text-lg font-bold' : ''} ${isImg ? 'text-center' : ''}">${isImg ? `<div class="font-bold text-indigo-700 mb-1">(${v})</div>${label}` : head + label}</button>`;
+}
+function pick(i, v) {
+  if (!STU || !examActive() || finished) return;
+  ans[i] = ans[i] === v ? '' : v;    // 再按一次同一個選項 = 取消作答
+  saveAns(); paintAnswers();
+}
+function paintAnswers() {
+  document.querySelectorAll('.opt').forEach(b => {
+    const on = ans[b.dataset.q] === b.dataset.v;
+    b.classList.toggle('border-indigo-600', on); b.classList.toggle('bg-indigo-50', on);
+    b.classList.toggle('border-slate-200', !on);
+  });
+  const done = ans.filter(a => a).length;
+  $('prog').innerText = `${done} / ${N}`;
+  $('submitHint').innerText = done === N ? '全部都作答了，檢查一下就可以繳交。' : `還有 ${N - done} 題沒作答：第 ${ans.map((a, i) => a ? 0 : i + 1).filter(Boolean).join('、')} 題`;
+  $('submitBtn').disabled = !STU || finished || !examActive() || sending;
+}
+
+// ---------- 輸入檢查 ----------
 function sanitize(f) {
   const el = $(f);
   if (f !== 'cls' && f !== 'seat') return;
@@ -222,75 +253,50 @@ function sanitize(f) {
   v = f === 'cls' ? v.slice(0, 3) : v.replace(/^0+/, '').slice(0, 2);
   if (el.value !== v) el.value = v;
 }
-
-// 回傳 null 表示沒問題；否則回傳 [有問題的欄位, 提示文字]
 function idError() {
   const miss = FIELDS.filter(f => !$(f).value.trim());
   if (miss.length) return [miss[0], `請填寫：${miss.map(f => FIELD_LABEL[f]).join('、')}`];
   const c = $('cls').value.trim(), s = $('seat').value.trim();
-  if (!CLASS_RE.test(c)) return ['cls', '班級請輸入 2 開頭的三位數字，例如 201、215。'];
+  if (!CLASS_RE.test(c)) return ['cls', '班級請輸入三位數字，例如 701、715。'];
   if (!/^\d{1,2}$/.test(s) || Number(s) < 1 || Number(s) > SEAT_MAX) return ['seat', `座號請輸入 1 到 ${SEAT_MAX} 的數字。`];
   return null;
-}
-const student = () => STU;
-
-function buildTabs() {
-  $('tabs').innerHTML = TASK_IDS.map(id => `<button id="tab${id}" onclick="switchTask(${id})" class="text-left p-3 rounded-2xl bg-white border-2 shadow-sm"><b class="text-sm">第 ${NO(id)} 題：${TASKS[id].short}</b><div class="text-xs text-slate-500">${POINTS[id]} 分｜<b id="st${id}">未繳交</b></div></button>`).join('');
 }
 
 window.addEventListener('pageshow', e => { if (e.persisted) location.reload(); });
 window.addEventListener('DOMContentLoaded', () => {
   FIELDS.forEach(f => {
     $(f).value = '';
-    try { localStorage.removeItem('scratch_' + f); } catch (e) {}
     $(f).addEventListener('input', () => { sanitize(f); $('loginErr').innerText = ''; });
     $(f).addEventListener('keydown', e => { if (e.key === 'Enter') confirmId(); });
   });
-  $('file').addEventListener('change', e => { if (e.target.files[0]) processFile(e.target.files[0]); e.target.value = ''; });
-  const d = $('drop');
-  d.addEventListener('dragover', e => { e.preventDefault(); d.classList.add('bg-blue-50'); });
-  d.addEventListener('dragleave', () => d.classList.remove('bg-blue-50'));
-  d.addEventListener('drop', e => { e.preventDefault(); d.classList.remove('bg-blue-50'); if (e.dataTransfer.files[0]) processFile(e.dataTransfer.files[0]); });
-  $('lblMin').innerText = EXAM_MIN; $('lblCnt').innerText = TASK_IDS.length;
-  buildTabs();
-  switchTask(1);
+  $('lblCnt').innerText = N;
+  buildPaper(); paintAnswers();
   resumeExam();
 });
 
-// 重新整理網頁：如果這台電腦正在考試中，直接回到考卷、繼續計時（不會重新計時）
+// 重新整理網頁：如果這台電腦正在作答中，直接回到試卷（身分與答案都還在）
 function resumeExam() {
-  let c = 0, w = null;
-  try { c = Number(localStorage.getItem(CLICK_KEY)) || 0; w = JSON.parse(localStorage.getItem(WHO_KEY) || 'null'); } catch (e) {}
-  if (!c || Date.now() >= c + EXAM_MS) { clearSession(); return; }
-  T0 = c;
-  enterPaper();
-  if (w && w.className) { $('cls').value = w.className; $('seat').value = w.seatNo; $('name').value = w.studentName; confirmId(true); }
+  let w = null;
+  try { w = JSON.parse(localStorage.getItem(WHO_KEY) || 'null'); } catch (e) {}
+  if (!w || !w.className) return;
+  entered = true; enterPaper();
+  $('cls').value = w.className; $('seat').value = w.seatNo; $('name').value = w.studentName; confirmId(true);
 }
-const clearSession = () => { try { localStorage.removeItem(CLICK_KEY); localStorage.removeItem(WHO_KEY); } catch (e) {} };
+const clearSession = () => { try { localStorage.removeItem(WHO_KEY); } catch (e) {} };
 
-// ---------- 開始測驗與計時 ----------
+// ---------- 開始測驗 ----------
 function startExam() {
-  if (T0) return;
-  if (!confirm(`按「確定」後立即開始計時 ${EXAM_MIN} 分鐘。\n\n進入考卷後，請先填寫班級、座號、姓名。`)) return;
-  T0 = Date.now();
-  try { localStorage.setItem(CLICK_KEY, String(T0)); } catch (e) {}
-  enterPaper();
+  if (entered) return;
+  entered = true; enterPaper();
 }
-
 function enterPaper() {
   $('login').classList.add('hidden');
-  switchTask(cur);
-  tickTimer();
-  clearInterval(examTimer);
-  examTimer = setInterval(tickTimer, 1000);
   if (!STU) setTimeout(() => $('cls').focus(), 50);
 }
 
-// 確認身分：向伺服器登記（送出「從按開始到現在過了多久」，伺服器據此回推開始時間）
-// 同一人第二次登記，伺服器會回傳第一次的開始時間，所以換電腦、清掉瀏覽器資料也不能重新計時
+// 確認身分：向伺服器確認這個人還沒繳交過
 async function confirmId(auto) {
-  if (STU || $('idBtn').disabled || !T0) return;
-  if (!examActive()) return;
+  if (STU || $('idBtn').disabled || !entered || ending) return;
   const bad = idError();
   if (bad) { $('loginErr').innerText = bad[1]; $(bad[0]).focus(); return; }
   const s = { className: $('cls').value.trim(), seatNo: $('seat').value.trim(), studentName: $('name').value.trim() };
@@ -301,7 +307,7 @@ async function confirmId(auto) {
   try {
     out = await fetch(SHEET_API_URL, {
       method: 'POST', headers: { 'Content-Type': 'text/plain;charset=utf-8' },
-      body: JSON.stringify({ ...s, action: 'start', elapsed: Date.now() - T0, assignment: ASSIGNMENT })
+      body: JSON.stringify({ ...s, action: 'start' })
     }).then(x => x.json());
   } catch (e) {
     $('loginErr').innerText = '無法連線到伺服器，請檢查網路後再按一次「確認身分」。';
@@ -309,183 +315,97 @@ async function confirmId(auto) {
     return;
   }
   $('idBtn').disabled = false; $('idBtn').innerText = '確認身分';
-  if (!out || !out.ok || !out.start) {
+  if (!out || !out.ok) {
     $('loginErr').innerText = (out && out.error) || '伺服器沒有回應，請再按一次「確認身分」。';
     return;
   }
 
   STU = Object.freeze(s);
-  T0 = Number(out.start) - (Number(out.now) - Date.now());   // 換算成這台電腦的時鐘（電腦時間不準也沒關係）
-  let saved = null;
-  try { saved = JSON.parse(localStorage.getItem(examKey()) || 'null'); } catch (e) {}
-  exam = saved && saved.done ? saved : { ended: false, done: {} };
-  exam.start = T0;
-  if (out.ended) { exam.ended = true; exam.endReason = exam.endReason || 'time'; }
-  saveExam();
-  try { localStorage.setItem(CLICK_KEY, String(T0)); localStorage.setItem(WHO_KEY, JSON.stringify(s)); } catch (e) {}
-  TASK_IDS.forEach(id => { if (exam.done[id] !== undefined) { res[id].submitted = true; res[id].fileName = exam.done[id]; } });
+  try { localStorage.setItem(WHO_KEY, JSON.stringify(s)); } catch (e) {}
+  try { const saved = JSON.parse(localStorage.getItem(ansKey()) || 'null'); if (Array.isArray(saved) && saved.length === N) ans = saved.map(x => String(x || '')); } catch (e) {}
 
   ['cls', 'seat', 'name'].forEach(f => { $(f).readOnly = true; $(f).classList.add('bg-slate-100', 'text-slate-500'); });
   $('idBtn').classList.add('hidden'); $('idOk').classList.remove('hidden');
-  $('idbar').classList.replace('border-orange-300', 'border-emerald-300');
+  $('idbar').classList.replace('border-indigo-300', 'border-emerald-300');
   $('loginErr').innerText = '';
+  $('paperLock').classList.add('hidden');
   $('who').innerText = `${STU.className} 班 ${STU.seatNo} 號 ${STU.studentName}`;
-  switchTask(cur);
-  tickTimer();
+  paintAnswers();
+
+  if (out.submitted) { finished = true; endExam('done'); renderResult(out); }   // 伺服器說這個人已經繳交過
 }
 
-function tickTimer() {
-  if (!T0) return;
-  const left = Math.max(0, T0 + EXAM_MS - Date.now());
-  const sec = Math.ceil(left / 1000);
-  $('timer').innerText = `${String(Math.floor(sec / 60)).padStart(2, '0')}:${String(sec % 60).padStart(2, '0')}`;
-  const warn = sec <= 5 * 60;
-  $('timerBox').className = 'rounded-xl px-4 py-1.5 font-bold flex items-center gap-2 ' + (warn ? 'bg-rose-600 text-white animate-pulse' : 'bg-white text-orange-600');
-  if ((exam && exam.ended) || left <= 0) endExam(exam && exam.ended ? exam.endReason : 'time');
+// ---------- 繳交 ----------
+function submitExam() {
+  if (!STU || finished || sending || !examActive()) return;
+  const blank = ans.map((a, i) => a ? 0 : i + 1).filter(Boolean);
+  const msg = blank.length ? `還有 ${blank.length} 題沒作答：第 ${blank.join('、')} 題\n沒作答的題目以 0 分計。\n\n` : '';
+  if (confirm(`${msg}確定要繳交試卷嗎？\n\n只能繳交一次，繳交後就無法修改。`)) endExam('manual');
 }
 
+// 結束作答（繳交後都走這裡）：換成結束畫面，並把作答送到伺服器
 function endExam(reason) {
-  if (busy) { pendingEnd = reason || 'time'; return; }   // 正在送出的那一題先讓它送完
-  clearInterval(examTimer);
-  if (exam && !exam.ended) { exam.ended = true; exam.endReason = reason; saveExam(); }
-  clearSession();
-  $('endIcon').style.display = reason === 'manual' ? 'none' : '';   // 提早結束不顯示圖示；時間到才顯示 ⏰
-  $('endT').innerText = reason === 'manual' ? '你已提早結束作答' : '作答時間已到';
-  document.querySelectorAll('#student-view > header, #student-view > main').forEach(el => el.classList.add('hidden'));   // 直接換成結束畫面，看不到題目
-  document.title = '考試結束';
-  $('endWho').innerText = STU ? `${STU.className} 班 ${STU.seatNo} 號 ${STU.studentName}` : '（沒有確認身分，所有題目都未繳交）';
+  if (ending) return;
+  ending = true; endReason = reason;
+  document.querySelectorAll('#student-view > header, #student-view > main').forEach(el => el.classList.add('hidden'));
+  document.title = '繳交完成';
+  $('endT').innerText = reason === 'done' ? '你已經繳交過試卷了' : '你已繳交試卷';
+  $('endWho').innerText = STU ? `${STU.className} 班 ${STU.seatNo} 號 ${STU.studentName}` : '（沒有確認身分，沒有作答紀錄）';
   $('ended').classList.remove('hidden');
-  refresh();
+  clearSession();
+  if (!STU) { $('endSend').innerText = ''; return; }
+  if (reason === 'done') { $('endSend').innerText = '✅ 成績已收到'; return; }
+  trySubmit();
 }
 
-function finishEarly() {
-  if (!examActive() || busy) return;
-  const left = TASK_IDS.filter(id => !res[id].submitted).map(id => `第 ${NO(id)} 題`);
-  const msg = left.length ? `還有 ${left.length} 題沒有繳交：${left.join('、')}\n\n` : '';
-  if (confirm(`${msg}確定要結束作答嗎？結束後就不能再繳交任何一題。`)) endExam('manual');
+// 畫出學生自己的成績與每題對錯（不顯示標準答案）
+function renderResult(o) {
+  if (!o || !o.flags || o.flags.length !== N) return;
+  const chips = QUESTIONS.map((q, i) => {
+    const ok = o.flags[i] === '1', blank = o.answers[i] === '-';
+    const c = ok ? 'bg-emerald-500/20 border-emerald-400 text-emerald-300' : blank ? 'bg-slate-700/50 border-slate-500 text-slate-400' : 'bg-rose-500/20 border-rose-400 text-rose-300';
+    return `<div class="border-2 rounded-xl py-2 ${c}"><div class="text-xs opacity-80">第 ${i + 1} 題</div><div class="text-lg font-black">${ok ? '✔ 正確' : blank ? '未作答' : '✘ 錯誤'}</div></div>`;
+  }).join('');
+  $('resultBox').innerHTML = `<div class="text-center mb-4 text-slate-300 font-bold">各題作答結果</div>
+    <div class="grid grid-cols-4 sm:grid-cols-6 gap-2 text-center">${chips}</div>`;
+  $('resultBox').classList.remove('hidden');
 }
-
-function switchTask(id) {
-  cur = id;
-  TASK_IDS.forEach(t => {
-    $('tab' + t).classList.toggle('border-orange-500', t === id);
-    $('tab' + t).classList.toggle('border-transparent', t !== id);
-  });
-  $('ttitle').innerText = TASKS[id].title;
-  $('tdesc').innerHTML = TASKS[id].desc;
-  refresh();
-  if (!busy) feedback(res[id].submitted ? `第 ${NO(id)} 題已繳交` : !STU ? '尚未確認身分' : '準備就緒', res[id].submitted ? '每題只能上傳一次，已鎖定無法再修改。' : !STU ? '在最上方填寫班級、座號、姓名，按「確認身分」後才可以繳交。' : '請按「上傳並繳交本題」選擇本題的 .sb3 檔案。');
-}
-
-function refresh() {
-  const r = res[cur];
-  $('fname').innerText = r.fileName ? (r.submitted ? '已繳交：' : '') + r.fileName : '尚未選擇檔案';
-  const pk = $('pick'), badge = $('badge'), closed = !!T0 && !examActive(), noId = !STU;
-  pk.disabled = r.submitted || busy || closed || noId;
-  $('drop').classList.toggle('opacity-60', r.submitted || closed);
-  if (r.submitted) {
-    pk.innerText = '🔒 本題已繳交';
-    pk.className = 'bg-emerald-700 text-white text-sm font-extrabold px-6 py-3 rounded-xl cursor-not-allowed';
-    badge.className = 'text-xs px-2.5 py-1 rounded-full font-bold bg-emerald-100 text-emerald-800'; badge.innerText = '已繳交';
-  } else {
-    pk.innerText = closed ? '⏰ 已結束作答' : busy ? '送出中，請稍候…' : noId ? '請先在最上方確認身分' : '📤 上傳並繳交本題';
-    pk.className = 'text-sm font-extrabold px-6 py-3 rounded-xl ' + (closed || busy || noId ? 'bg-slate-300 text-slate-500 cursor-not-allowed' : 'bg-amber-500 hover:bg-amber-600 text-slate-900');
-    badge.className = 'text-xs px-2.5 py-1 rounded-full font-bold bg-slate-100 text-slate-500'; badge.innerText = '未繳交';
-  }
-  updateTabs();
-}
-
-function feedback(t, x) { $('fbT').innerText = t; $('fbX').innerText = x; }
-
-function updateTabs() {
-  TASK_IDS.forEach(id => {
-    const el = $('st' + id), done = res[id].submitted;
-    el.innerText = done ? '已繳交' : '未繳交';
-    el.className = done ? 'text-emerald-600' : '';
-  });
-}
-
-// ---------- 上傳即繳交（每題一次） ----------
-function startUpload() {
-  if (busy || res[cur].submitted || !examActive()) return;
-  if (!STU) { feedback('請先確認身分', '在最上方填寫班級、座號、姓名，按「確認身分」後才可以繳交。'); $('cls').focus(); return; }
-  $('file').click();
-}
-
-async function processFile(file) {
-  if (busy) return;
-  if (!examActive()) { feedback('已結束作答', '作答時間已結束，無法再繳交。'); return; }
-  if (res[cur].submitted) { feedback('本題已繳交', '每題只能上傳一次，已鎖定無法再修改。'); return; }
-  if (!STU) { feedback('請先確認身分', '在最上方填寫班級、座號、姓名，按「確認身分」後才可以繳交。'); return; }
-  if (!/\.sb3$/i.test(file.name)) { feedback('檔案格式錯誤', '請上傳副檔名為 .sb3 的檔案。'); return; }
-  const taskId = cur;
-  let raw;
+async function fetchResult() {
   try {
-    const z = await JSZip.loadAsync(file);
-    const f = z.file('project.json');
-    if (!f) throw new Error('no project.json');
-    const data = JSON.parse(await f.async('text'));
-    // 送到伺服器的只有積木＋角色基本資料（名稱、位置、變數初始值），不含造型、音效
-    raw = { targets: (data.targets || []).map(t => ({
-      isStage: !!t.isStage, name: String(t.name || ''), x: toN(t.x), y: toN(t.y),
-      direction: t.direction == null ? 90 : toN(t.direction), visible: t.visible !== false,
-      variables: t.variables || {}, blocks: t.blocks || {}
-    })) };
-  } catch (e) {
-    feedback('讀取失敗', '檔案可能損壞或不是有效的 Scratch 專案，請重新選擇檔案。');
-    return;
-  }
+    const out = await fetch(SHEET_API_URL, { method: 'POST', headers: { 'Content-Type': 'text/plain;charset=utf-8' }, body: JSON.stringify({ ...STU, action: 'start' }) }).then(x => x.json());
+    renderResult(out);
+  } catch (e) {}
+}
 
-  const stu = student();
-  if (!confirm(`確定要繳交第 ${NO(taskId)} 題嗎？\n\n檔案：${file.name}\n\n每題只能上傳一次，繳交後就無法修改。`)) {
-    feedback('已取消', '尚未繳交，確定好檔案後再按「上傳並繳交本題」。');
-    return;
-  }
-  if (!examActive()) { feedback('已結束作答', '作答時間已結束，無法再繳交。'); return; }
-
-  busy = true; refresh();
-  feedback('送出中，請稍候…', `正在繳交第 ${NO(taskId)} 題：${file.name}`);
+async function trySubmit() {
+  if (!STU || finished || sending) return;
+  sending = true; $('retryBtn').classList.add('hidden');
+  $('endSend').innerText = '送出中，請稍候…請不要關閉網頁';
   try {
-    // 只送「身分＋檔名＋積木資料」，分數由伺服器計算，不會顯示給學生
     const out = await fetch(SHEET_API_URL, {
       method: 'POST', headers: { 'Content-Type': 'text/plain;charset=utf-8' },
-      body: JSON.stringify({ ...stu, assignment: ASSIGNMENT, taskId, fileName: file.name, project: raw })
+      body: JSON.stringify({ ...STU, answers: ans })
     }).then(x => x.json());
     if (!out || !out.ok) throw new Error((out && out.error) || '伺服器沒有回應');
-    const r = res[taskId];
-    r.fileName = file.name; r.submitted = true;
-    exam.done[taskId] = file.name; saveExam();
-    busy = false; refresh();
-    feedback(`✅ 第 ${NO(taskId)} 題已繳交`, '可以繼續作答其他題目。');
-    alert(`✅ 第 ${NO(taskId)} 題已繳交成功`);
+    finished = true;
+    $('endSend').innerText = '✅ 成績已送出';
+    renderResult(out);
+    try { localStorage.removeItem(ansKey()); } catch (e) {}
   } catch (e) {
-    busy = false;
-    if (/時間已結束/.test(e.message || '')) { feedback('已結束作答', e.message); pendingEnd = pendingEnd || 'time'; }
-    if (/已經繳交過/.test(e.message || '')) {   // 伺服器說這題交過了（例如清掉瀏覽器資料後再交）→ 直接鎖住
-      const r = res[taskId]; r.submitted = true; r.fileName = r.fileName || '（先前已繳交）';
-      exam.done[taskId] = r.fileName; saveExam(); refresh();
-      feedback(`第 ${NO(taskId)} 題先前已繳交`, '每題只能上傳一次，已鎖定無法再修改。');
-      alert(`第 ${NO(taskId)} 題先前已經繳交過了，無法再繳交。`);
-      if (pendingEnd) { const pe = pendingEnd; pendingEnd = false; endExam(pe); }
-      return;
+    const m = e.message || '';
+    if (/已經繳交過/.test(m)) { finished = true; $('endSend').innerText = '✅ 你先前已經繳交過了'; fetchResult(); }
+    else {
+      $('endSend').innerText = `❌ 送出失敗：${m || '網路問題'}。請檢查網路後按「重新送出」，或舉手請老師協助。`;
+      $('retryBtn').classList.remove('hidden');
     }
-    refresh();
-    feedback('傳送失敗，本題尚未繳交', (e.message || '') + '　請檢查網路後，再按一次「上傳並繳交本題」。');
-    alert('❌ 送出失敗，本題尚未繳交\n\n' + (e.message || '') + '\n請檢查網路後再上傳一次。');
   }
-  if (pendingEnd) { const r = pendingEnd; pendingEnd = false; endExam(r); }
+  sending = false;
 }
 
 /* =====================================================================
    教師成績看板（網址後面加 #teacher 才會出現；密碼由 Apps Script 驗證）
    ===================================================================== */
-let tPw = '', tRows = [], tTimer = null;
-const tFmtTime = ts => ts ? new Date(ts).toLocaleString('zh-TW', { hour12: false }) : '-';
-function tScore(r) {
-  if (r.score !== '' && r.score != null && isFinite(Number(r.score))) return Number(r.score);
-  const max = POINTS[Number(r.taskId)] || 0, total = Number(r.total) || 0;
-  return total ? Math.round(max * (Number(r.passed) || 0) / total) : 0;
-}
+let tPw = '', tRows = [], tKey = '', tTimer = null;
 async function tFetch(pw) {
   const res = await fetch(`${SHEET_API_URL}?pw=${encodeURIComponent(pw)}&t=${Date.now()}`);
   return res.json();
@@ -498,13 +418,12 @@ function tIndicator(ok) {
   el.innerHTML = ok ? '<span class="w-2 h-2 rounded-full bg-emerald-400 animate-pulse"></span>已連線 Google 試算表（每 15 秒更新）'
     : '<span class="w-2 h-2 rounded-full bg-rose-400"></span>連線失敗，稍後重試';
 }
-const tList = list => (list || []).filter(r => !r.assignment || r.assignment === ASSIGNMENT);
-
+function tTake(data) { tRows = data.list || []; tKey = data.key || ''; }
 async function teacherRefresh() {
   try {
     const data = await tFetch(tPw);
     if (!data.ok) throw new Error(data.error);
-    tRows = tList(data.list); teacherRender(); tIndicator(true);
+    tTake(data); teacherRender(); tIndicator(true);
   } catch (e) { console.warn('teacher refresh failed:', e); tIndicator(false); }
 }
 async function teacherUnlock(auto) {
@@ -514,12 +433,12 @@ async function teacherUnlock(auto) {
     const data = await tFetch(pw);
     if (!data.ok) {
       if (!auto) alert('密碼錯誤！');
-      try { sessionStorage.removeItem('star_tpw'); } catch (e) {}
+      try { sessionStorage.removeItem('func_tpw'); } catch (e) {}
       return;
     }
     tPw = pw;
-    try { sessionStorage.setItem('star_tpw', pw); } catch (e) {}
-    tRows = tList(data.list);
+    try { sessionStorage.setItem('func_tpw', pw); } catch (e) {}
+    tTake(data);
     $('t-auth').classList.add('hidden');
     teacherRender(); tIndicator(true);
     clearInterval(tTimer); tTimer = setInterval(teacherRefresh, 15000);
@@ -529,96 +448,69 @@ async function teacherUnlock(auto) {
 }
 
 function teacherRender() {
-  const students = {}, info = {};
+  // 每人只取最新一筆
+  const by = {};
   tRows.forEach(r => {
-    const id = Number(r.taskId);
-    if (!TASK_IDS.includes(id)) return;
-    const cls = String(r.className == null ? '' : r.className).trim();
-    const seat = String(r.seatNo == null ? '' : r.seatNo).trim();
-    const nm = String(r.studentName || '未填寫').trim();
-    const key = [cls, seat, nm].join('|');
-    info[key] = { cls, seat, nm };
-    if (!students[key]) students[key] = {};
-    const c = students[key][id];
-    if (!c || (r.timestamp || 0) >= (c.timestamp || 0)) students[key][id] = r;
+    const k = `${String(r.className).trim()}|${String(r.seatNo).trim()}`;
+    if (!by[k] || (r.timestamp || 0) >= (by[k].timestamp || 0)) by[k] = r;
   });
-  const names = Object.keys(students).sort((a, b) => {
-    const x = info[a], y = info[b];
-    return x.cls.localeCompare(y.cls, 'zh-TW', { numeric: true }) || x.seat.localeCompare(y.seat, undefined, { numeric: true }) || x.nm.localeCompare(y.nm, 'zh-TW');
-  });
-  $('t-stat').innerText = names.length;
-  const totalOf = n => TASK_IDS.reduce((sum, id) => sum + (students[n][id] ? tScore(students[n][id]) : 0), 0);
-  const MAXT = TASK_IDS.reduce((s, id) => s + POINTS[id], 0);
+  const all = Object.values(by).sort((a, b) =>
+    String(a.className).localeCompare(String(b.className), undefined, { numeric: true }) || Number(a.seatNo) - Number(b.seatNo));
   const kw = $('t-filter').value.trim().toLowerCase();
-  const shown = names.filter(n => `${info[n].cls} ${info[n].seat} ${info[n].nm}`.toLowerCase().includes(kw));
+  const shown = all.filter(r => `${r.className} ${r.seatNo} ${r.studentName}`.toLowerCase().includes(kw));
 
-  $('t-thead').innerHTML = `<tr>
-    <th class="py-3 px-4 whitespace-nowrap sticky left-0 bg-slate-950 z-10">題目</th>
-    <th class="py-3 px-3 text-center whitespace-nowrap sticky left-[9rem] bg-slate-950 z-10">繳交人數</th>
-    ${shown.map(n => `<th class="py-3 px-3 text-center whitespace-nowrap text-slate-300">
-      <div class="text-[11px] text-slate-500">${esc(info[n].cls)} 班 ${esc(info[n].seat)} 號</div>
-      <div>${esc(info[n].nm)}</div></th>`).join('')}
-  </tr>`;
+  const scores = all.map(r => Number(r.score));
+  $('t-n').innerText = all.length;
+  $('t-avg').innerText = scores.length ? (scores.reduce((a, b) => a + b, 0) / scores.length).toFixed(1) : '-';
+  $('t-max').innerText = scores.length ? Math.max(...scores) : '-';
+  $('t-min').innerText = scores.length ? Math.min(...scores) : '-';
 
-  const tbody = $('t-tbody');
-  if (shown.length === 0) {
-    tbody.innerHTML = `<tr><td colspan="2" class="py-10 text-center text-slate-500">${names.length ? '沒有符合的學生' : '尚無學生繳交紀錄...'}</td></tr>`;
-  } else {
-    const taskRows = TASK_IDS.map(id => {
-      const max = POINTS[id];
-      let submitted = 0, scoreSum = 0;
-      names.forEach(n => { const r = students[n][id]; if (r) { submitted++; scoreSum += tScore(r); } });
-      const avg = submitted ? (scoreSum / submitted).toFixed(1) : '-';
-      const cells = shown.map(n => {
-        const r = students[n][id];
-        if (!r) return '<td class="py-3 px-3 text-center text-slate-600">—</td>';
-        const sc = tScore(r), full = sc === max;
-        const tip = esc(`通過 ${Number(r.passed)}/${Number(r.total)} 項｜${r.fileName || ''}｜${tFmtTime(r.timestamp)}` + (full ? '' : `｜未通過：${r.failed || ''}`));
-        return `<td class="py-3 px-3 text-center" title="${tip}"><span class="inline-block px-2.5 py-1 rounded-lg font-bold whitespace-nowrap ${full ? 'bg-emerald-500/15 text-emerald-400 border border-emerald-500/30' : 'bg-amber-500/15 text-amber-400 border border-amber-500/30'}">${full ? '✔ ' : ''}${sc} 分</span></td>`;
-      }).join('');
-      return `<tr class="hover:bg-slate-800/40 transition">
-        <td class="py-3 px-4 font-bold text-white whitespace-nowrap sticky left-0 bg-slate-900 z-10 w-36 min-w-[9rem]">第 ${NO(id)} 題<span class="ml-1 text-[11px] font-semibold text-amber-400">（${max} 分）</span><br><span class="font-normal text-[11px] text-slate-400">${esc(TASKS[id].short)}</span></td>
-        <td class="py-3 px-3 text-center whitespace-nowrap sticky left-[9rem] bg-slate-900 z-10">
-          <div class="font-black text-base ${submitted ? 'text-amber-400' : 'text-slate-600'}">${submitted} / ${names.length}</div>
-          <div class="text-[11px] text-emerald-400">平均 ${avg} 分</div></td>
-        ${cells}</tr>`;
+  const rate = i => all.length ? all.filter(r => r.flags[i] === '1').length / all.length : null;
+  const qHead = QUESTIONS.map((q, i) => {
+    const sec = i === MC_COUNT ? 'border-l-2 border-slate-700' : '';
+    return `<th class="py-2 px-1.5 text-center ${sec}">${i + 1}</th>`;
+  }).join('');
+  const keyCells = QUESTIONS.map((q, i) => {
+    const k = tKey[i] || '?';
+    return `<td class="py-1.5 px-1.5 text-center font-bold text-sky-300 ${i === MC_COUNT ? 'border-l-2 border-slate-700' : ''}">${k === 'O' ? '○' : k === 'X' ? '╳' : esc(k)}</td>`;
+  }).join('');
+  const rateCells = QUESTIONS.map((q, i) => {
+    const r = rate(i), low = r !== null && r < 0.5;
+    return `<td class="py-1.5 px-1.5 text-center font-bold ${low ? 'text-rose-400' : 'text-slate-300'} ${i === MC_COUNT ? 'border-l-2 border-slate-700' : ''}">${r === null ? '-' : Math.round(r * 100) + '%'}</td>`;
+  }).join('');
+
+  $('t-thead').innerHTML = `<tr><th class="py-2 px-3 sticky left-0 bg-slate-950 z-10 whitespace-nowrap">班級 座號 姓名</th><th class="py-2 px-2 text-center">總分</th>${qHead}</tr>`;
+
+  const head2 = `<tr class="bg-slate-950/60"><td class="py-1.5 px-3 text-sky-300 sticky left-0 bg-slate-950 z-10 whitespace-nowrap">標準答案</td><td></td>${keyCells}</tr>
+    <tr class="bg-slate-950/60"><td class="py-1.5 px-3 text-slate-400 sticky left-0 bg-slate-950 z-10 whitespace-nowrap">全班答對率</td><td></td>${rateCells}</tr>`;
+
+  const rowsHtml = shown.length ? shown.map(r => {
+    const full = Number(r.score) === N * POINT;
+    const cells = QUESTIONS.map((q, i) => {
+      const a = r.answers[i], ok = r.flags[i] === '1';
+      const shownA = a === '-' ? '未作答' : a === 'O' ? '○' : a === 'X' ? '╳' : a;
+      const mark = a === '-' ? '<span class="text-slate-600">·</span>' : ok ? '<span class="text-emerald-400">✔</span>' : '<span class="text-rose-400 font-bold">✘</span>';
+      return `<td class="py-2 px-1.5 text-center ${i === MC_COUNT ? 'border-l-2 border-slate-700' : ''}" title="第 ${i + 1} 題：選 ${shownA}">${mark}</td>`;
     }).join('');
-    const totals = names.map(totalOf);
-    const classAvg = totals.length ? (totals.reduce((a, b) => a + b, 0) / totals.length).toFixed(1) : '-';
-    const totalRow = `<tr class="bg-slate-950/70 border-t-2 border-slate-700">
-      <td class="py-3 px-4 font-bold text-white whitespace-nowrap sticky left-0 bg-slate-950 z-10 w-36 min-w-[9rem]">總分<br><span class="font-normal text-[11px] text-slate-400">滿分 ${MAXT} 分</span></td>
-      <td class="py-3 px-3 text-center whitespace-nowrap sticky left-[9rem] bg-slate-950 z-10"><div class="text-[11px] text-slate-400">全班平均</div><div class="font-black text-base text-amber-400">${classAvg}</div></td>
-      ${shown.map(n => { const sum = totalOf(n); return `<td class="py-3 px-3 text-center font-black whitespace-nowrap ${sum === MAXT ? 'text-emerald-400' : 'text-slate-100'}">${sum}</td>`; }).join('')}
-    </tr>`;
-    tbody.innerHTML = taskRows + totalRow;
-  }
-
-  const logs = [...tRows].sort((a, b) => (b.timestamp || 0) - (a.timestamp || 0));
-  $('t-log').innerHTML = logs.length ? logs.map(r => {
-    const max = POINTS[Number(r.taskId)] || 0, sc = tScore(r);
-    return `<tr class="hover:bg-slate-800/40 transition">
-      <td class="py-2.5 px-4 text-slate-500 font-mono text-[11px] whitespace-nowrap">${tFmtTime(r.timestamp)}</td>
-      <td class="py-2.5 px-4 text-slate-300">${esc(r.className) || '-'}</td>
-      <td class="py-2.5 px-4 text-slate-300">${esc(r.seatNo) || '-'}</td>
-      <td class="py-2.5 px-4 font-bold text-white">${esc(r.studentName) || '未填寫'}</td>
-      <td class="py-2.5 px-4 text-slate-300">第 ${NO(Number(r.taskId))} 題 ${esc((TASKS[Number(r.taskId)] || {}).short || '')}</td>
-      <td class="py-2.5 px-4 text-slate-400">${esc(r.fileName) || '-'}</td>
-      <td class="py-2.5 px-4 font-bold ${sc === max ? 'text-emerald-400' : 'text-amber-400'}">${sc} / ${max}（${Number(r.passed)}/${Number(r.total)} 項）</td>
-      <td class="py-2.5 px-4 text-slate-400">${esc(r.failed) || '—'}</td></tr>`;
-  }).join('') : '<tr><td colspan="8" class="py-6 text-center text-slate-500">尚無紀錄</td></tr>';
+    const tip = esc(r.timestamp ? '繳交時間：' + new Date(r.timestamp).toLocaleString('zh-TW', { hour12: false }) : '');
+    return `<tr class="hover:bg-slate-800/40 transition" title="${tip}">
+      <td class="py-2 px-3 sticky left-0 bg-slate-900 z-10 whitespace-nowrap"><span class="text-slate-500">${esc(r.className)} 班 ${esc(r.seatNo)} 號</span> <b class="text-white">${esc(r.studentName)}</b></td>
+      <td class="py-2 px-2 text-center font-black ${full ? 'text-emerald-400' : 'text-amber-400'}">${Number(r.score)}</td>${cells}</tr>`;
+  }).join('') : `<tr><td colspan="${N + 2}" class="py-10 text-center text-slate-500">${all.length ? '沒有符合的學生' : '尚無學生繳交紀錄...'}</td></tr>`;
+  $('t-tbody').innerHTML = head2 + rowsHtml;
 }
 
-// ---------- 依網址切換：#teacher → 教師看板；否則 → 學生繳交頁 ----------
+// ---------- 依網址切換：#teacher → 教師看板；否則 → 學生作答頁 ----------
 function route() {
   const isT = location.hash.replace('#', '').toUpperCase() === 'TEACHER';
   $('student-view').classList.toggle('hidden', isT);
   $('teacher-view').classList.toggle('hidden', !isT);
-  document.title = isT ? '二年級第二次定期評量：教師成績看板' : '二年級第二次定期評量';
+  document.title = isT ? '教師成績看板' : '大橋國中二年級資訊科技第二次實作評量';
   if (isT) {
     if (!tPw) {
       $('t-auth').classList.remove('hidden');
       let saved = '';
-      try { saved = sessionStorage.getItem('star_tpw') || ''; } catch (e) {}
+      try { saved = sessionStorage.getItem('func_tpw') || ''; } catch (e) {}
       if (saved) teacherUnlock(saved); else setTimeout(() => $('t-pass').focus(), 50);
     } else if (!tTimer) {
       teacherRefresh(); tTimer = setInterval(teacherRefresh, 15000);
@@ -628,6 +520,12 @@ function route() {
 $('t-pass').addEventListener('keydown', e => { if (e.key === 'Enter') teacherUnlock(); });
 window.addEventListener('hashchange', route);
 route();
+
+// 題目附圖（直接內嵌在網頁裡，不需要另外放圖片檔）
+const IMG = {
+  image18: "data:image/png;base64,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",
+  image19: "data:image/png;base64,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"
+};
 </script>
 </body>
 </html>
