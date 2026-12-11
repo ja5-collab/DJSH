@@ -35,17 +35,17 @@
 </div>
 
 <!-- ===== 考試結束畫面 ===== -->
-<div id="ended" class="hidden fixed inset-0 z-[65] bg-slate-900 text-white flex flex-col items-center justify-center p-6 text-center overflow-auto">
-  <div id="endIcon" class="text-7xl mb-6">✅</div>
+<div id="ended" class="hidden fixed inset-0 z-[65] bg-slate-900 text-white flex flex-col items-center p-6 text-center overflow-auto">
+  <div id="endIcon" class="text-7xl mb-6 mt-auto">✅</div>
   <h2 class="text-6xl sm:text-7xl font-black tracking-widest">繳交完成</h2>
   <p id="endT" class="text-2xl text-slate-300 mt-5"></p>
   <div class="mt-10 bg-white/10 rounded-2xl px-10 py-6 space-y-2">
     <p id="endWho" class="text-xl font-bold"></p>
     <p id="endSend" class="text-base text-slate-300"></p>
   </div>
-  <div id="resultBox" class="hidden mt-8 w-full max-w-2xl bg-white/10 rounded-2xl p-5"></div>
+  <div id="resultBox" class="hidden mt-8 w-full max-w-3xl bg-white/10 rounded-2xl p-5"></div>
   <button id="retryBtn" onclick="trySubmit()" class="hidden mt-6 bg-amber-500 hover:bg-amber-400 text-slate-900 font-extrabold px-8 py-3 rounded-xl">重新送出</button>
-  <p class="text-lg text-slate-400 mt-10">請停止操作，安靜等待老師的指示。</p>
+  <p class="text-lg text-slate-400 mt-10 mb-auto">請停止操作，安靜等待老師的指示。</p>
 </div>
 
 <header class="bg-indigo-600 text-white shadow sticky top-0 z-50">
@@ -141,7 +141,7 @@
 
 <script>
 // ★ 部署好 Apps Script 後，把網址（…/exec）貼在這裡
-const SHEET_API_URL = "https://script.google.com/macros/s/AKfycbznXLGg36DUZ-_FK7sA1YDTWHUhjDp8yW_GnvtbdkXpFXL57EhesYtFKbeHlFwzqjq--g/exec";
+const SHEET_API_URL = "請貼上 Apps Script 網頁應用程式網址";
 const $ = id => document.getElementById(id);
 
 // ---------- 基本設定 ----------
@@ -361,13 +361,20 @@ function endExam(reason) {
 // 畫出學生自己的成績與每題對錯（不顯示標準答案）
 function renderResult(o) {
   if (!o || !o.flags || o.flags.length !== N) return;
-  const chips = QUESTIONS.map((q, i) => {
-    const ok = o.flags[i] === '1', blank = o.answers[i] === '-';
-    const c = ok ? 'bg-emerald-500/20 border-emerald-400 text-emerald-300' : blank ? 'bg-slate-700/50 border-slate-500 text-slate-400' : 'bg-rose-500/20 border-rose-400 text-rose-300';
-    return `<div class="border-2 rounded-xl py-2 ${c}"><div class="text-xs opacity-80">第 ${i + 1} 題</div><div class="text-lg font-black">${ok ? '✔ 正確' : blank ? '未作答' : '✘ 錯誤'}</div></div>`;
+  const rows = QUESTIONS.map((q, i) => {
+    const a = o.answers[i], ok = o.flags[i] === '1', blank = a === '-';
+    const sel = blank ? '未作答' : q.type === 'tf' ? (a === 'O' ? '○ 對' : '╳ 錯') : (q.opts ? `(${a}) ${q.opts[LETTERS.indexOf(a)]}` : `(${a})`);
+    const badge = ok ? 'bg-emerald-500 text-white' : blank ? 'bg-slate-500 text-white' : 'bg-rose-500 text-white';
+    const border = ok ? 'border-emerald-400' : blank ? 'border-slate-500' : 'border-rose-400';
+    const imgs = (q.imgs || []).map(k => `<img src="${IMG[k]}" alt="附圖" class="max-h-40 max-w-full object-contain bg-white rounded p-1">`).join('');
+    const opts = q.opts ? `<div class="mt-2 text-sm text-slate-300 space-y-0.5">${q.opts.map((t, j) => `<div>(${LETTERS[j]}) ${esc(t)}</div>`).join('')}</div>` : '';
+    return `<div class="border-2 ${border} rounded-xl p-4 bg-slate-900/40">
+      <div class="flex items-start gap-3"><div class="shrink-0 w-8 h-8 rounded-full bg-indigo-500 text-white font-black flex items-center justify-center">${i + 1}</div>
+      <div class="flex-1 min-w-0"><p class="font-bold leading-relaxed">${esc(q.q)}</p>${imgs ? `<div class="flex flex-wrap gap-2 mt-2">${imgs}</div>` : ''}${opts}
+      <p class="mt-2 text-sm text-slate-300">你的答案：<b class="text-white">${esc(sel)}</b></p></div>
+      <div class="shrink-0 px-3 py-1 rounded-lg font-black whitespace-nowrap ${badge}">${ok ? '✔ 正確' : blank ? '未作答' : '✘ 錯誤'}</div></div></div>`;
   }).join('');
-  $('resultBox').innerHTML = `<div class="text-center mb-4 text-slate-300 font-bold">各題作答結果</div>
-    <div class="grid grid-cols-4 sm:grid-cols-6 gap-2 text-center">${chips}</div>`;
+  $('resultBox').innerHTML = `<div class="text-center mb-4 text-slate-300 font-bold">各題作答結果</div><div class="space-y-3 text-left">${rows}</div>`;
   $('resultBox').classList.remove('hidden');
 }
 async function fetchResult() {
