@@ -65,7 +65,7 @@
   <div id="idbar" class="bg-white rounded-2xl p-4 shadow-sm border-2 border-indigo-300 mb-5">
     <div class="flex flex-wrap items-end gap-3">
       <label class="text-sm font-bold text-slate-600">班級
-        <input id="cls" placeholder="701" maxlength="3" inputmode="numeric" autocomplete="off" class="mt-1 block w-24 bg-white border-2 border-slate-200 rounded-xl px-3 py-2 text-lg font-bold focus:outline-none focus:border-indigo-400"></label>
+        <input id="cls" placeholder="201" maxlength="3" inputmode="numeric" autocomplete="off" class="mt-1 block w-24 bg-white border-2 border-slate-200 rounded-xl px-3 py-2 text-lg font-bold focus:outline-none focus:border-indigo-400"></label>
       <label class="text-sm font-bold text-slate-600">座號
         <input id="seat" placeholder="5" maxlength="2" inputmode="numeric" autocomplete="off" class="mt-1 block w-20 bg-white border-2 border-slate-200 rounded-xl px-3 py-2 text-lg font-bold focus:outline-none focus:border-indigo-400"></label>
       <label class="text-sm font-bold text-slate-600">姓名
@@ -145,7 +145,7 @@ const SHEET_API_URL = "https://script.google.com/macros/s/AKfycbznXLGg36DUZ-_FK7
 const $ = id => document.getElementById(id);
 
 // ---------- 基本設定 ----------
-const CLASS_RE = /^[1-9]\d\d$/;            // 班級：三位數字，例如 701、715
+const CLASS_RE = /^2\d\d$/;                // 班級：二年級，2 開頭的三位數字，例如 201、215
 const SEAT_MAX = 99;                       // 座號：1 到 SEAT_MAX（Apps Script 裡也有同一個設定）
 const POINT = 6.25;                          // 每題配分（教師看板顯示用；實際計分在 Apps Script）
 const SAVE_PREFIX = 'func_exam_';          // localStorage 前綴
@@ -257,7 +257,7 @@ function idError() {
   const miss = FIELDS.filter(f => !$(f).value.trim());
   if (miss.length) return [miss[0], `請填寫：${miss.map(f => FIELD_LABEL[f]).join('、')}`];
   const c = $('cls').value.trim(), s = $('seat').value.trim();
-  if (!CLASS_RE.test(c)) return ['cls', '班級請輸入三位數字，例如 701、715。'];
+  if (!CLASS_RE.test(c)) return ['cls', '班級請輸入 2 開頭的三位數字，例如 201、215。'];
   if (!/^\d{1,2}$/.test(s) || Number(s) < 1 || Number(s) > SEAT_MAX) return ['seat', `座號請輸入 1 到 ${SEAT_MAX} 的數字。`];
   return null;
 }
