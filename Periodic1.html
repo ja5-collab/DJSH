@@ -23,6 +23,7 @@
     </div>
     <ul class="mt-8 space-y-3 text-lg">
       <li>🔒 每題只能上傳一次，繳交後就無法修改</li>
+      <li>⏰ 作答時間 30 分鐘，時間到會自動交卷</li>
     </ul>
   </section>
   <section class="flex-1 flex items-center justify-center px-8 sm:px-16 py-12 bg-slate-50">
@@ -227,6 +228,23 @@ let entered = false;   // 已按「開始測驗」進入試卷
 const WHO_KEY = 'g1_exam_who';   // 重新整理網頁時接續作答用；結束作答就清掉，下一位同學用這台電腦不受影響
 let exam = null;       // { start, ended, done: { taskId: fileName } }，存在這台電腦的瀏覽器裡
 let pendingEnd = false;
+
+// ===== 作答時間：按「開始測驗」起算，畫面不顯示倒數，時間到自動交卷 =====
+const TIME_LIMIT_MIN = 30;                       // 要改時間只改這裡（分鐘）
+const LIMIT_MS = TIME_LIMIT_MIN * 60 * 1000;
+const START_KEY = 'g1_exam_start';               // 重新整理網頁時，時間接續計算，不會重來
+let startAt = 0, clockTimer = null;
+function startClock(t) {
+  startAt = t;
+  try { localStorage.setItem(START_KEY, String(t)); } catch (e) {}
+  clearInterval(clockTimer);
+  clockTimer = setInterval(checkTime, 1000);     // 每秒檢查一次（電腦休眠後醒來也會馬上判斷）
+  checkTime();
+}
+function checkTime() {
+  if (!startAt || !examActive()) return;
+  if (Date.now() - startAt >= LIMIT_MS) { clearInterval(clockTimer); clockTimer = null; endExam('timeout'); }
+}
 const examKey = () => `exam2v3_${STU.className}_${STU.seatNo}_${STU.studentName}`;
 const saveExam = () => { try { localStorage.setItem(examKey(), JSON.stringify(exam)); } catch (e) {} };
 const examActive = () => entered && !(exam && exam.ended);
@@ -281,15 +299,21 @@ function resumeExam() {
   try { w = JSON.parse(localStorage.getItem(WHO_KEY) || 'null'); } catch (e) {}
   if (!w || !w.className) return;
   entered = true;
+  let t = 0;
+  try { t = Number(localStorage.getItem(START_KEY)) || 0; } catch (e) {}
+  startClock(t || Date.now());
   enterPaper();
   $('cls').value = w.className; $('seat').value = w.seatNo; $('name').value = w.studentName; confirmId(true);
 }
-const clearSession = () => { try { localStorage.removeItem(WHO_KEY); } catch (e) {} };
+const clearSession = () => { try { localStorage.removeItem(WHO_KEY); localStorage.removeItem(START_KEY); } catch (e) {} };
 
 // ---------- 開始測驗 ----------
 function startExam() {
   if (entered) return;
   entered = true;
+  let t = 0;
+  try { t = Number(localStorage.getItem(START_KEY)) || 0; } catch (e) {}
+  startClock(t && Date.now() - t < LIMIT_MS ? t : Date.now());
   enterPaper();
 }
 
@@ -330,6 +354,8 @@ async function confirmId(auto) {
   let saved = null;
   try { saved = JSON.parse(localStorage.getItem(examKey()) || 'null'); } catch (e) {}
   exam = saved && saved.done ? saved : { ended: false, done: {} };
+  if (exam.start && !exam.ended && exam.start < startAt) startClock(exam.start);   // 同一位同學先前已開始過，用最早的時間
+  exam.start = exam.start || startAt;
   saveExam();
   try { localStorage.setItem(WHO_KEY, JSON.stringify(s)); } catch (e) {}
   TASK_IDS.forEach(id => { if (exam.done[id] !== undefined) { res[id].submitted = true; res[id].fileName = exam.done[id]; } });
@@ -340,13 +366,18 @@ async function confirmId(auto) {
   $('loginErr').innerText = '';
   $('who').innerText = `${STU.className} 班 ${STU.seatNo} 號 ${STU.studentName}`;
   switchTask(cur);
-  if (exam.ended) endExam('manual');   // 這個人先前已經按過「結束作答」
+  if (exam.ended) endExam(exam.endReason || 'manual');   // 這個人先前已經結束作答
+  else checkTime();
 }
 
 function endExam(reason) {
   if (busy) { pendingEnd = reason || 'manual'; return; }   // 正在送出的那一題先讓它送完
   if (exam && !exam.ended) { exam.ended = true; exam.endReason = reason; saveExam(); }
   clearSession();
+  clearInterval(clockTimer); clockTimer = null;
+  const timeUp = (exam && exam.endReason === 'timeout') || reason === 'timeout';
+  $('endIcon').innerText = timeUp ? '⏰' : '✅';
+  $('endT').innerText = timeUp ? `作答時間 ${TIME_LIMIT_MIN} 分鐘已到，系統已自動交卷` : '你已結束作答';
   document.querySelectorAll('#student-view > header, #student-view > main').forEach(el => el.classList.add('hidden'));   // 直接換成結束畫面，看不到題目
   document.title = '考試結束';
   $('endWho').innerText = STU ? `${STU.className} 班 ${STU.seatNo} 號 ${STU.studentName}` : '（沒有確認身分，所有題目都未繳交）';  $('ended').classList.remove('hidden');
