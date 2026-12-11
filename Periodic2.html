@@ -23,6 +23,7 @@
     </div>
     <ul class="mt-8 space-y-3 text-lg">
       <li>✍️ 答案會自動暫存在這台電腦，不小心重新整理也不會不見</li>
+      <li>⏰ 確認身分後開始計時 <b>20 分鐘</b>，時間到系統會自動交卷</li>
       <li>🔒 全部作答完按「繳交試卷」，只能繳交一次，繳交後就無法修改</li>
     </ul>
   </section>
@@ -55,6 +56,10 @@
       <p id="who" class="text-xs text-indigo-100">尚未確認身分</p>
     </div>
     <div class="flex items-center gap-3">
+      <div id="clockBox" class="hidden text-right leading-tight rounded-xl px-3 py-1 bg-white/15 transition-colors">
+        <div class="text-xs text-indigo-100">剩餘時間</div>
+        <b id="clock" class="text-2xl font-black tabular-nums">20:00</b>
+      </div>
       <div class="text-xs text-indigo-100 text-right leading-tight">已作答<br><b id="prog" class="text-base text-white">0 / 16</b></div>
     </div>
   </div>
@@ -116,25 +121,17 @@
       </span>
     </header>
 
-    <div class="grid grid-cols-2 sm:grid-cols-4 gap-4">
-      <div class="bg-slate-900 border border-slate-800 rounded-2xl p-5"><div class="text-xs text-slate-400 mb-1">已繳交人數</div><div id="t-n" class="text-3xl font-black text-white">0</div></div>
-      <div class="bg-slate-900 border border-slate-800 rounded-2xl p-5"><div class="text-xs text-slate-400 mb-1">平均分數</div><div id="t-avg" class="text-3xl font-black text-amber-400">-</div></div>
-      <div class="bg-slate-900 border border-slate-800 rounded-2xl p-5"><div class="text-xs text-slate-400 mb-1">最高分</div><div id="t-max" class="text-3xl font-black text-emerald-400">-</div></div>
-      <div class="bg-slate-900 border border-slate-800 rounded-2xl p-5"><div class="text-xs text-slate-400 mb-1">最低分</div><div id="t-min" class="text-3xl font-black text-rose-400">-</div></div>
-    </div>
-
-    <div class="bg-slate-900 border border-slate-800 rounded-2xl p-5 shadow-xl">
-      <div class="flex items-center justify-between mb-1 gap-2">
-        <h2 class="text-sm font-bold text-slate-200">全班作答結果（✔ 答對　✘ 答錯　· 未作答）</h2>
+    <div class="max-w-3xl bg-slate-900 border border-slate-800 rounded-2xl p-5 shadow-xl">
+      <div class="flex items-center justify-between mb-3 gap-2">
+        <h2 class="text-sm font-bold text-slate-200">個人成績　<span class="text-slate-400 font-normal">已繳交 <b id="t-n" class="text-white">0</b> 人</span></h2>
         <input id="t-filter" type="text" placeholder="搜尋班級、座號或姓名" class="bg-slate-950 border border-slate-800 text-xs text-white px-3 py-1.5 rounded-lg focus:outline-none focus:border-amber-500 w-44" oninput="teacherRender()">
       </div>
-      <p class="text-[11px] text-slate-500 mb-3">最上面兩列是各題標準答案與全班答對率（紅色 = 答對率低於 50%，值得再講解）。滑鼠移到格子上可看學生選了什麼。學生以「班級＋座號」辨識。</p>
-      <div class="overflow-x-auto">
-        <table class="w-full text-left text-xs text-slate-200">
-          <thead id="t-thead" class="bg-slate-950 text-slate-400 text-[11px] border-b border-slate-800"></thead>
-          <tbody id="t-tbody" class="divide-y divide-slate-800/60"><tr><td class="py-12 text-center text-slate-500">請先輸入密碼解鎖</td></tr></tbody>
-        </table>
-      </div>
+      <table class="w-full text-left text-sm text-slate-200">
+        <thead class="bg-slate-950 text-slate-400 text-xs border-b border-slate-800">
+          <tr><th class="py-2 px-3">班級</th><th class="py-2 px-3">座號</th><th class="py-2 px-3">姓名</th><th class="py-2 px-3 text-right">總分</th><th class="py-2 px-3 text-right">繳交時間</th></tr>
+        </thead>
+        <tbody id="t-tbody" class="divide-y divide-slate-800/60"><tr><td colspan="5" class="py-12 text-center text-slate-500">請先輸入密碼解鎖</td></tr></tbody>
+      </table>
     </div>
   </div>
 </div><!-- /teacher-view -->
@@ -196,6 +193,32 @@ const WHO_KEY = 'func_exam_who';
 const ansKey = () => `${SAVE_PREFIX}${STU.className}_${STU.seatNo}`;
 const saveAns = () => { try { localStorage.setItem(ansKey(), JSON.stringify(ans)); } catch (e) {} };
 const examActive = () => entered && !ending;
+
+// ---------- 計時：確認身分後開始，時間到自動交卷 ----------
+const TIME_LIMIT_MIN = 20;                 // 作答時間（分鐘）
+const WARN_MIN = 5;                        // 剩幾分鐘時時鐘變紅色
+const startKey = () => `${SAVE_PREFIX}start_${STU.className}_${STU.seatNo}`;
+let clockTimer = null;
+function startClock() {
+  let t0 = 0;
+  try { t0 = Number(localStorage.getItem(startKey())) || 0; } catch (e) {}
+  if (!t0) { t0 = Date.now(); try { localStorage.setItem(startKey(), String(t0)); } catch (e) {} }  // 重新整理不會重新計時
+  const deadline = t0 + TIME_LIMIT_MIN * 60 * 1000;
+  $('clockBox').classList.remove('hidden');
+  const tick = () => {
+    const left = Math.max(0, Math.ceil((deadline - Date.now()) / 1000));
+    $('clock').innerText = `${String(Math.floor(left / 60)).padStart(2, '0')}:${String(left % 60).padStart(2, '0')}`;
+    const warn = left <= WARN_MIN * 60;
+    $('clockBox').classList.toggle('bg-rose-500', warn);
+    $('clockBox').classList.toggle('animate-pulse', warn && left <= 60);
+    $('clockBox').classList.toggle('bg-white/15', !warn);
+    if (left <= 0) { stopClock(); if (!ending && !finished) endExam('timeout'); }
+  };
+  tick();
+  clearInterval(clockTimer); clockTimer = setInterval(tick, 1000);
+}
+function stopClock() { clearInterval(clockTimer); clockTimer = null; }
+const clearStart = () => { try { localStorage.removeItem(startKey()); } catch (e) {} };
 
 // ---------- 畫出試卷 ----------
 function buildPaper() {
@@ -332,7 +355,8 @@ async function confirmId(auto) {
   $('who').innerText = `${STU.className} 班 ${STU.seatNo} 號 ${STU.studentName}`;
   paintAnswers();
 
-  if (out.submitted) { finished = true; endExam('done'); renderResult(out); }   // 伺服器說這個人已經繳交過
+  if (out.submitted) { finished = true; clearStart(); endExam('done'); renderResult(out); return; }   // 伺服器說這個人已經繳交過
+  startClock();
 }
 
 // ---------- 繳交 ----------
@@ -347,9 +371,11 @@ function submitExam() {
 function endExam(reason) {
   if (ending) return;
   ending = true; endReason = reason;
+  stopClock();
   document.querySelectorAll('#student-view > header, #student-view > main').forEach(el => el.classList.add('hidden'));
   document.title = '繳交完成';
-  $('endT').innerText = reason === 'done' ? '你已經繳交過試卷了' : '你已繳交試卷';
+  $('endT').innerText = reason === 'done' ? '你已經繳交過試卷了' : reason === 'timeout' ? `⏰ 作答時間 ${TIME_LIMIT_MIN} 分鐘已到，系統已自動交卷` : '你已繳交試卷';
+  if (reason === 'timeout') $('endIcon').innerText = '⏰';
   $('endWho').innerText = STU ? `${STU.className} 班 ${STU.seatNo} 號 ${STU.studentName}` : '（沒有確認身分，沒有作答紀錄）';
   $('ended').classList.remove('hidden');
   clearSession();
@@ -398,9 +424,10 @@ async function trySubmit() {
     $('endSend').innerText = '✅ 成績已送出';
     renderResult(out);
     try { localStorage.removeItem(ansKey()); } catch (e) {}
+    clearStart();
   } catch (e) {
     const m = e.message || '';
-    if (/已經繳交過/.test(m)) { finished = true; $('endSend').innerText = '✅ 你先前已經繳交過了'; fetchResult(); }
+    if (/已經繳交過/.test(m)) { finished = true; clearStart(); $('endSend').innerText = '✅ 你先前已經繳交過了'; fetchResult(); }
     else {
       $('endSend').innerText = `❌ 送出失敗：${m || '網路問題'}。請檢查網路後按「重新送出」，或舉手請老師協助。`;
       $('retryBtn').classList.remove('hidden');
@@ -465,46 +492,17 @@ function teacherRender() {
     String(a.className).localeCompare(String(b.className), undefined, { numeric: true }) || Number(a.seatNo) - Number(b.seatNo));
   const kw = $('t-filter').value.trim().toLowerCase();
   const shown = all.filter(r => `${r.className} ${r.seatNo} ${r.studentName}`.toLowerCase().includes(kw));
-
-  const scores = all.map(r => Number(r.score));
   $('t-n').innerText = all.length;
-  $('t-avg').innerText = scores.length ? (scores.reduce((a, b) => a + b, 0) / scores.length).toFixed(1) : '-';
-  $('t-max').innerText = scores.length ? Math.max(...scores) : '-';
-  $('t-min').innerText = scores.length ? Math.min(...scores) : '-';
 
-  const rate = i => all.length ? all.filter(r => r.flags[i] === '1').length / all.length : null;
-  const qHead = QUESTIONS.map((q, i) => {
-    const sec = i === MC_COUNT ? 'border-l-2 border-slate-700' : '';
-    return `<th class="py-2 px-1.5 text-center ${sec}">${i + 1}</th>`;
-  }).join('');
-  const keyCells = QUESTIONS.map((q, i) => {
-    const k = tKey[i] || '?';
-    return `<td class="py-1.5 px-1.5 text-center font-bold text-sky-300 ${i === MC_COUNT ? 'border-l-2 border-slate-700' : ''}">${k === 'O' ? '○' : k === 'X' ? '╳' : esc(k)}</td>`;
-  }).join('');
-  const rateCells = QUESTIONS.map((q, i) => {
-    const r = rate(i), low = r !== null && r < 0.5;
-    return `<td class="py-1.5 px-1.5 text-center font-bold ${low ? 'text-rose-400' : 'text-slate-300'} ${i === MC_COUNT ? 'border-l-2 border-slate-700' : ''}">${r === null ? '-' : Math.round(r * 100) + '%'}</td>`;
-  }).join('');
-
-  $('t-thead').innerHTML = `<tr><th class="py-2 px-3 sticky left-0 bg-slate-950 z-10 whitespace-nowrap">班級 座號 姓名</th><th class="py-2 px-2 text-center">總分</th>${qHead}</tr>`;
-
-  const head2 = `<tr class="bg-slate-950/60"><td class="py-1.5 px-3 text-sky-300 sticky left-0 bg-slate-950 z-10 whitespace-nowrap">標準答案</td><td></td>${keyCells}</tr>
-    <tr class="bg-slate-950/60"><td class="py-1.5 px-3 text-slate-400 sticky left-0 bg-slate-950 z-10 whitespace-nowrap">全班答對率</td><td></td>${rateCells}</tr>`;
-
-  const rowsHtml = shown.length ? shown.map(r => {
+  $('t-tbody').innerHTML = shown.length ? shown.map(r => {
     const full = Number(r.score) === N * POINT;
-    const cells = QUESTIONS.map((q, i) => {
-      const a = r.answers[i], ok = r.flags[i] === '1';
-      const shownA = a === '-' ? '未作答' : a === 'O' ? '○' : a === 'X' ? '╳' : a;
-      const mark = a === '-' ? '<span class="text-slate-600">·</span>' : ok ? '<span class="text-emerald-400">✔</span>' : '<span class="text-rose-400 font-bold">✘</span>';
-      return `<td class="py-2 px-1.5 text-center ${i === MC_COUNT ? 'border-l-2 border-slate-700' : ''}" title="第 ${i + 1} 題：選 ${shownA}">${mark}</td>`;
-    }).join('');
-    const tip = esc(r.timestamp ? '繳交時間：' + new Date(r.timestamp).toLocaleString('zh-TW', { hour12: false }) : '');
-    return `<tr class="hover:bg-slate-800/40 transition" title="${tip}">
-      <td class="py-2 px-3 sticky left-0 bg-slate-900 z-10 whitespace-nowrap"><span class="text-slate-500">${esc(r.className)} 班 ${esc(r.seatNo)} 號</span> <b class="text-white">${esc(r.studentName)}</b></td>
-      <td class="py-2 px-2 text-center font-black ${full ? 'text-emerald-400' : 'text-amber-400'}">${Number(r.score)}</td>${cells}</tr>`;
-  }).join('') : `<tr><td colspan="${N + 2}" class="py-10 text-center text-slate-500">${all.length ? '沒有符合的學生' : '尚無學生繳交紀錄...'}</td></tr>`;
-  $('t-tbody').innerHTML = head2 + rowsHtml;
+    const time = r.timestamp ? new Date(r.timestamp).toLocaleTimeString('zh-TW', { hour12: false, hour: '2-digit', minute: '2-digit' }) : '';
+    return `<tr class="hover:bg-slate-800/40">
+      <td class="py-2 px-3">${esc(r.className)}</td><td class="py-2 px-3">${esc(r.seatNo)}</td>
+      <td class="py-2 px-3 font-bold text-white">${esc(r.studentName)}</td>
+      <td class="py-2 px-3 text-right text-lg font-black ${full ? 'text-emerald-400' : 'text-amber-400'}">${Number(r.score)}</td>
+      <td class="py-2 px-3 text-right text-slate-400">${esc(time)}</td></tr>`;
+  }).join('') : `<tr><td colspan="5" class="py-10 text-center text-slate-500">${all.length ? '沒有符合的學生' : '尚無學生繳交紀錄...'}</td></tr>`;
 }
 
 // ---------- 依網址切換：#teacher → 教師看板；否則 → 學生作答頁 ----------
