@@ -111,7 +111,107 @@ th{background:#020617;color:#94a3b8;position:sticky;top:0}
 
 <script>
 // ★ 部署好新的 Apps Script 後，把網址（…/exec）貼在引號裡
-const SHEET_API_URL = "";
+const SHEET_API_URL = "https://script.google.com/macros/s/AKfycby0TkpUIXsmNNT-9P3JI8VhOj2JXG0V-mqyGgCHx232usdyg9Pq682i9_dQ9ASrkyQF/exec"
+ * 大橋國中第三次實作評量前作業 — 繳交與成績 API（Google Apps Script）
+ *
+ * 部署步驟：
+ *  1. 新建一個 Google 試算表 →「擴充功能」→「Apps Script」，把這整個檔案貼上（取代原本內容）。
+ *  2. 把下面的 TEACHER_PASSWORD 改成你自己的密碼，存檔。
+ *  3. 右上角「部署」→「新增部署作業」→ 類型選「網頁應用程式」
+ *       執行身分：我　／　誰可以存取：所有人
+ *  4. 第一次會要求授權，按允許。複製產生的網址（…/exec）。
+ *  5. 把網址貼到 HTML 檔裡的 SHEET_API_URL。
+ *  ※ 之後改了程式碼，要「管理部署作業」→ 編輯 → 版本選「新版本」再部署，改動才會生效。
+ */
+
+const TEACHER_PASSWORD = 'teacher123';   // ← 請務必改掉
+const SHEET_NAME = '實作評量前作業';
+const SEAT_MAX = 99;
+const COMBINED_CLASSES = ['108', '109', '110'];   // 這些班級兩份作業合併成一份（要和 HTML 檔一致）
+const HEADERS = ['時間', '班級', '座號', '姓名', '卷別', '得分', '答對題數', '總題數', '作答', '錯題'];
+
+// 標準答案只放在這裡，學生看網頁原始碼看不到。是非題 T＝○、F＝✕
+const KEYS = {
+  workbook: { title: '習作', key: 'TTTFTFTTTT' + 'CABBD' + 'BAC' },
+  practice: { title: '課後練習', key: 'TTTFTTTFTT' + 'CBDACDCAAB' }
+};
+
+function doPost(e) {
+  try {
+    const body = (e && e.postData && e.postData.contents) || '';
+    if (body.length > 5000) return out_({ ok: false, error: '資料格式錯誤' });
+    const d = JSON.parse(body);
+    const cls = String(d.className || '').trim();
+    const seat = String(d.seatNo || '').trim();
+    const name = String(d.studentName || '').trim().slice(0, 20);
+    if (!/^[1-9]\d\d$/.test(cls)) return out_({ ok: false, error: '班級請輸入三位數字' });
+    if (!/^\d{1,2}$/.test(seat) || Number(seat) < 1 || Number(seat) > SEAT_MAX) return out_({ ok: false, error: '座號格式錯誤' });
+    if (!name) return out_({ ok: false, error: '請輸入姓名' });
+
+    const combined = COMBINED_CLASSES.indexOf(cls) !== -1;
+    if (combined ? d.part !== 'combined' : (d.part !== 'workbook' && d.part !== 'practice'))
+      return out_({ ok: false, error: '作業版本和班級不符，請重新整理網頁' });
+    const parts = combined ? ['workbook', 'practice'] : [d.part];
+    const ans = String(d.answers || '');
+    const length = parts.reduce((n, p) => n + KEYS[p].key.length, 0);
+    if (ans.length !== length || !/^[TFABCD]+$/.test(ans)) return out_({ ok: false, error: '請作答完所有題目' });
+
+    // 分數一律由伺服器計算
+    let start = 0;
+    const results = parts.map(p => {
+      const key = KEYS[p].key, a = ans.slice(start, start + key.length);
+      start += key.length;
+      const wrong = [];
+      for (let i = 0; i < key.length; i++) if (a[i] !== key[i]) wrong.push(i);
+      const total = key.length, correct = total - wrong.length;
+      return { part: p, answers: a, wrong, total, correct, score: Math.round(100 * correct / total) };
+    });
+
+    const lock = LockService.getScriptLock();
+    lock.waitLock(20000);
+    try {
+      // 合併卷仍分成「習作」「課後練習」兩筆紀錄，教師看板才能一起統計
+      const now = new Date();
+      results.forEach(r => sheet_().appendRow([now, cls, seat, safe_(name), KEYS[r.part].title, r.score, r.correct, r.total,
+        r.answers, r.wrong.map(i => i + 1).join(' ')]));
+    } finally {
+      lock.releaseLock();
+    }
+    // 總分＝兩份分數的平均（和教師看板的「平均」欄一致）
+    const score = Math.round(results.reduce((n, r) => n + r.score, 0) / results.length);
+    return out_({ ok: true, score, results: results.map(r => ({ part: r.part, score: r.score, correct: r.correct, total: r.total, wrong: r.wrong })) });
+  } catch (err) {
+    return out_({ ok: false, error: String((err && err.message) || err) });
+  }
+}
+
+function doGet(e) {
+  const pw = (e && e.parameter && e.parameter.pw) || '';
+  if (pw !== TEACHER_PASSWORD) return out_({ ok: false, error: '密碼錯誤' });
+  const v = sheet_().getDataRange().getValues();
+  const list = v.slice(1).filter(r => r[0]).map(r => ({
+    timestamp: r[0] instanceof Date ? r[0].getTime() : new Date(r[0]).getTime(),
+    className: String(r[1]), seatNo: String(r[2]), studentName: String(r[3]),
+    part: String(r[4]) === KEYS.workbook.title ? 'workbook' : 'practice',
+    score: Number(r[5]), correct: Number(r[6]), total: Number(r[7]),
+    wrong: String(r[9]).split(/\D+/).filter(Boolean).map(n => Number(n) - 1)
+  }));
+  return out_({ ok: true, list });
+}
+
+function sheet_() {
+  const ss = SpreadsheetApp.getActiveSpreadsheet();
+  let sh = ss.getSheetByName(SHEET_NAME);
+  if (!sh) {
+    sh = ss.insertSheet(SHEET_NAME);
+    sh.appendRow(HEADERS);
+    sh.setFrozenRows(1);
+    sh.getRange('J:J').setNumberFormat('@'); // 錯題欄用文字，避免被當成日期或數字
+  }
+  return sh;
+}
+function safe_(s) { return /^[=+\-@]/.test(s) ? "'" + s : s; }   // 避免被當成公式
+function out_(o) { return ContentService.createTextOutput(JSON.stringify(o)).setMimeType(ContentService.MimeType.JSON); }";
 
 /* ---------- 題目（答案不在這個檔案，由 Apps Script 評分） ---------- */
 const icon = d => `<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round" stroke-linecap="round">${d}</svg>`;
