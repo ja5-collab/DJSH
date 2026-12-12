@@ -1,0 +1,385 @@
+<!DOCTYPE html>
+<html lang="zh-TW">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>大橋國中第三次實作評量前作業</title>
+<style>
+*{box-sizing:border-box}
+body{margin:0;background:#f1f5f9;color:#1e293b;font-family:'Microsoft JhengHei','PingFang TC','Noto Sans TC',sans-serif;line-height:1.6}
+.hidden{display:none!important}
+.wrap{max-width:860px;margin:0 auto;padding:0 16px}
+header.top{background:#f97316;color:#fff;position:sticky;top:0;z-index:10;box-shadow:0 2px 6px #0002}
+header.top .wrap{display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:8px;padding-top:10px;padding-bottom:10px}
+h1{font-size:20px;margin:0}
+.ids{display:flex;gap:8px;flex-wrap:wrap}
+.ids input{background:#fff;border:0;border-radius:10px;padding:8px 10px;font:600 15px inherit;width:74px}
+.ids #name{width:120px}
+.tabs{display:flex;gap:8px;margin:16px 0}
+.tabs button{flex:1;border:2px solid #fdba74;background:#fff;border-radius:14px;padding:10px;cursor:pointer;font:700 16px inherit;color:#9a3412}
+.tabs button.on{background:#f97316;border-color:#f97316;color:#fff}
+.tabs small{display:block;font-size:12px;font-weight:400}
+h2{font-size:17px;margin:22px 0 8px}
+h2.part{background:#f97316;color:#fff;border-radius:12px;padding:8px 14px}
+.intro{background:#fff7ed;border:1px solid #fed7aa;border-radius:12px;padding:10px 14px;font-size:14px;margin-bottom:10px}
+.q{background:#fff;border:2px solid #e2e8f0;border-radius:16px;padding:14px;margin-bottom:10px}
+.q p{margin:0 0 10px;font-weight:700}
+.q.miss{border-color:#f59e0b;background:#fffbeb}
+.q.ok{border-color:#34d399;background:#ecfdf5}
+.q.ng{border-color:#fb7185;background:#fff1f2}
+.q .mark{float:right;font-size:13px;margin-left:8px}
+.opts{display:grid;gap:8px}
+.opts.tf{grid-template-columns:1fr 1fr}
+.opts label{display:flex;gap:8px;align-items:center;border:1px solid #cbd5e1;border-radius:10px;padding:8px 12px;background:#fff;cursor:pointer}
+.opts.tf label{justify-content:center;font-weight:700}
+.opts label:has(input:checked){border-color:#2563eb;background:#dbeafe}
+.opts svg{width:20px;height:20px;vertical-align:-5px;margin:0 2px}
+.bar{position:sticky;bottom:0;background:#fff;border-top:1px solid #e2e8f0;padding:10px 0;margin-top:16px}
+.bar .wrap{display:flex;align-items:center;gap:12px;flex-wrap:wrap}
+.bar #prog{font-weight:700}
+.btn{border:0;border-radius:12px;padding:11px 26px;font:800 15px inherit;background:#f59e0b;color:#0f172a;cursor:pointer}
+.btn:disabled{background:#cbd5e1;color:#64748b;cursor:not-allowed}
+#result{background:#fff;border:2px solid #f97316;border-radius:16px;padding:14px;margin-bottom:12px;font-weight:700}
+/* 教師看板 */
+#teacher-view{background:#020617;color:#f1f5f9;min-height:100vh;padding:24px 0}
+#teacher-view .wrap{max-width:1100px}
+#teacher-view a{color:#fbbf24}
+.card{background:#0f172a;border:1px solid #1e293b;border-radius:16px;padding:16px;margin-bottom:16px}
+.stats{display:grid;grid-template-columns:repeat(auto-fit,minmax(180px,1fr));gap:12px}
+.stats .card{margin:0}.stats b{display:block;font-size:30px;color:#fbbf24}
+.stats{margin-bottom:16px}
+.scroll{overflow:auto;max-height:420px}
+table{width:100%;border-collapse:collapse;font-size:13px}
+th,td{padding:7px 10px;border-bottom:1px solid #1e293b;text-align:left;white-space:nowrap}
+th{background:#020617;color:#94a3b8;position:sticky;top:0}
+#teacher-view input{background:#020617;border:1px solid #334155;color:#fff;border-radius:10px;padding:9px 12px}
+.rates{display:flex;flex-wrap:wrap;gap:6px;margin-bottom:12px}
+.rates span{border-radius:8px;padding:4px 8px;font-size:12px;border:1px solid #334155;cursor:help}
+.rates span.low{border-color:#fb7185;color:#fda4af}
+#t-auth{max-width:340px;margin:60px auto;text-align:center}
+#t-auth input,#t-auth button{width:100%;margin-top:10px}
+</style>
+</head>
+<body>
+
+<!-- ===== 學生作答頁（網址後面沒有 #teacher 時顯示） ===== -->
+<div id="student-view">
+<header class="top"><div class="wrap">
+  <h1>📝 大橋國中第三次實作評量前作業</h1>
+  <div class="ids">
+    <input id="cls" placeholder="班級" maxlength="3" inputmode="numeric" autocomplete="off">
+    <input id="seat" placeholder="座號" maxlength="2" inputmode="numeric" autocomplete="off">
+    <input id="name" placeholder="姓名" maxlength="20" autocomplete="off">
+  </div>
+</div></header>
+<main class="wrap">
+  <div class="tabs" id="tabs"></div>
+  <div id="result" class="hidden"></div>
+  <div id="paper"></div>
+</main>
+<div class="bar"><div class="wrap"><span id="prog"></span><span style="flex:1"></span><button class="btn" id="submit">確認繳交</button></div></div>
+</div>
+
+<!-- ===== 教師成績看板（網址後面加 #teacher） ===== -->
+<div id="teacher-view" class="hidden"><div class="wrap">
+  <div id="t-auth" class="card">
+    <h2>🔒 教師身份驗證</h2>
+    <input type="password" id="t-pass" placeholder="請輸入密碼" autocomplete="off">
+    <button class="btn" id="t-unlock">解鎖看板</button>
+    <p><a href="#">← 回到學生作答頁</a></p>
+  </div>
+  <div id="t-main" class="hidden">
+    <h1>第三次實作評量前作業：教師成績看板</h1>
+    <p><span id="t-live"></span>　<a href="#">回學生頁</a></p>
+    <div class="stats">
+      <div class="card">已繳交學生數<b id="t-num">0</b></div>
+      <div class="card">兩份都交齊<b id="t-both">0</b></div>
+      <div class="card">習作平均<b id="t-avg-workbook">-</b></div>
+      <div class="card">課後練習平均<b id="t-avg-practice">-</b></div>
+    </div>
+    <div class="card">
+      <h2 style="margin-top:0">學生成績（每份取最新一次）</h2>
+      <p><input id="t-filter" placeholder="搜尋班級、座號或姓名"> <button class="btn" id="t-csv">下載成績 CSV</button></p>
+      <div class="scroll"><table><thead><tr><th>班級</th><th>座號</th><th>姓名</th><th>習作</th><th>課後練習</th><th>平均</th><th>繳交次數</th><th>最後繳交</th></tr></thead><tbody id="t-body"></tbody></table></div>
+    </div>
+    <div class="card"><h2 style="margin-top:0">各題答對率（紅框低於 60%，滑鼠移上去看題目）</h2><div id="t-rates"></div></div>
+    <div class="card"><h2 style="margin-top:0">繳交紀錄（最新在最上面）</h2>
+      <div class="scroll"><table><thead><tr><th>時間</th><th>班級</th><th>座號</th><th>姓名</th><th>卷別</th><th>得分</th><th>錯題</th></tr></thead><tbody id="t-log"></tbody></table></div>
+    </div>
+  </div>
+</div></div>
+
+<script>
+// ★ 部署好新的 Apps Script 後，把網址（…/exec）貼在引號裡
+const SHEET_API_URL = "";
+
+/* ---------- 題目（答案不在這個檔案，由 Apps Script 評分） ---------- */
+const icon = d => `<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round" stroke-linecap="round">${d}</svg>`;
+const I_LINK = icon('<path d="M10 7H7a5 5 0 0 0 0 10h3M14 7h3a5 5 0 0 1 0 10h-3M8 12h8"/>');
+const I_IMG = icon('<rect x="3" y="3" width="18" height="18" rx="2"/><path d="M6 17l4-5 3 3 2-2 3 4z"/>');
+const I_TEXT = icon('<path d="M5 5h14v14H5zM9 9h6M12 9v7"/><path d="M3 3h4v4H3zM17 3h4v4h-4zM3 17h4v4H3zM17 17h4v4h-4z"/>');
+const I_FILL = icon('<path d="M11 3l8 8-7 7-7-7 8-8M5 11h13M20 15c3 4-2 4 0 0"/><path d="M4 22h16" stroke-width="3"/>');
+const tf = q => ({ q });
+const mc = (q, ...o) => ({ q, o });
+
+const PAPERS = {
+  workbook: { title: '習作', sections: [
+    { name: '一、是非題', items: [
+      tf('小智想用 Scratch 製作迷宮遊戲，可以利用 Google 搜尋「迷宮 site:scratch.mit.edu」，參考網站上的作品。'),
+      tf('在製作小考成績單時，比起手寫的表格，使用 Google 工具製作的表格，更能夠彈性地添加、修改及複製資料。'),
+      tf('做調查研究時，將大量的資料訊息轉為統計圖表，通常會變得較清晰易讀。'),
+      tf('資料處理的目的是解決問題，而歷程則是「資料蒐集」，唯有直接將蒐集好的資料原封不動作為結果，才是最好的解決方案。'),
+      tf('若想和同學共同編輯閱讀心得簡報，在 Google 簡報中可以利用「共用」功能，分享檔案與其他人共同編輯。'),
+      tf('老師登記小組分數時，使用 Google 簡報比 Google 試算表更容易統計成績。'),
+      tf('在 Google 試算表中，若要製作圖表，可以選擇功能表中的「插入→圖表」。'),
+      tf('老師在 Google 試算表計算數學成績時，完成第一位學生的成績統計公式後，將滑鼠左鍵按住儲存格右下角圓點並拖曳，可複製公式計算全班成績。'),
+      tf('Google 簡報可以將呈現的資料，以最容易閱讀的方式、最吸睛的呈現手法，讓圖文整合在一個「投影片」頁面中，使閱讀者更有效地了解報告的全貌。'),
+      tf('在 Google 簡報中，封面的文字圖片的配置位置和第二頁的不同，我們可以選擇投影片的「版面配置」，挑選合適的投影片版型。')
+    ] },
+    { name: '二、選擇題', items: [
+      mc('住在美國的阿天想在線上虛擬環遊世界，使用 Google 搜尋找尋旅遊勝地時，鍵入的關鍵字是「旅遊勝地 -美國」，請問出現的會是下列哪個資料？', '所有的旅遊勝地資料，包含美國。', '同時出現兩種資料，美國及旅遊勝地。', '排除了美國的旅遊勝地資料。', '只有美國的旅遊勝地，不會出現其他地區的資料。'),
+      mc('阿康在製作閱讀心得報告，想要在上臺報告時，呈現每個主題的圖文重點，讓閱讀者可以更瞭解報告的全貌，那阿康應該使用哪一個工具呢？', '簡報', '試算表', '搜尋', '電子信箱'),
+      mc('在 Google 文件中，當我們編輯到一頁的中間，因版面需要底下留白而換頁時，我們可以插入哪種符號？', '分欄符號', '分頁符號', '分節符號', '頁碼'),
+      mc('在試算表中，若要呈現各項目在總數中所占的比例（如調查到校前有吃早餐的學生比例），最適合用哪一個類型的圖表表現？', '柱狀圖', '圓餅圖', '折線圖', '泡泡圖'),
+      mc('在製作家政作業的食譜介紹簡報時，我們會使用到 Google 簡報的工具，下列哪項功能和圖案<u>不相符</u>？', `找到適合的網站，把網址連結複製後，可以按下 ${I_LINK} 插入連結。`, `找到美味的食譜圖案想加入簡報，可以按下 ${I_IMG} 插入圖片。`, `在食譜圖案旁邊加上說明文字時，可以按下 ${I_TEXT} 新增文字方塊。`, `想把文字的顏色改成紅色，可以按下 ${I_FILL} 調整文字顏色。`)
+    ] },
+    { name: '三、素養題', intro: '「提供資訊」是一個很複雜的歷程，會透過一連串大量資料處理與經歷重要的轉化工程，並透過最重要的分析與報告，將最後「解決問題」的結果用最有效的方式呈現。關於我們利用本章節的「Google 工具家族」達成「解決問題」的最終目標，請回答下列問題。', items: [
+      mc('資料處理最後的目的是「解決問題」，小美今天想要利用 Google 工具完成「打掃教室的工作分配表」時，最終的結果應該是得到哪個檔案？', '使用 Google 搜尋工具下載的「掃除志願調查表」。', '使用試算表製作的「教室與外掃區打掃人員表」。', '使用簡報製作的「打掃教學步驟動畫」。', '使用文件製作的「班級打掃檢討報告」。'),
+      mc('在蒐集資料階段的工作中，除了在搜尋引擎中輸入正確的關鍵字外，更重要的是如何整理它們，下列哪種方法最<u>不合適</u>？', '找到合適的圖文內容就全數複製貼上至 Google 文件當中。', '將相關的網址列入 Google 試算表中分類。', '將搜尋到的相關影片插入 Google 簡報中，並標示來源網址。', '找到的圖片不直接複製，而是將來源網站及圖片網址利用 Google 文件儲存，在編輯時參考製作。'),
+      mc('在 Google 試算表中，製作圖表最終的目的是呈現「解決問題」的結果，下列何種呈現方式最合適？', '將原始資料與圖表並列在簡報當中，顯示畫面資訊量豐富多元。', '圖表單獨呈現最終的結論，實際原始資料不重要直接略過。', '將圖表建立的目的與待解決的問題作聯結，清楚交待結論。', '對於「結果」是什麼再三強調，但中間的過程可以不用太多交代，因為重點才是大家想要知道的。')
+    ] }
+  ] },
+  practice: { title: '課後練習', sections: [
+    { name: '一、是非題', items: [
+      tf('小娟有寫日記的習慣，之前都是手寫在日記本上，經過學習後，未來可以使用 Google 工具家族中的 Google 文件來寫日記並儲存於電腦中。'),
+      tf('未經過處理的資料也可泛稱為原始資料（raw data）。'),
+      tf('利用 Google 搜尋中，輸入關鍵字可以快速找到相關資料。'),
+      tf('翰翰要將自己架設的網站在搜尋結果排名提前，最快的方法是多找朋友點閱。'),
+      tf('利用 Google 搜尋含有「處理器」的網頁，但希望能排除內容含有「Intel 處理器」的網頁，使用 "處理器 -Intel" 關鍵字比較合適。'),
+      tf('利用 Google 搜尋工具，只要輸入關鍵字就可以找到符合關鍵字的圖片。'),
+      tf('在 Google 試算表中，要在儲存格輸入公式，必須在該公式之前加上「=」號。'),
+      tf('在 Google 試算表中，計算乘法的符號為×。'),
+      tf('在 Google 工具家族中，包含 Google 簡報這個工具。'),
+      tf('想要發表分組讀書心得的成果報告，可以使用 Google 簡報。')
+    ] },
+    { name: '二、選擇題', items: [
+      mc('一群原始的文字、數字或符號，經過處理後得到真正有意義的結果，稱為什麼？', '資料', '檔案', '資訊', '紀錄'),
+      mc('資料處理的最終目的為何？', '打發時間', '解決問題', '營利賣錢', '取代手寫'),
+      mc('以 Google 搜尋為例，使用下列字串搜尋，哪一種搜尋結果的項目數最少？', '統測 學測', '統測 OR 學測', '統測 -學測', '“統測 學測”'),
+      mc('利用 Google 搜尋，要將搜尋範圍限制在特定網站，可以在網址前加上何者？', 'site:', 'only:', 'link:', 'one:'),
+      mc('下列有關 Google 搜尋的敘述，何者<u>錯誤</u>？', '輸入關鍵字可以快速找到相關資料', '可以搜尋到餐廳的地址', '無法搜尋新聞內容', '可以搜尋圖片或照片'),
+      mc('在 Google 試算表中，B4 儲存格的數值為 20，C4 儲存格的數值為 10，則在需要計算的儲存格中輸入「=B4*C4」，可以得到哪個答案？', '30', '2', '100', '200'),
+      mc('Google 試算表最適用於哪一項工作？', '文字紀錄', '影像處理', '資料統計', '簡報製作'),
+      mc('在 Google 試算表中，哪一項功能可以用來計算所有投入的成本？', '函式', '變式', '常數', '亂數'),
+      mc('在 Google 文件中，下列敘述何者正確？', '字體大小可以調整', '文字顏色有 4 種可以選擇', '中文無法靠左對齊', '無法插入圖片'),
+      mc('想要將園遊會的成果以圖文整合的投影片方式呈現，可利用 Google 工具家族中的哪種工具？', 'Google Meet', 'Google 簡報', 'Google 搜尋', 'Google 試算表')
+    ] }
+  ] }
+};
+const IDS = Object.keys(PAPERS);
+const COMBINED_CLASSES = ['108', '109', '110'];   // 一年8、9、10班：兩份作業合併（要和 Apps Script 一致）
+const flat = p => PAPERS[p].sections.flatMap(s => s.items.map((it, i) => ({ ...it, label: s.name.slice(2) + ' ' + (i + 1) })));
+
+const $ = id => document.getElementById(id);
+const esc = s => String(s == null ? '' : s).replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
+const load = k => { try { return sessionStorage.getItem(k) || ''; } catch (e) { return ''; } };
+const save = (k, v) => { try { sessionStorage.setItem(k, v); } catch (e) {} };
+
+/* ---------- 學生作答 ---------- */
+let part = 'workbook', busy = false;
+const answers = {}, done = {};
+IDS.forEach(p => {
+  answers[p] = []; 
+  try { answers[p] = JSON.parse(load('dq_ans_' + p)) || []; done[p] = JSON.parse(load('dq_done_' + p)); } catch (e) {}
+});
+
+const isCombined = () => COMBINED_CLASSES.includes($('cls').value.trim());
+const shownParts = () => isCombined() ? IDS : [part];
+const locked = () => shownParts().some(p => done[p]);
+
+function render() {
+  const combined = isCombined();
+  $('tabs').classList.toggle('hidden', combined);
+  $('tabs').innerHTML = IDS.map(p => `<button data-p="${p}" class="${p === part ? 'on' : ''}">${PAPERS[p].title}<small>${done[p] ? '已繳交 ' + done[p].score + ' 分' : flat(p).length + ' 題・未繳交'}</small></button>`).join('');
+  $('paper').innerHTML = shownParts().map((p, pi) => {
+    const d = done[p], a = answers[p];
+    let n = 0;
+    return (combined ? `<h2 class="part">第${'一二'[pi]}部分：${PAPERS[p].title}</h2>` : '') + PAPERS[p].sections.map(s => `<h2>${s.name}</h2>` + (s.intro ? `<div class="intro">${s.intro}</div>` : '') + s.items.map((it, k) => {
+      const i = n++, id = `${p}-${i}`;
+      const opts = it.o ? it.o.map((t, j) => ['ABCD'[j], `(${'ABCD'[j]}) ${t}`]) : [['T', '○ 對'], ['F', '✕ 錯']];
+      const bad = d && d.wrong.includes(i);
+      return `<div class="q ${d ? (bad ? 'ng' : 'ok') : ''}" id="q-${id}">${d ? `<span class="mark">${bad ? '✕ 答錯' : '✔ 答對'}</span>` : ''}<p>${k + 1}. ${it.q}</p>
+        <div class="opts ${it.o ? '' : 'tf'}">${opts.map(([v, t]) => `<label><input type="radio" name="${id}" value="${v}" ${a[i] === v ? 'checked' : ''} ${d || busy ? 'disabled' : ''}><span>${t}</span></label>`).join('')}</div></div>`;
+    }).join('')).join('');
+  }).join('');
+  const ds = shownParts().map(p => done[p]);
+  const all = ds.every(Boolean);
+  $('result').classList.toggle('hidden', !all);
+  if (all) $('result').textContent = combined
+    ? `✅ 合併作業已繳交：總分 ${Math.round((ds[0].score + ds[1].score) / 2)} 分（習作 ${ds[0].score} 分、課後練習 ${ds[1].score} 分）`
+    : `✅ ${PAPERS[part].title}已繳交：${ds[0].score} 分（答對 ${ds[0].correct} / ${ds[0].total} 題）`;
+  progress();
+}
+function progress() {
+  const ps = shownParts();
+  const total = ps.reduce((n, p) => n + flat(p).length, 0), n = ps.reduce((m, p) => m + answers[p].filter(Boolean).length, 0);
+  $('prog').textContent = `${isCombined() ? '合併作業' : PAPERS[part].title}：已作答 ${n} / ${total} 題`;
+  $('submit').disabled = busy || locked();
+  $('submit').textContent = busy ? '送出中，請稍候…' : locked() ? '🔒 已繳交' : '確認繳交';
+}
+
+$('tabs').addEventListener('click', e => {
+  const b = e.target.closest('button');
+  if (!b || busy) return;
+  part = b.dataset.p; render(); scrollTo(0, 0);
+});
+$('paper').addEventListener('change', e => {
+  const [p, i] = e.target.name.split('-');
+  answers[p][Number(i)] = e.target.value;
+  save('dq_ans_' + p, JSON.stringify(answers[p]));
+  $('q-' + e.target.name).classList.remove('miss');
+  progress();
+});
+
+['cls', 'seat', 'name'].forEach(f => {
+  $(f).value = load('dq_' + f);
+  $(f).addEventListener('input', () => {
+    if (f !== 'name') $(f).value = $(f).value.replace(/[０-９]/g, c => String.fromCharCode(c.charCodeAt(0) - 0xFEE0)).replace(/\D/g, '');
+    save('dq_' + f, $(f).value);
+    if (f === 'cls') render();   // 輸入班級後立即切換畫面
+  });
+});
+
+$('submit').addEventListener('click', async () => {
+  if (busy || locked()) return;
+  const cls = $('cls').value.trim(), seat = $('seat').value.trim().replace(/^0+/, ''), name = $('name').value.trim();
+  const fail = (id, msg) => { alert('⚠ ' + msg); $(id).focus(); };
+  if (!/^[1-9]\d\d$/.test(cls)) return fail('cls', '班級請輸入三位數字，例如 101、215。');
+  if (!/^\d{1,2}$/.test(seat)) return fail('seat', '座號請輸入 1 到 99 的數字。');
+  if (!name) return fail('name', '請輸入姓名。');
+
+  const combined = isCombined(), ps = shownParts();
+  const title = combined ? '合併作業' : PAPERS[part].title;
+  const miss = ps.flatMap(p => flat(p).map((_, i) => answers[p][i] ? null : `q-${p}-${i}`)).filter(Boolean);
+  if (miss.length) {
+    miss.forEach(id => $(id).classList.add('miss'));
+    alert(`還有 ${miss.length} 題沒作答（已用黃色標示）。`);
+    $(miss[0]).scrollIntoView({ block: 'center' });
+    return;
+  }
+  if (!SHEET_API_URL) return alert('老師尚未設定成績上傳網址，目前無法繳交。');
+  if (!confirm(`${cls} 班 ${seat} 號 ${name}\n確定繳交「${title}」嗎？繳交後不能修改。`)) return;
+
+  const sent = ps.map(p => flat(p).map((_, i) => answers[p][i]).join('')).join('');
+  const sendPart = combined ? 'combined' : part;
+  busy = true; render();
+  try {
+    const out = await fetch(SHEET_API_URL, {
+      method: 'POST', headers: { 'Content-Type': 'text/plain;charset=utf-8' },
+      body: JSON.stringify({ className: cls, seatNo: seat, studentName: name, part: sendPart, answers: sent })
+    }).then(r => r.json());
+    if (!out || !out.ok) throw new Error((out && out.error) || '伺服器沒有回應');
+    out.results.forEach(r => {
+      done[r.part] = { who: [cls, seat, name].join('|'), score: r.score, correct: r.correct, total: r.total, wrong: r.wrong };
+      save('dq_done_' + r.part, JSON.stringify(done[r.part]));
+    });
+    busy = false; render(); scrollTo(0, 0);
+    alert(`✅ 成績送出！得 ${out.score} 分`);
+  } catch (e) {
+    busy = false; render();
+    alert('❌ 成績送出失敗\n\n' + (e.message || '') + '\n請檢查網路後再按一次繳交。');
+  }
+});
+
+// 共用電腦：換了另一位學生的資料，就清掉上一位的作答
+['cls', 'seat', 'name'].forEach(f => $(f).addEventListener('change', () => {
+  const who = [$('cls').value.trim(), $('seat').value.trim().replace(/^0+/, ''), $('name').value.trim()].join('|');
+  if (!IDS.some(p => done[p] && done[p].who !== who)) return;
+  IDS.forEach(p => { answers[p] = []; done[p] = null; save('dq_ans_' + p, ''); save('dq_done_' + p, ''); });
+  render();
+}));
+
+/* ---------- 教師看板（密碼由 Apps Script 驗證） ---------- */
+let tPw = load('dq_tpw'), tRows = [], tTimer = null, tTable = [];
+const tTime = ts => ts ? new Date(ts).toLocaleString('zh-TW', { hour12: false }) : '-';
+const tFetch = pw => fetch(`${SHEET_API_URL}?pw=${encodeURIComponent(pw)}&t=${Date.now()}`).then(r => r.json());
+
+async function tRefresh(manual) {
+  if (!SHEET_API_URL) { if (manual) alert('請先在 HTML 檔的 SHEET_API_URL 貼上 Apps Script 網址。'); return; }
+  try {
+    const d = await tFetch(tPw);
+    if (!d.ok) { if (manual) alert(d.error || '密碼錯誤'); return; }
+    tRows = d.list; save('dq_tpw', tPw);
+    $('t-auth').classList.add('hidden'); $('t-main').classList.remove('hidden');
+    $('t-live').textContent = '🟢 已連線 Google 試算表（每 15 秒更新）';
+    tRender();
+    clearInterval(tTimer); tTimer = setInterval(tRefresh, 15000);
+  } catch (e) {
+    $('t-live').textContent = '🔴 連線失敗，稍後重試';
+    if (manual) alert('無法連線，請確認網址與部署權限（誰可以存取：所有人）。');
+  }
+}
+
+function tRender() {
+  const stu = {};
+  [...tRows].sort((a, b) => a.timestamp - b.timestamp).forEach(r => {
+    const k = [r.className, r.seatNo, r.studentName].join('|');
+    const s = stu[k] = stu[k] || { cls: r.className, seat: r.seatNo, name: r.studentName, n: 0 };
+    s[r.part] = r; s.n++; s.last = r.timestamp;
+  });
+  const list = Object.values(stu).sort((a, b) => a.cls.localeCompare(b.cls) || Number(a.seat) - Number(b.seat) || a.name.localeCompare(b.name, 'zh-TW'));
+  $('t-num').textContent = list.length;
+  $('t-both').textContent = list.filter(s => s.workbook && s.practice).length;
+  IDS.forEach(p => {
+    const v = list.filter(s => s[p]).map(s => s[p].score);
+    $('t-avg-' + p).textContent = v.length ? (v.reduce((a, b) => a + b, 0) / v.length).toFixed(1) : '-';
+  });
+  const kw = $('t-filter').value.trim().toLowerCase();
+  tTable = list.filter(s => `${s.cls} ${s.seat} ${s.name}`.toLowerCase().includes(kw)).map(s => {
+    const sc = IDS.map(p => s[p] ? s[p].score : null);
+    const avg = sc.every(x => x !== null) ? Math.round((sc[0] + sc[1]) / 2) : null;
+    return [s.cls, s.seat, s.name, ...sc.map(x => x === null ? '未交' : x), avg === null ? '-' : avg, s.n, tTime(s.last)];
+  });
+  $('t-body').innerHTML = tTable.map(r => `<tr>${r.map(c => `<td>${esc(c)}</td>`).join('')}</tr>`).join('') || '<tr><td colspan="8">尚無資料</td></tr>';
+
+  $('t-rates').innerHTML = IDS.map(p => {
+    const subs = list.filter(s => s[p]).map(s => s[p]);
+    return `<b>${PAPERS[p].title}</b>（${subs.length} 人）<div class="rates">` + flat(p).map((q, i) => {
+      const rate = subs.length ? Math.round(100 * subs.filter(r => !r.wrong.includes(i)).length / subs.length) : null;
+      return `<span class="${rate !== null && rate < 60 ? 'low' : ''}" title="${esc(q.q.replace(/<[^>]+>/g, ''))}">${q.label}：${rate === null ? '-' : rate + '%'}</span>`;
+    }).join('') + '</div>';
+  }).join('');
+
+  $('t-log').innerHTML = [...tRows].sort((a, b) => b.timestamp - a.timestamp).map(r => {
+    const q = flat(r.part);
+    return `<tr><td>${tTime(r.timestamp)}</td><td>${esc(r.className)}</td><td>${esc(r.seatNo)}</td><td>${esc(r.studentName)}</td><td>${PAPERS[r.part].title}</td><td>${r.score}</td><td style="white-space:normal">${r.wrong.map(i => q[i] ? q[i].label : '').join('、') || '—'}</td></tr>`;
+  }).join('');
+}
+
+$('t-unlock').addEventListener('click', () => { tPw = $('t-pass').value; if (tPw) tRefresh(true); });
+$('t-pass').addEventListener('keydown', e => { if (e.key === 'Enter') $('t-unlock').click(); });
+$('t-filter').addEventListener('input', tRender);
+$('t-csv').addEventListener('click', () => {
+  const rows = [['班級', '座號', '姓名', '習作', '課後練習', '平均', '繳交次數', '最後繳交'], ...tTable];
+  const csv = '﻿' + rows.map(r => r.map(c => {
+    let s = String(c); if (/^[=+\-@]/.test(s) && s !== '-') s = "'" + s;
+    return `"${s.replace(/"/g, '""')}"`;
+  }).join(',')).join('\r\n');
+  const a = document.createElement('a');
+  a.href = URL.createObjectURL(new Blob([csv], { type: 'text/csv' }));
+  a.download = '實作評量前作業成績.csv'; a.click();
+});
+
+function route() {
+  const t = location.hash.toLowerCase() === '#teacher';
+  $('student-view').classList.toggle('hidden', t);
+  $('teacher-view').classList.toggle('hidden', !t);
+  clearInterval(tTimer);
+  if (t && tPw) tRefresh();
+}
+addEventListener('hashchange', route);
+render();
+route();
+</script>
+</body>
+</html>
