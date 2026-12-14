@@ -112,13 +112,13 @@ th{background:#020617;color:#94a3b8;position:sticky;top:0}
     <div class="stats">
       <div class="card">已繳交學生數<b id="t-num">0</b></div>
       <div class="card">兩份都交齊<b id="t-both">0</b></div>
-      <div class="card">第一次作業平均<b id="t-avg-workbook">-</b></div>
-      <div class="card">第二次作業平均<b id="t-avg-practice">-</b></div>
+      <div class="card">習作平均<b id="t-avg-workbook">-</b></div>
+      <div class="card">課後練習平均<b id="t-avg-practice">-</b></div>
     </div>
     <div class="card">
       <h2 style="margin-top:0">學生成績（每份取最高分）</h2>
       <p><input id="t-filter" placeholder="搜尋班級、座號或姓名"> <button class="btn" id="t-csv">下載成績 CSV</button></p>
-      <div class="scroll"><table><thead><tr><th>班級</th><th>座號</th><th>姓名</th><th>第一次作業</th><th>第二次作業</th><th>平均</th><th>繳交次數</th><th>最後繳交</th></tr></thead><tbody id="t-body"></tbody></table></div>
+      <div class="scroll"><table><thead><tr><th>班級</th><th>座號</th><th>姓名</th><th>習作</th><th>課後練習</th><th>平均</th><th>繳交次數</th><th>最後繳交</th></tr></thead><tbody id="t-body"></tbody></table></div>
     </div>
     <div class="card"><h2 style="margin-top:0">繳交紀錄（最新在最上面）</h2>
       <div class="scroll"><table><thead><tr><th>時間</th><th>班級</th><th>座號</th><th>姓名</th><th>卷別</th><th>得分</th><th>錯題</th></tr></thead><tbody id="t-log"></tbody></table></div>
@@ -140,7 +140,7 @@ const tf = q => ({ q });
 const mc = (q, ...o) => ({ q, o });
 
 const PAPERS = {
-  workbook: { title: '第一次作業', sections: [
+  workbook: { title: '習作', sections: [
     { name: '一、是非題', items: [
       tf('小智想用 Scratch 製作迷宮遊戲，可以利用 Google 搜尋「迷宮 site:scratch.mit.edu」，參考網站上的作品。'),
       tf('在製作小考成績單時，比起手寫的表格，使用 Google 工具製作的表格，更能夠彈性地添加、修改及複製資料。'),
@@ -166,7 +166,7 @@ const PAPERS = {
       mc('在 Google 試算表中，製作圖表最終的目的是呈現「解決問題」的結果，下列何種呈現方式最合適？', '將原始資料與圖表並列在簡報當中，顯示畫面資訊量豐富多元。', '圖表單獨呈現最終的結論，實際原始資料不重要直接略過。', '將圖表建立的目的與待解決的問題作聯結，清楚交待結論。', '對於「結果」是什麼再三強調，但中間的過程可以不用太多交代，因為重點才是大家想要知道的。')
     ] }
   ] },
-  practice: { title: '第二次作業', sections: [
+  practice: { title: '課後練習', sections: [
     { name: '一、是非題', items: [
       tf('小娟有寫日記的習慣，之前都是手寫在日記本上，經過學習後，未來可以使用 Google 工具家族中的 Google 文件來寫日記並儲存於電腦中。'),
       tf('未經過處理的資料也可泛稱為原始資料（raw data）。'),
@@ -241,7 +241,7 @@ function combinedHtml() {
 function render() {
   const combined = isCombined();
   $('tabs').classList.toggle('hidden', combined);
-  $('tabs').innerHTML = IDS.map(p => `<button data-p="${p}" class="${p === part ? 'on' : ''}">${PAPERS[p].title}<small>${done[p] ? '已繳交 ' + done[p].score + ' 分' : flat(p).length + ' 題・未繳交'}</small></button>`).join('');
+  $('tabs').innerHTML = IDS.map(p => `<button data-p="${p}" class="${p === part ? 'on' : ''}">${PAPERS[p].title}${done[p] ? '<small>已繳交 ' + done[p].score + ' 分</small>' : ''}</button>`).join('');
   $('paper').innerHTML = combined ? combinedHtml() : PAPERS[part].sections.map(sec =>
     `<h2>${sec.name}</h2>` + (sec.intro ? `<div class="intro">${sec.intro}</div>` : '') +
     entries(part).filter(e => e.sec === sec).map((e, k) => card(e, k + 1)).join('')).join('');
@@ -393,8 +393,8 @@ $('t-unlock').addEventListener('click', () => { tPw = $('t-pass').value; if (tPw
 $('t-pass').addEventListener('keydown', e => { if (e.key === 'Enter') $('t-unlock').click(); });
 $('t-filter').addEventListener('input', tRender);
 $('t-csv').addEventListener('click', () => {
-  const rows = [['班級', '座號', '姓名', '第一次作業', '第二次作業', '平均', '繳交次數', '最後繳交'], ...tTable];
-  const csv = '﻿' + rows.map(r => r.map(c => {
+  const rows = [['班級', '座號', '姓名', '習作', '課後練習', '平均', '繳交次數', '最後繳交'], ...tTable];
+  const csv = '\uFEFF' + rows.map(r => r.map(c => {
     let s = String(c); if (/^[=+\-@]/.test(s) && s !== '-') s = "'" + s;
     return `"${s.replace(/"/g, '""')}"`;
   }).join(',')).join('\r\n');
