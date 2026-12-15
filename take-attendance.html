@@ -157,7 +157,7 @@ dialog::backdrop{background:rgba(10,12,18,.5)}
   <div class="two">
     <div>
       <h2>學生總表</h2>
-      <p class="note">平時成績＝基本分＋表現點數＋出缺勤點數（0–100）。點標題可排序，點學生看明細。</p>
+      <p class="note">每堂得分＝基本分＋該堂表現點數＋該堂出缺勤點數（0–100），每堂都從基本分重新算；平時成績＝各堂得分平均。點標題可排序，點學生看明細。</p>
       <div class="scroll"><table id="tbl"></table></div>
     </div>
     <div>
@@ -349,12 +349,17 @@ function changeStudents(fn,rerender=true){fn();clearTimeout(stuT);const id=cls.i
 /* ================= 計分 ================= */
 const dayPts=(s,id)=>(s.logs||[]).filter(l=>l.studentId===id).reduce((a,l)=>a+(+l.points||0),0);
 const hasData=s=>s&&(Object.keys(s.att||{}).length||(s.logs||[]).length);
+// 單堂得分：每一堂都從基本分重新起算，再加減本堂表現與出缺勤點數（0–100）
+const inSess=(s,id)=>!!(s.att?.[id]||(s.logs||[]).some(l=>l.studentId===id));
+function sessScore(s,id){const v=s.att?.[id];return Math.max(0,Math.min(100,(+cls.base||0)+dayPts(s,id)+(v?+(cls.stPts?.[v]||0):0)))}
 function aggregate(from,to){
-  const rows={};studs().forEach(st=>rows[st.id]={st,c:zero(),plus:0,minus:0,att:0,n:0});
+  const rows={};studs().forEach(st=>rows[st.id]={st,c:zero(),plus:0,minus:0,att:0,n:0,cnt:0,sum:0});
   const ss=Object.values(S).filter(s=>hasData(s)&&(!from||s.date>=from)&&(!to||s.date<=to)).sort((a,b)=>(b.date+pad(b.period)).localeCompare(a.date+pad(a.period)));
   ss.forEach(s=>{for(const[k,v]of Object.entries(s.att||{})){const r=rows[k];if(r&&v in r.c){r.c[v]++;r.att+=+(cls.stPts?.[v]||0)}}
-    (s.logs||[]).forEach(l=>{const r=rows[l.studentId];if(!r)return;const p=+l.points||0;p>0?r.plus+=p:r.minus+=p;r.n++})});
-  const out=Object.values(rows).map(r=>{const m=ST.reduce((a,x)=>a+r.c[x.k],0);r.marked=m;r.total=r.plus+r.minus+r.att;r.grade=Math.max(0,Math.min(100,(+cls.base||0)+r.total));return r});
+    (s.logs||[]).forEach(l=>{const r=rows[l.studentId];if(!r)return;const p=+l.points||0;p>0?r.plus+=p:r.minus+=p;r.n++});
+    for(const r of Object.values(rows)){if(inSess(s,r.st.id)){r.cnt++;r.sum+=sessScore(s,r.st.id)}}});
+  // 平時成績＝各堂得分的平均（沒有任何紀錄的學生顯示 —）
+  const out=Object.values(rows).map(r=>{const m=ST.reduce((a,x)=>a+r.c[x.k],0);r.marked=m;r.total=r.plus+r.minus+r.att;r.grade=r.cnt?Math.round(r.sum/r.cnt*10)/10:null;return r});
   return{rows:out,ss}}
 
 /* ================= 畫面 ================= */
@@ -398,7 +403,7 @@ function openStu(id){const st=stuById(id);if(!st)return;dlgStu=id;const s=sess()
   const r=aggregate().rows.find(x=>x.st.id===id);
   $('#dlgIn').innerHTML=`<div class="dh"><span class="no">${esc(st.no)}</span><h2>${esc(st.name)}</h2><button class="x" data-c="close" aria-label="關閉">✕</button></div>
   <div class="db">
-    <div class="note" style="margin:0">本節：${v?STN[v]:'未點名'} · 表現 ${fmt(dayPts(s,id))}　｜　累計平時成績 ${r?r.grade:'—'}</div>
+    <div class="note" style="margin:0">本節：${v?STN[v]:'未點名'} · 表現 ${fmt(dayPts(s,id))} · 本節得分 ${sessScore(s,id)}　｜　平時成績（${r?r.cnt:0} 堂平均）${r&&r.grade!=null?r.grade:'—'}</div>
     <div class="items">${(cls.items||[]).map((it,i)=>`<button class="it ${it.p>=0?'pos':'neg'}" data-i="${i}"><span>${esc(it.l)}</span><b>${fmt(+it.p||0)}</b></button>`).join('')}</div>
     <form class="bar" id="custom" style="margin:0"><input class="in grow" id="cL" placeholder="自訂原因"><input class="in" id="cP" type="number" value="1" style="width:80px" aria-label="點數"><button class="btn">加入</button></form>
     ${logs.length?`<ul class="logs">${logs.map(l=>`<li><time>${esc(l.time)}</time><span>${esc(l.label)}</span><b>${fmt(+l.points||0)}</b><button class="x" data-del="${esc(l.id)}" aria-label="刪除">✕</button></li>`).join('')}</ul>`:'<p class="note" style="margin:0">本節尚無評分紀錄</p>'}
@@ -413,14 +418,14 @@ $('#dlg').addEventListener('submit',e=>{e.preventDefault();const p=parseFloat($(
 $('#dlg').addEventListener('close',()=>{dlgStu=null});
 
 /* ================= 統計 ================= */
-const COLS=[['no','座號'],['name','姓名'],...ST.map(x=>[x.k,x.n]),['plus','加分'],['minus','扣分'],['att','出缺勤分'],['total','總點數'],['grade','平時成績']];
+const COLS=[['no','座號'],['name','姓名'],...ST.map(x=>[x.k,x.n]),['plus','加分'],['minus','扣分'],['att','出缺勤分'],['total','總點數'],['cnt','計分堂數'],['grade','平時成績']];
 const val=(r,k)=>k==='no'?(parseFloat(r.st.no)||0):k==='name'?r.st.name:k in r.c?r.c[k]:r[k]??-1;
 function renderStats(){
   const{rows,ss}=aggregate($('#from').value,$('#to').value);
   const tot=k=>rows.reduce((a,r)=>a+r.c[k],0);
   $('#kpis').innerHTML=[['上課堂數',ss.length],['遲到',tot('L')+' 次'],['請假',tot('K')+' 次'],['評分紀錄',rows.reduce((a,r)=>a+r.n,0)+' 筆']].map(([a,b])=>`<div class="kpi"><span>${a}</span><b>${b}</b></div>`).join('');
   rows.sort((a,b)=>{const x=val(a,sortK),y=val(b,sortK);return(typeof x==='string'?x.localeCompare(y):x-y)*sortD});
-  $('#tbl').innerHTML=`<thead><tr>${COLS.map(([k,n])=>`<th data-k="${k}" class="${k===sortK?'sorted':''}">${n}${k===sortK?(sortD>0?' ↑':' ↓'):''}</th>`).join('')}</tr></thead><tbody>${rows.length?rows.map(r=>`<tr data-id="${esc(r.st.id)}"><td>${esc(r.st.no)}</td><td>${esc(r.st.name)}</td>${ST.map(x=>`<td>${r.c[x.k]||''}</td>`).join('')}<td>${r.plus?'+'+r.plus:''}</td><td>${r.minus||''}</td><td>${r.att?fmt(r.att):''}</td><td>${fmt(r.total)}</td><td class="g ${r.grade<60?'lo':''}">${r.grade}</td></tr>`).join(''):`<tr><td colspan="${COLS.length}" style="text-align:center;color:var(--mute)">${loading?'載入中…':'尚無學生'}</td></tr>`}</tbody>`;
+  $('#tbl').innerHTML=`<thead><tr>${COLS.map(([k,n])=>`<th data-k="${k}" class="${k===sortK?'sorted':''}">${n}${k===sortK?(sortD>0?' ↑':' ↓'):''}</th>`).join('')}</tr></thead><tbody>${rows.length?rows.map(r=>`<tr data-id="${esc(r.st.id)}"><td>${esc(r.st.no)}</td><td>${esc(r.st.name)}</td>${ST.map(x=>`<td>${r.c[x.k]||''}</td>`).join('')}<td>${r.plus?'+'+r.plus:''}</td><td>${r.minus||''}</td><td>${r.att?fmt(r.att):''}</td><td>${fmt(r.total)}</td><td>${r.cnt||''}</td><td class="g ${r.grade!=null&&r.grade<60?'lo':''}">${r.grade??'—'}</td></tr>`).join(''):`<tr><td colspan="${COLS.length}" style="text-align:center;color:var(--mute)">${loading?'載入中…':'尚無學生'}</td></tr>`}</tbody>`;
   $('#legend').innerHTML=ST.map(x=>`<span><i style="background:var(--${x.k})"></i>${x.n}</span>`).join('');
   const n=students.length;
   $('#sessList').innerHTML=ss.length?ss.slice(0,40).map(s=>{const c=zero();Object.values(s.att).forEach(v=>{if(v in c)c[v]++});const m=ST.reduce((a,x)=>a+c[x.k],0);
@@ -431,10 +436,10 @@ $('#from').onchange=$('#to').onchange=renderStats;
 $('#clrRange').onclick=()=>{$('#from').value='';$('#to').value='';renderStats()};
 function openHistory(id){const st=stuById(id);const ss=Object.values(S).filter(hasData).sort((a,b)=>(b.date+pad(b.period)).localeCompare(a.date+pad(a.period)));
   const lines=ss.map(s=>{const v=s.att[id];const ls=s.logs.filter(l=>l.studentId===id);if(!v&&!ls.length)return'';
-    return`<li><time>${esc(s.date.slice(5))} 第${esc(s.period)}節</time><span>${v?`<b style="color:var(--${v})">${STN[v]}</b> `:''}${ls.map(l=>esc(l.label)+' '+fmt(+l.points||0)).join('、')}</span></li>`}).join('');
+    return`<li><time>${esc(s.date.slice(5))} 第${esc(s.period)}節</time><span>${v?`<b style="color:var(--${v})">${STN[v]}</b> `:''}${ls.map(l=>esc(l.label)+' '+fmt(+l.points||0)).join('、')}</span><b>${sessScore(s,id)}</b></li>`}).join('');
   dlgStu=null;$('#dlgIn').innerHTML=`<div class="dh"><span class="no">${esc(st.no)}</span><h2>${esc(st.name)}</h2><button class="x" data-c="close" aria-label="關閉">✕</button></div><div class="db">${lines?`<ul class="logs">${lines}</ul>`:'<p class="note">尚無紀錄</p>'}</div>`;$('#dlg').showModal()}
 $('#copyTsv').onclick=async()=>{const{rows}=aggregate($('#from').value,$('#to').value);
-  const t=[COLS.map(c=>c[1]).join('\t'),...studs().map(st=>{const r=rows.find(x=>x.st.id===st.id);return[st.no,st.name,...ST.map(x=>r.c[x.k]),r.plus,r.minus,r.att,r.total,r.grade].join('\t')})].join('\n');
+  const t=[COLS.map(c=>c[1]).join('\t'),...studs().map(st=>{const r=rows.find(x=>x.st.id===st.id);return[st.no,st.name,...ST.map(x=>r.c[x.k]),r.plus,r.minus,r.att,r.total,r.cnt,r.grade??''].join('\t')})].join('\n');
   try{await navigator.clipboard.writeText(t);toast('已複製，可直接貼到 Excel 或 Google 試算表',false)}
   catch(e){const ta=document.createElement('textarea');ta.value=t;document.body.appendChild(ta);ta.select();try{document.execCommand('copy');toast('已複製',false)}catch(_){toast('瀏覽器不允許複製',false)}ta.remove()}};
 
