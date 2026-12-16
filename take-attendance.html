@@ -54,7 +54,7 @@ main{padding:20px max(4vw,16px) 48px;max-width:1400px;margin:0 auto}
 .nm{flex:1;font-size:18px;font-weight:700;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
 .pts{font:700 18px "LXGW WenKai TC",serif;white-space:nowrap}
 .pts.up{color:var(--P)}.pts.dn{color:var(--red)}.pts.z{color:var(--mute)}
-.chips{display:grid;grid-template-columns:repeat(3,1fr);gap:4px}
+.chips{display:grid;grid-template-columns:repeat(4,1fr);gap:4px}
 .chip{min-height:40px;border-radius:6px;border:1px solid var(--line);background:none;font-size:14px;padding:0}
 .chip.on{background:var(--c);border-color:var(--c);color:var(--bg);font-weight:700}
 .quick{display:flex;gap:6px;align-items:center}
@@ -95,7 +95,7 @@ tbody tr{cursor:pointer}tbody tr:hover{background:var(--soft)}
 .x{flex:none;min-width:44px;min-height:40px;border:0;background:none;color:var(--mute);border-radius:6px}
 .x.arm{background:var(--red);color:#fff;font-size:13px}
 textarea.in{width:100%;min-height:120px;resize:vertical}
-.stp{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px}
+.stp{display:grid;grid-template-columns:repeat(auto-fit,minmax(110px,1fr));gap:8px}
 .stp label{display:grid;gap:4px;font-size:13px;color:var(--c)}
 .stp input{width:100%}
 .tag{font-size:12px;padding:2px 8px;border-radius:999px;background:var(--ink);color:var(--bg)}
@@ -157,7 +157,7 @@ dialog::backdrop{background:rgba(10,12,18,.5)}
   <div class="two">
     <div>
       <h2>學生總表</h2>
-      <p class="note">每堂得分＝基本分＋該堂表現點數＋該堂出缺勤點數（0–100），每堂都從基本分重新算；平時成績＝各堂得分平均。點標題可排序，點學生看明細。</p>
+      <p class="note">每堂得分＝基本分＋該堂表現點數＋該堂出缺勤點數（0–100），每堂都從基本分重新算；曠課（含遲到 20 分鐘以上）那一堂的得分再扣除設定的比例（預設扣一半）。平時成績＝各堂得分平均。點標題可排序，點學生看明細。</p>
       <div class="scroll"><table id="tbl"></table></div>
     </div>
     <div>
@@ -176,7 +176,7 @@ dialog::backdrop{background:rgba(10,12,18,.5)}
         <label class="f grow">班級名稱<input id="cn"></label>
         <label class="f">平時成績基本分<input id="base" type="number" min="0" max="100" style="width:110px"></label>
       </div>
-      <p class="note">每種出缺勤狀態每次計幾分（可為負數）：</p>
+      <p class="note">每種出缺勤狀態每次計幾分（可為負數）；曠課（含遲到 20 分鐘以上）則是把該堂得分扣掉一定比例：</p>
       <div class="stp" id="stp"></div>
       <h2 style="margin-top:22px">表現評分項目</h2>
       <div id="items"></div>
@@ -230,10 +230,11 @@ dialog::backdrop{background:rgba(10,12,18,.5)}
 <script>
 {
 /* ================= 基本設定 ================= */
-const ST=[{k:'P',n:'出席'},{k:'L',n:'遲到'},{k:'K',n:'請假'}];
+const ST=[{k:'P',n:'出席'},{k:'L',n:'遲到',t:'遲到未滿 20 分鐘'},{k:'K',n:'請假'},{k:'A',n:'曠課',t:'曠課（含遲到 20 分鐘以上）：該堂得分扣一半'}];
 const zero=()=>Object.fromEntries(ST.map(s=>[s.k,0]));
 const STN=Object.fromEntries(ST.map(s=>[s.k,s.n]));
-const DEF_ST={P:0,L:-1,K:0};
+const DEF_ST={P:0,L:-1,K:0,A:0};
+const DEF_ARATE=50; // 曠課扣除該堂得分的百分比
 const DEF_ITEMS=[{l:'主動發言',p:2},{l:'回答正確',p:1},{l:'協助同學',p:1},{l:'專心投入',p:1},{l:'上課分心',p:-1},{l:'未交作業',p:-2},{l:'使用手機',p:-2}];
 const $=s=>document.querySelector(s);
 const clone=o=>JSON.parse(JSON.stringify(o));
@@ -351,7 +352,9 @@ const dayPts=(s,id)=>(s.logs||[]).filter(l=>l.studentId===id).reduce((a,l)=>a+(+
 const hasData=s=>s&&(Object.keys(s.att||{}).length||(s.logs||[]).length);
 // 單堂得分：每一堂都從基本分重新起算，再加減本堂表現與出缺勤點數（0–100）
 const inSess=(s,id)=>!!(s.att?.[id]||(s.logs||[]).some(l=>l.studentId===id));
-function sessScore(s,id){const v=s.att?.[id];return Math.max(0,Math.min(100,(+cls.base||0)+dayPts(s,id)+(v?+(cls.stPts?.[v]||0):0)))}
+const aRate=()=>{const r=cls.aRate;return r==null||r===''||isNaN(+r)?DEF_ARATE:Math.max(0,Math.min(100,+r))};
+// 曠課（含遲到 20 分鐘以上）：先照常算出該堂得分，再扣掉 aRate%（預設 50%，即扣一半）
+function sessScore(s,id){const v=s.att?.[id];let sc=Math.max(0,Math.min(100,(+cls.base||0)+dayPts(s,id)+(v?+(cls.stPts?.[v]||0):0)));if(v==='A')sc=Math.round(sc*(100-aRate())/100*10)/10;return sc}
 function aggregate(from,to){
   const rows={};studs().forEach(st=>rows[st.id]={st,c:zero(),plus:0,minus:0,att:0,n:0,cnt:0,sum:0});
   const ss=Object.values(S).filter(s=>hasData(s)&&(!from||s.date>=from)&&(!to||s.date<=to)).sort((a,b)=>(b.date+pad(b.period)).localeCompare(a.date+pad(a.period)));
@@ -383,7 +386,7 @@ function renderRoll(){
   $('#grid').innerHTML=list.map(st=>{const v=s.att[st.id]||'';const p=dayPts(s,st.id);const last=[...s.logs].reverse().find(l=>l.studentId===st.id);
     return`<div class="card" data-id="${esc(st.id)}" style="--c:${v?`var(--${v})`:'var(--line)'}">
       <button class="who" data-a="open"><span class="no">${esc(st.no)}</span><span class="nm">${esc(st.name)}</span><span class="pts ${p>0?'up':p<0?'dn':'z'}">${p?fmt(p):'0'}</span></button>
-      <div class="chips">${ST.map(x=>`<button class="chip${v===x.k?' on':''}" data-a="st" data-k="${x.k}" style="--c:var(--${x.k})" aria-pressed="${v===x.k}">${x.n}</button>`).join('')}</div>
+      <div class="chips">${ST.map(x=>`<button class="chip${v===x.k?' on':''}" data-a="st" data-k="${x.k}" style="--c:var(--${x.k})" aria-pressed="${v===x.k}"${x.t?` title="${esc(x.t)}"`:''}>${x.n}</button>`).join('')}</div>
       <div class="quick"><button data-a="q" data-p="1" aria-label="加 1 分">＋1</button><button data-a="q" data-p="-1" aria-label="扣 1 分">−1</button><span class="last">${last?esc(last.label)+' '+fmt(+last.points):'點姓名可選評分項目'}</span></div></div>`}).join('')}
 
 $('#grid').addEventListener('click',e=>{const b=e.target.closest('[data-a]');if(!b)return;const id=b.closest('.card').dataset.id;const st=stuById(id);if(!st)return;
@@ -423,7 +426,7 @@ const val=(r,k)=>k==='no'?(parseFloat(r.st.no)||0):k==='name'?r.st.name:k in r.c
 function renderStats(){
   const{rows,ss}=aggregate($('#from').value,$('#to').value);
   const tot=k=>rows.reduce((a,r)=>a+r.c[k],0);
-  $('#kpis').innerHTML=[['上課堂數',ss.length],['遲到',tot('L')+' 次'],['請假',tot('K')+' 次'],['評分紀錄',rows.reduce((a,r)=>a+r.n,0)+' 筆']].map(([a,b])=>`<div class="kpi"><span>${a}</span><b>${b}</b></div>`).join('');
+  $('#kpis').innerHTML=[['上課堂數',ss.length],['遲到',tot('L')+' 次'],['請假',tot('K')+' 次'],['曠課',tot('A')+' 次'],['評分紀錄',rows.reduce((a,r)=>a+r.n,0)+' 筆']].map(([a,b])=>`<div class="kpi"><span>${a}</span><b>${b}</b></div>`).join('');
   rows.sort((a,b)=>{const x=val(a,sortK),y=val(b,sortK);return(typeof x==='string'?x.localeCompare(y):x-y)*sortD});
   $('#tbl').innerHTML=`<thead><tr>${COLS.map(([k,n])=>`<th data-k="${k}" class="${k===sortK?'sorted':''}">${n}${k===sortK?(sortD>0?' ↑':' ↓'):''}</th>`).join('')}</tr></thead><tbody>${rows.length?rows.map(r=>`<tr data-id="${esc(r.st.id)}"><td>${esc(r.st.no)}</td><td>${esc(r.st.name)}</td>${ST.map(x=>`<td>${r.c[x.k]||''}</td>`).join('')}<td>${r.plus?'+'+r.plus:''}</td><td>${r.minus||''}</td><td>${r.att?fmt(r.att):''}</td><td>${fmt(r.total)}</td><td>${r.cnt||''}</td><td class="g ${r.grade!=null&&r.grade<60?'lo':''}">${r.grade??'—'}</td></tr>`).join(''):`<tr><td colspan="${COLS.length}" style="text-align:center;color:var(--mute)">${loading?'載入中…':'尚無學生'}</td></tr>`}</tbody>`;
   $('#legend').innerHTML=ST.map(x=>`<span><i style="background:var(--${x.k})"></i>${x.n}</span>`).join('');
@@ -446,7 +449,7 @@ $('#copyTsv').onclick=async()=>{const{rows}=aggregate($('#from').value,$('#to').
 /* ================= 名單與設定 ================= */
 function renderRoster(){
   $('#cn').value=cls.name||'';$('#base').value=cls.base??80;
-  $('#stp').innerHTML=ST.map(x=>`<label style="--c:var(--${x.k})">${x.n}<input class="in" type="number" data-st="${x.k}" value="${+(cls.stPts?.[x.k]||0)}"></label>`).join('');
+  $('#stp').innerHTML=ST.map(x=>x.k==='A'?`<label style="--c:var(--A)" title="${esc(x.t)}">曠課扣該堂 %<input class="in" type="number" min="0" max="100" data-ar="1" value="${aRate()}"></label>`:`<label style="--c:var(--${x.k})">${x.n}<input class="in" type="number" data-st="${x.k}" value="${+(cls.stPts?.[x.k]||0)}"></label>`).join('');
   $('#items').innerHTML=(cls.items||[]).map((it,i)=>`<div class="row"><input class="in grow" data-il="${i}" value="${esc(it.l)}" aria-label="項目名稱"><input class="in pt-in" type="number" data-ip="${i}" value="${+it.p||0}" aria-label="點數"><button class="x" data-xi="${i}" aria-label="刪除">✕</button></div>`).join('')||'<p class="note">尚無項目</p>';
   const L=studs();$('#cnt').textContent=`共 ${L.length} 人`;
   $('#studs').innerHTML=loading?'<p class="note">載入中…</p>':L.map(st=>`<div class="row"><input class="in no-in" data-sn="${esc(st.id)}" value="${esc(st.no)}" aria-label="座號"><input class="in grow" data-sm="${esc(st.id)}" value="${esc(st.name)}" aria-label="姓名"><button class="x" data-xs="${esc(st.id)}" aria-label="刪除">✕</button></div>`).join('')||'<p class="note">名單是空的，請在下方貼上學生。</p>'}
@@ -454,6 +457,7 @@ $('#cn').onchange=e=>{const v=e.target.value.trim();if(v)changeCfg(c=>{c.name=v}
 $('#base').onchange=e=>changeCfg(c=>{c.base=Math.max(0,Math.min(100,+e.target.value||0))},false);
 $('#v-roster').addEventListener('change',e=>{const d=e.target.dataset;
   if(d.st)changeCfg(c=>{c.stPts={...c.stPts,[d.st]:+e.target.value||0}},false);
+  else if(d.ar)changeCfg(c=>{c.aRate=Math.max(0,Math.min(100,+e.target.value||0))},false);
   else if(d.il)changeCfg(c=>{c.items[+d.il].l=e.target.value.trim()||'未命名'},false);
   else if(d.ip)changeCfg(c=>{c.items[+d.ip].p=+e.target.value||0},false);
   else if(d.sn||d.sm){const s=stuById(d.sn||d.sm);if(!s)return;changeStudents(()=>{if(d.sn)s.no=e.target.value.trim();else s.name=e.target.value.trim()||s.name},false)}});
@@ -478,7 +482,7 @@ $('#clsList').addEventListener('click',e=>{const go=e.target.closest('[data-go]'
       toast('已刪除班級',false)}catch(e){}render()})});
 $('#addCls').onclick=async()=>{const name=$('#newCls').value.trim();if(!name){$('#newCls').focus();return}
   const src=$('#copyCfg').checked&&cls?cls:null;$('#addCls').disabled=true;
-  try{const c=await call('saveClass',{name,base:src?src.base:80,stPts:clone(src?src.stPts:DEF_ST),items:clone(src?src.items:DEF_ITEMS),order:classes.length+1});
+  try{const c=await call('saveClass',{name,base:src?src.base:80,stPts:clone(src?src.stPts:DEF_ST),items:clone(src?src.items:DEF_ITEMS),aRate:src&&src.aRate!=null?src.aRate:DEF_ARATE,order:classes.length+1});
     classes.push(c);$('#newCls').value='';await loadClass(c.id);location.hash='#roster';toast(`已新增「${name}」，接著加入學生名單`,false)}
   catch(e){}$('#addCls').disabled=false};
 
