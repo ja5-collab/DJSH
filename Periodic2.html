@@ -121,6 +121,29 @@
       </span>
     </header>
 
+    <div class="max-w-3xl bg-slate-900 border border-slate-800 rounded-2xl p-5 shadow-xl space-y-3">
+      <h2 class="text-sm font-bold text-slate-200">⏰ 全班統一交卷時間</h2>
+      <p class="text-xs text-slate-400">不設定：每位學生從確認身分起各自作答 <span id="t-limit">40</span> 分鐘。<br>設定後：時間一到，全班一起自動交卷（每人仍最多 <span id="t-limit2">40</span> 分鐘）。只對這個時間之前 90 分鐘內開始的學生有效，上一節設定的時間不會影響下一節。</p>
+      <div class="flex flex-wrap items-center gap-2">
+        <input id="t-end" type="time" class="bg-slate-950 border border-slate-800 text-white px-3 py-1.5 rounded-lg text-sm focus:outline-none focus:border-amber-500">
+        <button onclick="teacherSetEnd(false)" class="bg-amber-500 hover:bg-amber-400 text-slate-900 font-bold px-4 py-1.5 rounded-lg text-sm">設定</button>
+        <button onclick="teacherSetEnd(true)" class="bg-slate-800 hover:bg-slate-700 text-slate-200 font-bold px-4 py-1.5 rounded-lg text-sm">取消統一時間</button>
+        <span id="t-end-now" class="text-sm text-slate-300"></span>
+      </div>
+      <p class="text-[11px] text-slate-500">設定後，正在作答的學生畫面會在 1 分鐘內自動更新倒數。</p>
+    </div>
+
+    <div class="max-w-3xl bg-slate-900 border border-slate-800 rounded-2xl p-5 shadow-xl">
+      <h2 class="text-sm font-bold text-slate-200 mb-1">作答中／尚未交卷　<span class="text-slate-400 font-normal"><b id="t-pn" class="text-white">0</b> 人</span></h2>
+      <p class="text-[11px] text-slate-500 mb-3">已確認身分但還沒交卷的學生。如果時間已過還在這裡，表示他可能關掉了網頁：請他在原本那台電腦重新打開測驗網頁，就會自動交卷。</p>
+      <table class="w-full text-left text-sm text-slate-200">
+        <thead class="bg-slate-950 text-slate-400 text-xs border-b border-slate-800">
+          <tr><th class="py-2 px-3">班級</th><th class="py-2 px-3">座號</th><th class="py-2 px-3">姓名</th><th class="py-2 px-3 text-right">開始</th><th class="py-2 px-3 text-right">截止</th><th class="py-2 px-3 text-right">狀態</th></tr>
+        </thead>
+        <tbody id="t-pending" class="divide-y divide-slate-800/60"></tbody>
+      </table>
+    </div>
+
     <div class="max-w-3xl bg-slate-900 border border-slate-800 rounded-2xl p-5 shadow-xl">
       <div class="flex items-center justify-between mb-3 gap-2">
         <h2 class="text-sm font-bold text-slate-200">個人成績　<span class="text-slate-400 font-normal">已繳交 <b id="t-n" class="text-white">0</b> 人</span></h2>
@@ -128,9 +151,9 @@
       </div>
       <table class="w-full text-left text-sm text-slate-200">
         <thead class="bg-slate-950 text-slate-400 text-xs border-b border-slate-800">
-          <tr><th class="py-2 px-3">班級</th><th class="py-2 px-3">座號</th><th class="py-2 px-3">姓名</th><th class="py-2 px-3 text-right">總分</th><th class="py-2 px-3 text-right">繳交時間</th></tr>
+          <tr><th class="py-2 px-3">班級</th><th class="py-2 px-3">座號</th><th class="py-2 px-3">姓名</th><th class="py-2 px-3 text-right">總分</th><th class="py-2 px-3 text-right">開始</th><th class="py-2 px-3 text-right">繳交</th><th class="py-2 px-3">備註</th></tr>
         </thead>
-        <tbody id="t-tbody" class="divide-y divide-slate-800/60"><tr><td colspan="5" class="py-12 text-center text-slate-500">請先輸入密碼解鎖</td></tr></tbody>
+        <tbody id="t-tbody" class="divide-y divide-slate-800/60"><tr><td colspan="7" class="py-12 text-center text-slate-500">請先輸入密碼解鎖</td></tr></tbody>
       </table>
     </div>
   </div>
@@ -266,17 +289,33 @@ const matchStr = i => { const n = QUESTIONS[i].items.length, s = ans[i] || ''; r
 // 這一題算不算「已作答」（配對題要每一小項都選了）
 const isDone = i => QUESTIONS[i].type === 'match' ? /^[A-F]+$/.test(ans[i] || '') : !!ans[i];
 
-// ---------- 計時：確認身分後開始，時間到自動交卷 ----------
+// ---------- 計時：開始時間由伺服器記錄，時間到自動交卷 ----------
+// 伺服器回傳「現在時間」和「截止時間」，網頁只算兩者相差幾毫秒，再用 performance.now() 倒數，
+// 所以清除瀏覽器資料、換瀏覽器、改電腦時鐘都不會多出時間。
 const startKey = () => `${SAVE_PREFIX}start_${STU.className}_${STU.seatNo}`;
-let clockTimer = null;
-function startClock() {
-  let t0 = 0;
-  try { t0 = Number(localStorage.getItem(startKey())) || 0; } catch (e) {}
-  if (!t0) { t0 = Date.now(); try { localStorage.setItem(startKey(), String(t0)); } catch (e) {} }  // 重新整理不會重新計時
-  const deadline = t0 + TIME_LIMIT_MIN * 60 * 1000;
+let clockTimer = null, syncTimer = null, endAt = 0;   // endAt：以 performance.now() 計算的截止時刻
+// 每分鐘向伺服器重新確認截止時間（老師中途設定「統一交卷時間」也會馬上套用）
+async function syncDeadline() {
+  if (!STU || ending || finished) return;
+  try {
+    const out = await fetch(SHEET_API_URL, { method: 'POST', headers: { 'Content-Type': 'text/plain;charset=utf-8' },
+      body: JSON.stringify({ ...STU, action: 'start' }) }).then(x => x.json());
+    if (out && out.ok && out.deadline && out.now) endAt = performance.now() + (out.deadline - out.now);
+  } catch (e) {}
+}
+function startClock(server) {
+  if (server && server.deadline && server.now) {
+    endAt = performance.now() + (server.deadline - server.now);
+  } else {     // 舊版伺服器沒有回傳時間：退回用這台電腦自己的紀錄
+    let t0 = 0;
+    try { t0 = Number(localStorage.getItem(startKey())) || 0; } catch (e) {}
+    if (!t0) { t0 = Date.now(); try { localStorage.setItem(startKey(), String(t0)); } catch (e) {} }
+    endAt = performance.now() + (t0 + TIME_LIMIT_MIN * 60 * 1000 - Date.now());
+  }
   $('clockBox').classList.remove('hidden');
+  clearInterval(syncTimer); syncTimer = setInterval(syncDeadline, 60000);
   const tick = () => {
-    const left = Math.max(0, Math.ceil((deadline - Date.now()) / 1000));
+    const left = Math.max(0, Math.ceil((endAt - performance.now()) / 1000));
     $('clock').innerText = `${String(Math.floor(left / 60)).padStart(2, '0')}:${String(left % 60).padStart(2, '0')}`;
     const warn = left <= WARN_MIN * 60;
     $('clockBox').classList.toggle('bg-rose-500', warn);
@@ -287,7 +326,7 @@ function startClock() {
   tick();
   clearInterval(clockTimer); clockTimer = setInterval(tick, 1000);
 }
-function stopClock() { clearInterval(clockTimer); clockTimer = null; }
+function stopClock() { clearInterval(clockTimer); clockTimer = null; clearInterval(syncTimer); syncTimer = null; }
 const clearStart = () => { try { localStorage.removeItem(startKey()); } catch (e) {} };
 
 // ---------- 每個人隨機：題目順序（同一題型內打亂）＋選項順序 ----------
@@ -494,7 +533,7 @@ async function confirmId(auto) {
   fillInputs(); paintAnswers();
 
   if (out.submitted) { finished = true; clearStart(); endExam('done'); renderResult(out); return; }   // 伺服器說這個人已經繳交過
-  startClock();
+  startClock(out);
 }
 
 // ---------- 交卷：只有時間到才會自動交卷（沒有繳交按鈕） ----------
@@ -506,7 +545,7 @@ function endExam(reason) {
   stopClock();
   document.querySelectorAll('#student-view > header, #student-view > main').forEach(el => el.classList.add('hidden'));
   document.title = '繳交完成';
-  $('endT').innerText = reason === 'done' ? '你已經繳交過試卷了' : reason === 'timeout' ? `⏰ 作答時間 ${TIME_LIMIT_MIN} 分鐘已到，系統已自動交卷` : '你已繳交試卷';
+  $('endT').innerText = reason === 'done' ? '你已經繳交過試卷了' : reason === 'timeout' ? '⏰ 作答時間已到，系統已自動交卷' : '你已繳交試卷';
   if (reason === 'timeout') $('endIcon').innerText = '⏰';
   $('endWho').innerText = STU ? `${STU.className} 班 ${STU.seatNo} 號 ${STU.studentName}` : '（沒有確認身分，沒有作答紀錄）';
   $('ended').classList.remove('hidden');
@@ -583,7 +622,7 @@ async function trySubmit() {
 /* =====================================================================
    教師成績看板（網址後面加 #teacher 才會出現；密碼由 Apps Script 驗證）
    ===================================================================== */
-let tPw = '', tRows = [], tTimer = null;
+let tPw = '', tRows = [], tPending = [], tEnd = 0, tSkew = 0, tTimer = null;
 const T_PW_KEY = SAVE_PREFIX + 'tpw';
 async function tFetch(pw) {
   const res = await fetch(`${SHEET_API_URL}?pw=${encodeURIComponent(pw)}&t=${Date.now()}`);
@@ -597,7 +636,29 @@ function tIndicator(ok) {
   el.innerHTML = ok ? '<span class="w-2 h-2 rounded-full bg-emerald-400 animate-pulse"></span>已連線 Google 試算表（每 15 秒更新）'
     : '<span class="w-2 h-2 rounded-full bg-rose-400"></span>連線失敗，稍後重試';
 }
-function tTake(data) { tRows = data.list || []; }
+function tTake(data) {
+  tRows = data.list || []; tPending = data.pending || []; tEnd = data.end || 0;
+  if (data.now) tSkew = data.now - Date.now();          // 伺服器時間和這台電腦的差距
+  if (data.limitMin) { $('t-limit').innerText = data.limitMin; $('t-limit2').innerText = data.limitMin; }
+}
+const hm = t => t ? new Date(t).toLocaleTimeString('zh-TW', { hour12: false, hour: '2-digit', minute: '2-digit' }) : '';
+// 設定／取消全班統一交卷時間
+async function teacherSetEnd(clear) {
+  let end = 0;
+  if (!clear) {
+    const v = $('t-end').value;
+    if (!/^\d{2}:\d{2}$/.test(v)) { alert('請先選擇時間'); return; }
+    const d = new Date(); d.setHours(Number(v.slice(0, 2)), Number(v.slice(3)), 0, 0);
+    end = d.getTime();
+    if (end <= Date.now()) { alert('這個時間已經過了，請選擇今天稍後的時間。'); return; }
+  }
+  try {
+    const out = await fetch(SHEET_API_URL, { method: 'POST', headers: { 'Content-Type': 'text/plain;charset=utf-8' },
+      body: JSON.stringify({ action: 'setEnd', pw: tPw, end: end }) }).then(x => x.json());
+    if (!out.ok) throw new Error(out.error);
+    tEnd = out.end || 0; teacherRender();
+  } catch (e) { alert('設定失敗：' + (e.message || '無法連線')); }
+}
 async function teacherRefresh() {
   try {
     const data = await tFetch(tPw);
@@ -639,15 +700,34 @@ function teacherRender() {
   const shown = all.filter(r => `${r.className} ${r.seatNo} ${r.studentName}`.toLowerCase().includes(kw));
   $('t-n').innerText = all.length;
 
+  // 統一交卷時間
+  const now = Date.now() + tSkew;
+  $('t-end-now').innerHTML = tEnd && tEnd > now - 3600000
+    ? `目前設定：<b class="text-amber-400">${hm(tEnd)}</b>${tEnd < now ? '（已過）' : ''}` : '目前：未設定（每人各自計時）';
+
+  // 作答中／尚未交卷
+  const pend = tPending.slice().sort((a, b) =>
+    String(a.className).localeCompare(String(b.className), undefined, { numeric: true }) || Number(a.seatNo) - Number(b.seatNo));
+  $('t-pn').innerText = pend.length;
+  $('t-pending').innerHTML = pend.length ? pend.map(r => {
+    const left = Math.ceil((r.deadline - now) / 60000), over = r.deadline < now;
+    return `<tr><td class="py-2 px-3">${esc(r.className)}</td><td class="py-2 px-3">${esc(r.seatNo)}</td>
+      <td class="py-2 px-3 font-bold text-white">${esc(r.studentName)}</td>
+      <td class="py-2 px-3 text-right text-slate-400">${hm(r.start)}</td><td class="py-2 px-3 text-right text-slate-400">${hm(r.deadline)}</td>
+      <td class="py-2 px-3 text-right font-bold ${over ? 'text-rose-400' : 'text-emerald-400'}">${over ? '時間已過，未交卷' : `作答中，剩約 ${left} 分`}</td></tr>`;
+  }).join('') : `<tr><td colspan="6" class="py-6 text-center text-slate-500">沒有</td></tr>`;
+
   $('t-tbody').innerHTML = shown.length ? shown.map(r => {
     const full = Number(r.score) >= 100;
-    const time = r.timestamp ? new Date(r.timestamp).toLocaleTimeString('zh-TW', { hour12: false, hour: '2-digit', minute: '2-digit' }) : '';
+
     return `<tr class="hover:bg-slate-800/40">
       <td class="py-2 px-3">${esc(r.className)}</td><td class="py-2 px-3">${esc(r.seatNo)}</td>
       <td class="py-2 px-3 font-bold text-white">${esc(r.studentName)}</td>
       <td class="py-2 px-3 text-right text-lg font-black ${full ? 'text-emerald-400' : 'text-amber-400'}">${Number(r.score)}</td>
-      <td class="py-2 px-3 text-right text-slate-400">${esc(time)}</td></tr>`;
-  }).join('') : `<tr><td colspan="5" class="py-10 text-center text-slate-500">${all.length ? '沒有符合的學生' : '尚無學生繳交紀錄...'}</td></tr>`;
+      <td class="py-2 px-3 text-right text-slate-400">${hm(r.start)}</td>
+      <td class="py-2 px-3 text-right text-slate-400">${hm(r.timestamp)}</td>
+      <td class="py-2 px-3 font-bold text-rose-400">${esc(r.note || '')}</td></tr>`;
+  }).join('') : `<tr><td colspan="7" class="py-10 text-center text-slate-500">${all.length ? '沒有符合的學生' : '尚無學生繳交紀錄...'}</td></tr>`;
 }
 
 // ---------- 依網址切換：#teacher → 教師看板；否則 → 學生作答頁 ----------
