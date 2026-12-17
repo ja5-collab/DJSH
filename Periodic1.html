@@ -3,27 +3,28 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
-<title>大橋國中一年級資訊科技第二次實作評量</title>
+<title>大橋國中一年級資訊科技第三次實作評量</title>
 <script src="https://cdn.tailwindcss.com"></script>
-<script src="https://cdnjs.cloudflare.com/ajax/libs/jszip/3.10.1/jszip.min.js"></script>
 </head>
 <body class="bg-slate-100 text-slate-800 min-h-screen pb-10" style="font-family:'Microsoft JhengHei',sans-serif">
 
-<!-- ================= 學生繳交畫面（網址後面沒有 #TEACHER 時顯示） ================= -->
+<!-- ================= 學生作答畫面（網址後面沒有 #TEACHER 時顯示） ================= -->
 <div id="student-view">
 
 <!-- ===== 開始畫面 ===== -->
 <div id="login" class="fixed inset-0 z-[60] bg-white flex flex-col lg:flex-row overflow-auto">
   <section class="lg:w-1/2 bg-gradient-to-br from-orange-500 to-amber-500 text-white flex flex-col justify-center px-8 sm:px-16 py-12">
     <div class="text-6xl mb-6">📝</div>
-    <h1 class="text-4xl sm:text-5xl font-black tracking-wide leading-tight">大橋國中一年級<br>資訊科技第二次實作評量</h1>
-    <p class="text-xl mt-3 text-orange-50">Scratch 程式設計</p>
-    <div class="mt-10 grid grid-cols-1 gap-4 max-w-xs">
-      <div class="bg-white/15 rounded-2xl p-5"><div class="text-sm text-orange-50">題數</div><div class="text-3xl font-black"><span id="lblCnt">3</span> 題</div></div>
+    <h1 class="text-4xl sm:text-5xl font-black tracking-wide leading-tight">大橋國中一年級<br>資訊科技第三次實作評量</h1>
+    <p class="text-xl mt-3 text-orange-50">資料搜尋與 Google 工具（是非題、選擇題）</p>
+    <div class="mt-10 grid grid-cols-2 gap-4 max-w-sm">
+      <div class="bg-white/15 rounded-2xl p-5"><div class="text-sm text-orange-50">題數</div><div class="text-3xl font-black">40 題</div></div>
+      <div class="bg-white/15 rounded-2xl p-5"><div class="text-sm text-orange-50">滿分</div><div class="text-3xl font-black">100 分</div></div>
     </div>
     <ul class="mt-8 space-y-3 text-lg">
-      <li>🔒 每題只能上傳一次，繳交後就無法修改</li>
-      <li>⏰ 作答時間 30 分鐘，時間到會自動交卷</li>
+      <li>🎲 每位同學的題目由題庫隨機抽出，和旁邊同學不一樣</li>
+      <li>🔒 只能交卷一次，交卷後就無法修改</li>
+      <li>⏰ 作答時間 <span id="lblMin">30</span> 分鐘，時間到會自動交卷</li>
     </ul>
   </section>
   <section class="flex-1 flex items-center justify-center px-8 sm:px-16 py-12 bg-slate-50">
@@ -34,31 +35,36 @@
   </section>
 </div>
 
-<!-- ===== 結束畫面：按「結束作答」後顯示 ===== -->
+<!-- ===== 結束畫面 ===== -->
 <div id="ended" class="hidden fixed inset-0 z-[65] bg-slate-900 text-white flex flex-col items-center justify-center p-8 text-center">
   <div id="endIcon" class="text-7xl mb-6">✅</div>
   <h2 class="text-6xl sm:text-7xl font-black tracking-widest">考試結束</h2>
-  <p id="endT" class="text-2xl text-slate-300 mt-5">你已結束作答</p>
+  <p id="endT" class="text-2xl text-slate-300 mt-5">你已交卷</p>
   <div class="mt-10 bg-white/10 rounded-2xl px-10 py-6">
     <p id="endWho" class="text-xl font-bold"></p>
+  </div>
+  <div id="endRetry" class="hidden mt-8">
+    <p class="text-rose-300 font-bold text-lg">⚠️ 答案還沒有送到伺服器！請舉手告訴老師，或按下面的按鈕再送一次。</p>
+    <button onclick="submitPaper(exam.endReason || 'timeout', true)" class="mt-4 bg-amber-500 hover:bg-amber-400 text-slate-900 font-extrabold px-8 py-3 rounded-xl">再送一次</button>
   </div>
   <p class="text-lg text-slate-400 mt-10">請停止操作，安靜等待老師的指示。</p>
 </div>
 
 <header class="bg-orange-500 text-white shadow sticky top-0 z-50">
-  <div class="max-w-6xl mx-auto px-4 py-3 flex flex-wrap items-center justify-between gap-2">
+  <div class="max-w-4xl mx-auto px-4 py-3 flex flex-wrap items-center justify-between gap-2">
     <div>
-      <h1 class="text-xl font-extrabold leading-tight">大橋國中一年級資訊科技第二次實作評量</h1>
+      <h1 class="text-lg sm:text-xl font-extrabold leading-tight">大橋國中一年級資訊科技第三次實作評量</h1>
       <p id="who" class="text-xs text-orange-100"></p>
     </div>
     <div class="flex items-center gap-3">
-      <button id="endBtn" onclick="finishEarly()" class="bg-white/20 hover:bg-white/30 text-white text-sm font-bold px-4 py-2 rounded-xl">結束作答</button>
+      <span id="progress" class="hidden text-sm font-bold bg-white/15 px-3 py-1.5 rounded-xl">已作答 0 / 40</span>
+      <button id="endBtn" onclick="finishEarly()" class="bg-white/20 hover:bg-white/30 text-white text-sm font-bold px-4 py-2 rounded-xl">交卷</button>
     </div>
   </div>
 </header>
 
-<main class="max-w-6xl mx-auto px-4 mt-5">
-  <!-- 身分欄（像考卷最上面的班級、座號、姓名）：確認後鎖定，才可以繳交 -->
+<main class="max-w-4xl mx-auto px-4 mt-5">
+  <!-- 身分欄：確認後鎖定，才會出現題目 -->
   <div id="idbar" class="bg-white rounded-2xl p-4 shadow-sm border-2 border-orange-300 mb-5">
     <div class="flex flex-wrap items-end gap-3">
       <label class="text-sm font-bold text-slate-600">班級
@@ -70,32 +76,15 @@
       <button id="idBtn" onclick="confirmId()" class="bg-orange-500 hover:bg-orange-600 text-white font-extrabold px-5 py-2.5 rounded-xl">確認身分</button>
       <span id="idOk" class="hidden text-emerald-700 font-bold py-2.5">✔ 已確認（不能再修改）</span>
     </div>
-    <p id="loginErr" class="text-sm text-rose-500 font-bold mt-2 min-h-[1.25rem]">請先填寫班級、座號、姓名並按「確認身分」，確認後才可以繳交。</p>
+    <p id="loginErr" class="text-sm text-rose-500 font-bold mt-2 min-h-[1.25rem]">請先填寫班級、座號、姓名並按「確認身分」，確認後才會出現題目。</p>
   </div>
 
-  <div id="tabs" class="grid grid-cols-2 sm:grid-cols-3 gap-3 mb-5"></div>
+  <div id="paper" class="space-y-6"></div>
 
-  <div class="max-w-3xl mx-auto">
-      <div class="bg-white rounded-2xl p-5 shadow-sm border">
-        <div class="flex justify-between items-center mb-3">
-          <h2 id="ttitle" class="font-bold text-lg"></h2>
-          <span id="badge" class="text-xs px-2.5 py-1 rounded-full font-bold bg-slate-100 text-slate-500">未繳交</span>
-        </div>
-        <div id="tdesc" class="text-sm bg-slate-50 p-3 rounded-xl border mb-4"></div>
-
-        <div id="drop" class="border-2 border-dashed border-slate-300 rounded-2xl p-5 text-center bg-slate-50">
-          <input type="file" id="file" accept=".sb3" class="hidden">
-          <p class="text-sm font-bold">拖曳或選擇本題的 Scratch 檔 (.sb3)</p>
-          <p id="fname" class="text-xs text-slate-400 my-1">尚未選擇檔案</p>
-          <button id="pick" onclick="startUpload()" class="bg-amber-500 hover:bg-amber-600 text-slate-900 text-sm font-extrabold px-6 py-3 rounded-xl">📤 上傳並繳交本題</button>
-          <p class="text-[11px] text-rose-500 mt-2">每題只能上傳一次，上傳後就無法修改</p>
-        </div>
-
-        <div id="fb" class="mt-4 p-4 rounded-xl bg-slate-50 border">
-          <b id="fbT" class="text-sm">準備就緒</b>
-          <p id="fbX" class="text-xs text-slate-500 mt-1">請按「上傳並繳交本題」選擇本題的 .sb3 檔案。</p>
-        </div>
-      </div>
+  <div id="submitBox" class="hidden mt-8 bg-white rounded-2xl p-5 shadow-sm border text-center">
+    <p id="submitHint" class="text-sm text-slate-500 mb-3"></p>
+    <button onclick="finishEarly()" class="bg-orange-500 hover:bg-orange-600 text-white text-xl font-extrabold px-10 py-4 rounded-2xl shadow">📤 交卷</button>
+    <p class="text-[11px] text-rose-500 mt-2">只能交卷一次，交卷後就無法修改</p>
   </div>
 </main>
 
@@ -108,58 +97,62 @@
     <div class="bg-slate-900 border border-slate-800 rounded-2xl max-w-sm w-full p-6 text-center space-y-4 shadow-2xl">
       <div class="w-12 h-12 bg-amber-500/20 border border-amber-500/30 rounded-xl flex items-center justify-center mx-auto text-xl">🔒</div>
       <h2 class="text-lg font-bold text-white">教師身份驗證</h2>
-      <p class="text-xs text-slate-400">請輸入教師存取密碼以查看全班繳交狀況</p>
+      <p class="text-xs text-slate-400">請輸入教師存取密碼以查看全班成績</p>
       <input type="password" id="t-pass" placeholder="請輸入密碼" autocomplete="off" class="w-full bg-slate-950 border border-slate-800 text-center text-white py-2.5 rounded-xl text-sm focus:outline-none focus:border-amber-500">
       <button onclick="teacherUnlock()" class="w-full bg-amber-500 hover:bg-amber-400 text-slate-900 font-bold py-2.5 rounded-xl text-sm transition">解鎖看板</button>
-      <a href="#" class="block text-xs text-slate-500 hover:text-slate-300">← 回到學生繳交頁</a>
+      <a href="#" class="block text-xs text-slate-500 hover:text-slate-300">← 回到學生作答頁</a>
     </div>
   </div>
 
   <div class="max-w-6xl mx-auto space-y-6">
     <header class="flex flex-col sm:flex-row sm:items-center justify-between gap-4 border-b border-slate-800 pb-5">
       <div>
-        <h1 class="text-xl font-bold text-white">Scratch 計算與繪圖作業：教師成績看板</h1>
-        <p class="text-xs text-slate-400 mt-0.5">學生每繳交一題，紀錄會寫入 Google 試算表，此頁每 15 秒自動更新　<a href="#" class="text-amber-400 hover:underline">回學生頁</a></p>
+        <h1 class="text-xl font-bold text-white">資訊科技第三次實作評量：教師成績看板</h1>
+        <p class="text-xs text-slate-400 mt-0.5">學生交卷後，成績會寫入 Google 試算表，此頁每 15 秒自動更新　<a href="#" class="text-amber-400 hover:underline">回學生頁</a></p>
       </div>
       <span id="t-live" class="text-xs font-semibold px-3 py-1.5 rounded-full bg-slate-800 border border-slate-700 text-slate-400 flex items-center gap-2">
         <span class="w-2 h-2 rounded-full bg-slate-500"></span>等待解鎖
       </span>
     </header>
 
-    <div class="grid grid-cols-1 gap-4 max-w-xs">
-      <div class="bg-slate-900 border border-slate-800 rounded-2xl p-5">
-        <div class="text-xs text-slate-400 font-medium mb-1">已繳交學生數</div>
-        <div id="t-stat" class="text-3xl font-black text-white">0</div>
-      </div>
+    <div class="grid grid-cols-2 sm:grid-cols-4 gap-4">
+      <div class="bg-slate-900 border border-slate-800 rounded-2xl p-5"><div class="text-xs text-slate-400 mb-1">已交卷人數</div><div id="t-n" class="text-3xl font-black text-white">0</div></div>
+      <div class="bg-slate-900 border border-slate-800 rounded-2xl p-5"><div class="text-xs text-slate-400 mb-1">平均分數</div><div id="t-avg" class="text-3xl font-black text-amber-400">-</div></div>
+      <div class="bg-slate-900 border border-slate-800 rounded-2xl p-5"><div class="text-xs text-slate-400 mb-1">最高分</div><div id="t-max" class="text-3xl font-black text-emerald-400">-</div></div>
+      <div class="bg-slate-900 border border-slate-800 rounded-2xl p-5"><div class="text-xs text-slate-400 mb-1">最低分</div><div id="t-min" class="text-3xl font-black text-rose-400">-</div></div>
     </div>
 
     <div class="bg-slate-900 border border-slate-800 rounded-2xl p-5 shadow-xl">
       <div class="flex items-center justify-between mb-1 gap-2">
-        <h2 class="text-sm font-bold text-slate-200">各題繳交狀況與得分（每人每題取最新一次繳交）</h2>
+        <h2 class="text-sm font-bold text-slate-200">學生成績（統計依目前搜尋結果）</h2>
         <input id="t-filter" type="text" placeholder="搜尋班級、座號或姓名" class="bg-slate-950 border border-slate-800 text-xs text-white px-3 py-1.5 rounded-lg focus:outline-none focus:border-amber-500 w-44" oninput="teacherRender()">
       </div>
-      <p class="text-[11px] text-slate-500 mb-3">共 3 題、100 分，各題依檢測項目通過比例給分。綠色 = 該題滿分；黃色 = 已繳交但未滿分（滑鼠移上去看未通過項目）；— = 尚未繳交。「繳交人數」以全班已有紀錄的學生為基準，不受搜尋影響。學生以「班級＋座號＋姓名」辨識。</p>
-      <div class="overflow-x-auto">
+      <p class="text-[11px] text-slate-500 mb-3">「答錯題目」用的是原卷題號（例如「是3」＝是非題第 3 題、「選12」＝選擇題第 12 題），未作答也算答錯。學生以「班級＋座號」辨識。</p>
+      <div class="overflow-x-auto max-h-[32rem] overflow-y-auto">
         <table class="w-full text-left text-xs text-slate-200">
-          <thead id="t-thead" class="bg-slate-950 text-slate-400 text-[11px] border-b border-slate-800"></thead>
-          <tbody id="t-tbody" class="divide-y divide-slate-800/60">
-            <tr><td class="py-12 text-center text-slate-500">請先輸入密碼解鎖</td></tr>
-          </tbody>
+          <thead class="bg-slate-950 text-slate-400 text-[11px] border-b border-slate-800 sticky top-0">
+            <tr><th class="py-3 px-3">班級</th><th class="py-3 px-3">座號</th><th class="py-3 px-3">姓名</th>
+              <th class="py-3 px-3 text-center">是非</th><th class="py-3 px-3 text-center">選擇</th><th class="py-3 px-3 text-center">總分</th>
+              <th class="py-3 px-3">交卷時間</th><th class="py-3 px-3">方式</th><th class="py-3 px-3">答錯題目</th></tr>
+          </thead>
+          <tbody id="t-tbody" class="divide-y divide-slate-800/60"><tr><td colspan="9" class="py-12 text-center text-slate-500">請先輸入密碼解鎖</td></tr></tbody>
         </table>
       </div>
     </div>
 
     <div class="bg-slate-900 border border-slate-800 rounded-2xl p-5 shadow-xl">
-      <h2 class="text-sm font-bold text-slate-200 mb-3">繳交紀錄（最新在最上面）</h2>
-      <div class="overflow-x-auto max-h-96 overflow-y-auto">
+      <div class="flex items-center justify-between mb-3 gap-2">
+        <h2 class="text-sm font-bold text-slate-200">題目分析（答對率，依目前搜尋結果）</h2>
+        <select id="t-sort" onchange="teacherRender()" class="bg-slate-950 border border-slate-800 text-xs text-white px-2 py-1.5 rounded-lg">
+          <option value="no">依題號排序</option><option value="rate">答對率由低到高</option>
+        </select>
+      </div>
+      <div class="overflow-x-auto max-h-[32rem] overflow-y-auto">
         <table class="w-full text-left text-xs text-slate-200">
           <thead class="bg-slate-950 text-slate-400 text-[11px] border-b border-slate-800 sticky top-0">
-            <tr>
-              <th class="py-3 px-4">時間</th><th class="py-3 px-4">班級</th><th class="py-3 px-4">座號</th><th class="py-3 px-4">姓名</th>
-              <th class="py-3 px-4">題目</th><th class="py-3 px-4">檔案</th><th class="py-3 px-4">得分</th><th class="py-3 px-4">未通過項目</th>
-            </tr>
+            <tr><th class="py-3 px-3 whitespace-nowrap">題號</th><th class="py-3 px-3 text-center whitespace-nowrap">答案</th><th class="py-3 px-3 text-center whitespace-nowrap">抽到人數</th><th class="py-3 px-3 whitespace-nowrap w-40">答對率</th><th class="py-3 px-3">題目</th></tr>
           </thead>
-          <tbody id="t-log" class="divide-y divide-slate-800/60"></tbody>
+          <tbody id="t-items" class="divide-y divide-slate-800/60"></tbody>
         </table>
       </div>
     </div>
@@ -167,89 +160,311 @@
 </div><!-- /teacher-view -->
 
 <script>
-const TASK_IDS = [1, 2, 7];   // 只留 3 題：運動次數累計（內部 3）、猜數字（內部 5）也已拿掉；內部題號 7（五角星）在畫面上顯示為第 3 題
-const POINTS = { 1: 30, 2: 30, 7: 40 };   // 合計 100 分
-const NO = id => TASK_IDS.indexOf(id) + 1;   // 畫面上顯示的題號
 const SHEET_API_URL = "https://script.google.com/macros/s/AKfycbyYdl_lnUt25QtjApGbl9TAZA9KDDAAe9ioTnH78x6R5v2V3HhmWGrudiTtqgqT6EWR/exec";
-let cur = 1, busy = false;
+const ASSIGN = 'quiz40';   // 這份考卷的代號（要和 Apps Script 一致）
 
-// ===== 題目參數與評分設定（要改題目數字，改這裡） =====
-const DRINK = 35;                          // 第 1 題：每杯飲料價格
-const TICKET_FULL = 200, TICKET_STU = 120; // 第 2 題：全票、學生票
-
-
-const tasks = {
-  1: {
-    short: '飲料訂購計算',
-    title: '第 1 題｜飲料訂購計算',
-    desc: `<p class="mb-1 font-bold">【情境】飲料店每杯飲料 ${DRINK} 元。客人會告訴你要買幾杯，請你的程式算出「總金額」。</p>
-      <ul class="list-disc list-inside space-y-1 text-xs">
-      <li><b>要做什麼：</b>讓程式取得購買的杯數，算出總金額（杯數 × 每杯價錢），再讓角色把總金額「說」出來。</li>
-      <li><b>杯數怎麼來：</b>可以用「詢問並等待」讓使用者輸入，也可以自己先用變數設定好杯數，兩種做法都可以。</li>
-      <li><b>要說什麼：</b>只要說出「總金額」這一個數字就好。</li>
-      <li><b>例子：</b>買 2 杯，角色要說出 ${DRINK * 2}；買 10 杯，角色要說出 ${DRINK * 10}。</li>
-      <li><b>注意：</b>總金額要靠程式「算」出來，不能直接把答案寫進去。換不同的杯數，答案都要是對的。</li></ul>`
+// ===== 題庫（只有題目，沒有答案；答案只存在 Apps Script 裡）=====
+// tf：是非題，key 是原卷題號；mc：選擇題，q 題目、o 四個選項
+// 已拿掉答案有疑義的題目：是非 16、選擇 19（Apps Script 的 EXCLUDE_TF／EXCLUDE_MC 也要一致）
+const BANK = {
+ "tf": {
+  "1": "利用 Google 搜尋的圖片功能選項，只要輸入關鍵字就能找到符合的圖片。",
+  "2": "在 Google 工具家族中，包含 Google 簡報這個工具。",
+  "3": "翰翰要將自己架設的網站在搜尋結果排名提前，最快的方法是多找朋友點閱。",
+  "4": "資料的分析及處理，需要運用適當的工具，而目前的工具是機器，人力是無法達到的。",
+  "5": "若要搜尋透明背景的圖片，只需要在搜尋中的「工具」中，選擇透明背景即可。",
+  "6": "資料的形式有很多種，所有的資料都是有意義的資訊，不需要經過處理。",
+  "7": "數字資料不需透過蒐集、整理及分析，也能顯示其意義。",
+  "8": "資料的形式有很多種，而大部分的資料需要經過適當的處理才能展現出具有意義的資訊。",
+  "9": "如果想搜尋海洋垃圾污染，並且不想被拆字搜尋，在關鍵字前後加上英文引號，也就是輸入“海洋垃圾汙染”即可。",
+  "10": "如果要將搜尋結果限制在某個網站，只要在網站名稱前方加上 site:即可。",
+  "11": "在平時生活有很多的網路資料搜尋引擎，例如：Google，而以 Google 為例，搜尋方式只能使用文字，而不能使用圖片。",
+  "12": "數值資料可以運用現有的軟體工具來處理分析。",
+  "13": "若是在關鍵字搜尋時，輸入「恐龍 -暴龍」，就只會出現暴龍的相關資料。",
+  "14": "執行資料搜尋之後，還能在搜尋欄位下點選「工具」，使用其中更多的選擇項目，篩選更多符合需求的資料。",
+  "15": "若想同時找「生科、資訊、手作」等關鍵字的資料，只需要在輸入關鍵字時，各單詞中間空格即可。",
+  "17": "在搜尋引擎中輸入關鍵字可以快速找到相關資料。",
+  "18": "在 Google 試算表中，計算乘法的符號為×。",
+  "19": "利用 Google 搜尋某家餐廳，可以搜尋到網頁、新聞等，卻無法搜尋到地圖。",
+  "20": "Google 試算表中，輸入的文字無法改變顏色。",
+  "21": "想要發表分組讀書心得的成果報告，可以使用 Google 簡報。",
+  "22": "在 Google 試算表中，要在儲存格輸入公式，必須在該公式之前加上「＝」號。",
+  "23": "小娟有寫日記的習慣，之前都是手寫在日記本上，經過學習後，未來可以使用 Google 工具家族中的 Google 文件來寫日記並儲存於電腦中。",
+  "24": "Google 工具家族包含 Google 試算表。",
+  "25": "利用 Google 搜尋資料時可以使用進階搜尋功能，或加入邏輯運算符號限制搜尋範圍。",
+  "26": "小明要將自己架設的網站在搜尋結果排名提前，最快的方法是多找朋友點閱。",
+  "27": "在搜尋引擎中，關鍵字打得越多越好，因為這樣才夠詳細，反正也不會有字數的限制。",
+  "28": "資料通常以文字、數字、圖形、影音來表現，又圖形是最常見的資料形式。",
+  "29": "利用 Google 圖片網站，只要輸入關鍵字就可以找到符合關鍵字的圖片。",
+  "30": "數字資料需透過蒐集、整理及分析，才能顯示其意義。",
+  "31": "在 Google 使用關鍵字「filetype」搜尋網路上的特定檔案格式，可以找到.exe 類型的檔案。",
+  "32": "在平時的生活日常，常使用到網路，而我們做為搜尋網路的使用者，不需要擔心這些資料會被留下來。"
+ },
+ "mc": {
+  "1": {
+   "q": "Google 文件的工具列中，「100％」的功能為何？",
+   "o": [
+    "縮放文件的顯示大小",
+    "調整字級",
+    "將數據以百分比呈現",
+    "復原到前一次狀態"
+   ]
   },
-  2: {
-    short: '遊樂園門票',
-    title: '第 2 題｜遊樂園門票',
-    desc: `<p class="mb-1 font-bold">【情境】遊樂園的全票每張 ${TICKET_FULL} 元，學生票每張 ${TICKET_STU} 元。請你的程式問客人兩種票各買幾張，再算出「應付金額」。</p>
-      <ul class="list-disc list-inside space-y-1 text-xs">
-      <li><b>詢問：</b>用「詢問並等待」問 2 次，一次問全票張數、一次問學生票張數。問題文字要寫清楚是「全票」還是「學生票」，例如：「全票要買幾張？」。</li>
-      <li><b>記起來：</b>第 2 次詢問會把第 1 次的答案蓋掉，所以每次問完，要先把答案存進變數，最後才能一起計算。</li>
-      <li><b>計算：</b>應付金額 ＝ 全票張數 × ${TICKET_FULL} ＋ 學生票張數 × ${TICKET_STU}。</li>
-      <li><b>要說什麼：</b>用「說」說出應付金額這一個數字。</li>
-      <li><b>例子：</b>全票 2 張、學生票 1 張，角色要說出 ${TICKET_FULL * 2 + TICKET_STU}（${TICKET_FULL} × 2 ＋ ${TICKET_STU} × 1）。</li></ul>`
+  "2": {
+   "q": "下列哪一種 Google 工具最適合用來計算家庭日常收支？",
+   "o": [
+    "Google 試算表",
+    "Google 搜尋",
+    "Google 文件",
+    "Google Meet"
+   ]
   },
-  7: {
-    short: '五角星',
-    title: '第 3 題｜五角星',
-    desc: `<p class="mb-1 font-bold">【要做什麼】讓角色用畫筆，畫出一顆五角星（★）。</p>
-      <ul class="list-disc list-inside space-y-1 text-xs">
-      <li><b>形狀：</b>五角星由 5 條一樣長的直線組成，是「一筆畫」完成的，線條會在中間交叉。</li>
-      <li><b>規定：</b>要使用「重複執行 5 次」來畫，不能把同樣的積木複製貼上 5 次。</li>
-      <li><b>畫筆：</b>要先讓畫筆「下筆」，移動時才會留下線條。</li>
-      <li><b>想一想：</b>每畫完一條線，角色要轉幾度？轉了 5 次之後，要剛好回到起點，把星星的線條連起來，不能有缺口。</li>
-      <li><b>自由：</b>星星的大小、線條顏色不限，但每條線不要太短，要看得出星星的樣子。</li></ul>`
+  "3": {
+   "q": "若要用手機搜尋日本的櫻花，並且其他地區的資料都不想看到，請問是否有可能達成目的，若可以達成，應該要怎麼輸入？",
+   "o": [
+    "可以，使用「“ ”」這個符號",
+    "可以，可以使用「（ ）」這個符號",
+    "沒辦法，因為是手機版，只能自行略過",
+    "沒辦法，因為搜尋引擎沒有這項功能"
+   ]
+  },
+  "4": {
+   "q": "若阿天用 Google 搜尋時，鍵入的關鍵字是「旅遊勝地 -美國」，請問出現的會是下列哪些資料？",
+   "o": [
+    "所有的旅遊勝地資料，包含美國",
+    "同時出現兩種資料，美國及旅遊勝地",
+    "不會有美國旅遊勝地的資料",
+    "只有美國的旅遊勝地，不會出現其他地區的資料"
+   ]
+  },
+  "5": {
+   "q": "同時要在 Google 找電腦、CPU、SSD 這三個關鍵字，可以使用下列哪一種搜尋技巧？",
+   "o": [
+    "輸入「電腦/CPU/SSD」",
+    "輸入「電腦*CPU*SSD」",
+    "輸入「電腦 CPU SSD」",
+    "輸入「電腦-CPU-SSD」"
+   ]
+  },
+  "6": {
+   "q": "資料通常以文字、數字、圖形、影音的形式來呈現，請問最常看見的是下列哪一種資料形式？",
+   "o": [
+    "文字",
+    "數字",
+    "圖形",
+    "影音"
+   ]
+  },
+  "7": {
+   "q": "下列何者不屬於搜尋引擎？",
+   "o": [
+    "Google",
+    "Bing",
+    "Yahoo!",
+    "Discovery"
+   ]
+  },
+  "8": {
+   "q": "一群原始的文字、數字或符號，經過處理後得到真正有意義的結果，稱為？",
+   "o": [
+    "資料",
+    "檔案",
+    "資訊",
+    "紀錄"
+   ]
+  },
+  "9": {
+   "q": "若是想在使用 Google 搜尋引擎時，顯示出搜尋出的資料數目，應該要使用下列哪一種搜尋技巧？",
+   "o": [
+    "在關鍵字前加上「amount:」",
+    "在關鍵字後面加上「amount」",
+    "在關鍵字後面加上「/amount」",
+    "不用做什麼，搜尋引擎就會顯示出來"
+   ]
+  },
+  "10": {
+   "q": "天天以白色的慢跑鞋做為關鍵字在搜尋引擎中搜尋之後，會顯示出白色的慢跑鞋或是慢跑鞋的資料，其中多了不是白色的慢跑鞋的資料，請問他可以使用下列哪一種搜尋技巧，讓資料只顯示「白色的慢跑鞋」？",
+   "o": [
+    "（白色的）慢跑鞋",
+    "“白色的慢跑鞋”",
+    "‘白色的慢跑鞋’",
+    "只要白色的慢跑鞋"
+   ]
+  },
+  "11": {
+   "q": "將資料根據特定目的來整理，總結出含有某種意義的情報或知識，稱為？",
+   "o": [
+    "資料",
+    "資訊",
+    "資料處理",
+    "數位化"
+   ]
+  },
+  "12": {
+   "q": "在 Google 試算表中，哪一項功能可以用來計算所有投入的成本？",
+   "o": [
+    "函式",
+    "變式",
+    "常數",
+    "亂數"
+   ]
+  },
+  "13": {
+   "q": "在 Google 試算表中，B4 儲存格的數值為 20，C4 儲存格的數值為 10，則在需要計算的儲存格中輸入「＝B4 * C4」，可以得到哪個答案？",
+   "o": [
+    "30",
+    "2",
+    "100",
+    "200"
+   ]
+  },
+  "14": {
+   "q": "想要將園遊會的成果以圖文整合的投影片方式呈現，可利用 Google 工具家族中的哪種工具？",
+   "o": [
+    "Google 日曆",
+    "Google 搜尋",
+    "Google 簡報",
+    "Google 試算表"
+   ]
+  },
+  "15": {
+   "q": "下列有關 Google 搜尋的敘述，何者錯誤？",
+   "o": [
+    "輸入關鍵字可以快速找到相關資料",
+    "可以搜尋到餐廳的地址",
+    "無法搜尋新聞內容",
+    "可以搜尋圖片或照片"
+   ]
+  },
+  "16": {
+   "q": "Google 試算表最適用於哪一項工作？",
+   "o": [
+    "文字紀錄",
+    "影像處理",
+    "資料統計",
+    "簡報製作"
+   ]
+  },
+  "17": {
+   "q": "Google 試算表中，需要計算的儲存格中，計算公式要先以哪個符號開始？",
+   "o": [
+    "％",
+    "＆",
+    "＝",
+    "："
+   ]
+  },
+  "18": {
+   "q": "在 Google 文件中，下列敘述何者正確？",
+   "o": [
+    "字體大小可以調整",
+    "文字顏色有 4 種可以選擇",
+    "中文無法靠左對齊",
+    "無法插入圖片"
+   ]
+  },
+  "20": {
+   "q": "若小翰想要更準確地搜尋 2015 年到 2020 年期間人工智慧的相關資訊，請問他應該要使用下列哪一種搜尋技巧？",
+   "o": [
+    "人工智慧 2015～2019",
+    "人工智慧 2015..2020",
+    "人工智慧 2015-2020",
+    "人工智慧 [2015 2020]"
+   ]
+  },
+  "21": {
+   "q": "若小名在搜尋引擎中輸入「美食 OR臺灣」，請問會顯示出下列哪些資料？",
+   "o": [
+    "同一份資料裡一定包含美食及臺灣這兩個關鍵字",
+    "只會搜尋到有關美食或有關臺灣的資料",
+    "只會搜尋到有關美食的資料",
+    "只會搜尋到有關臺灣的資料"
+   ]
+  },
+  "22": {
+   "q": "請問奇奇在 Google 搜尋引擎上輸入「AI site:tw」會出現下列哪一種資料？",
+   "o": [
+    "查詢結果會出現 AI 在臺灣網域的資料",
+    "查詢結果會出現 AI 在臺灣網域的資料，並且都是繁體中文",
+    "查詢結果會出現 AI 的所有繁體中文資料",
+    "會顯示所有有 AI 資料的網頁"
+   ]
+  },
+  "23": {
+   "q": "偉鑫想安排一趟環島的小吃之旅，但是路途中不會經過花蓮及臺東，所以上網搜尋的時候不想看見這兩個地點的資料，請問他可以使用下列哪一種搜尋技巧，讓搜尋更精確？",
+   "o": [
+    "人氣小吃-花蓮市-臺東市",
+    "人氣小吃扣掉花蓮市及臺東市",
+    "人氣小吃*-花蓮市-臺東市*",
+    "人氣小吃 -花蓮市 -臺東市"
+   ]
+  },
+  "24": {
+   "q": "若想搜尋在某段區間內的資料，請問應該要在兩個時間中間加上下列哪一種符號？",
+   "o": [
+    "..",
+    "-",
+    "~",
+    "*"
+   ]
+  },
+  "25": {
+   "q": "欲用 Google 網站搜尋台灣教育機構網域（edu.tw）中，有關教育雲的網頁，請問下列何項查詢字串最適合？",
+   "o": [
+    "教育雲 site:edu.tw",
+    "area:edu.tw 教育雲",
+    "教育雲 www.edu.tw",
+    "www:edu.tw 教育雲"
+   ]
+  },
+  "26": {
+   "q": "下列哪一個 Google 運算子用來搜尋特定網站的資料？",
+   "o": [
+    "site:",
+    "inurl:",
+    "link:",
+    "location:"
+   ]
   }
+ }
 };
 
-const res = {};
-TASK_IDS.forEach(id => res[id] = { fileName: '', submitted: false });
-
+const OPT = ['Ａ', 'Ｂ', 'Ｃ', 'Ｄ'], OPT_V = ['A', 'B', 'C', 'D'];
 const $ = id => document.getElementById(id);
+const escH = s => String(s == null ? '' : s).replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
+
 const FIELDS = ['cls', 'seat', 'name'];
 const FIELD_LABEL = { cls: '班級', seat: '座號', name: '姓名' };
-const CLASS_RE = /^1\d\d$/;   // 班級：一年級，1 開頭的三位數字，例如 101、115
-const SEAT_MAX = 99;          // 座號：1 到 SEAT_MAX（要改上限只改這裡；Apps Script 裡也有同一個設定）
+const CLASS_RE = /^1\d\d$/;   // 班級：一年級，1 開頭的三位數字
+const SEAT_MAX = 99;
 
-let STU = null;        // 按「確認身分」後固定的身分
-let entered = false;   // 已按「開始測驗」進入試卷
-const WHO_KEY = 'g1_exam_who';   // 重新整理網頁時接續作答用；結束作答就清掉，下一位同學用這台電腦不受影響
-let exam = null;       // { start, ended, done: { taskId: fileName } }，存在這台電腦的瀏覽器裡
-let pendingEnd = false;
+let STU = null;        // 確認後固定的身分
+let PAPER = null;      // 伺服器抽出的題目 { tf:[題號...], mc:[題號...], pts:{tf,mc} }
+let entered = false, busy = false;
+let exam = null;       // { start, ended, endReason, ans:{ 'T3':'O', 'M5':'B' } }，存在這台電腦
+const WHO_KEY = 'quiz40_who';
 
-// ===== 作答時間：按「開始測驗」起算，畫面不顯示倒數，時間到自動交卷 =====
+// ===== 作答時間 =====
 const TIME_LIMIT_MIN = 30;                       // 要改時間只改這裡（分鐘）
 const LIMIT_MS = TIME_LIMIT_MIN * 60 * 1000;
-const START_KEY = 'g1_exam_start';               // 重新整理網頁時，時間接續計算，不會重來
+const START_KEY = 'quiz40_start';
 let startAt = 0, clockTimer = null;
 function startClock(t) {
   startAt = t;
   try { localStorage.setItem(START_KEY, String(t)); } catch (e) {}
   clearInterval(clockTimer);
-  clockTimer = setInterval(checkTime, 1000);     // 每秒檢查一次（電腦休眠後醒來也會馬上判斷）
+  clockTimer = setInterval(checkTime, 1000);
   checkTime();
 }
 function checkTime() {
   if (!startAt || !examActive()) return;
-  if (Date.now() - startAt >= LIMIT_MS) { clearInterval(clockTimer); clockTimer = null; endExam('timeout'); }
+  if (Date.now() - startAt >= LIMIT_MS) { clearInterval(clockTimer); clockTimer = null; timeUp(); }
 }
-const examKey = () => `exam2v3_${STU.className}_${STU.seatNo}_${STU.studentName}`;
+const examKey = () => `quiz40_${STU.className}_${STU.seatNo}`;
 const saveExam = () => { try { localStorage.setItem(examKey(), JSON.stringify(exam)); } catch (e) {} };
 const examActive = () => entered && !(exam && exam.ended);
+const clearSession = () => { try { localStorage.removeItem(WHO_KEY); localStorage.removeItem(START_KEY); } catch (e) {} };
 
-// 輸入時即時清理：全形數字轉半形、只留數字、班級最多 3 碼、座號最多 2 碼且不可 0 開頭
 function sanitize(f) {
   const el = $(f);
   if (f !== 'cls' && f !== 'seat') return;
@@ -257,8 +472,6 @@ function sanitize(f) {
   v = f === 'cls' ? v.slice(0, 3) : v.replace(/^0+/, '').slice(0, 2);
   if (el.value !== v) el.value = v;
 }
-
-// 回傳 null 表示沒問題；否則回傳 [有問題的欄位, 提示文字]
 function idError() {
   const miss = FIELDS.filter(f => !$(f).value.trim());
   if (miss.length) return [miss[0], `請填寫：${miss.map(f => FIELD_LABEL[f]).join('、')}`];
@@ -267,33 +480,20 @@ function idError() {
   if (!/^\d{1,2}$/.test(s) || Number(s) < 1 || Number(s) > SEAT_MAX) return ['seat', `座號請輸入 1 到 ${SEAT_MAX} 的數字。`];
   return null;
 }
-const student = () => STU;
-
-function buildTabs() {
-  $('tabs').innerHTML = TASK_IDS.map(id => `<button id="tab${id}" onclick="switchTask(${id})" class="text-left p-3 rounded-2xl bg-white border-2 shadow-sm"><b class="text-sm">第 ${NO(id)} 題：${tasks[id].short}</b><div class="text-xs text-slate-500">狀態：<b id="st${id}">未繳交</b></div></button>`).join('');
-}
-
 
 window.addEventListener('pageshow', e => { if (e.persisted) location.reload(); });
 window.addEventListener('DOMContentLoaded', () => {
   FIELDS.forEach(f => {
     $(f).value = '';
-    try { localStorage.removeItem('scratch_' + f); } catch (e) {}
     $(f).addEventListener('input', () => { sanitize(f); $('loginErr').innerText = ''; });
     $(f).addEventListener('keydown', e => { if (e.key === 'Enter') confirmId(); });
   });
-  $('file').addEventListener('change', e => { if (e.target.files[0]) processFile(e.target.files[0]); e.target.value = ''; });
-  const d = $('drop');
-  d.addEventListener('dragover', e => { e.preventDefault(); d.classList.add('bg-blue-50'); });
-  d.addEventListener('dragleave', () => d.classList.remove('bg-blue-50'));
-  d.addEventListener('drop', e => { e.preventDefault(); d.classList.remove('bg-blue-50'); if (e.dataTransfer.files[0]) processFile(e.dataTransfer.files[0]); });
-  $('lblCnt').innerText = TASK_IDS.length;
-  buildTabs();
-  switchTask(1);
+  $('lblMin').innerText = TIME_LIMIT_MIN;
+  $('paper').addEventListener('change', onAnswer);
   resumeExam();
 });
 
-// 重新整理網頁：如果這台電腦正在作答中，直接回到試卷（身分與已繳交的題目都還在）
+// 重新整理網頁：這台電腦正在作答中，就直接回到試卷（身分、題目、已選的答案都還在）
 function resumeExam() {
   let w = null;
   try { w = JSON.parse(localStorage.getItem(WHO_KEY) || 'null'); } catch (e) {}
@@ -305,9 +505,7 @@ function resumeExam() {
   enterPaper();
   $('cls').value = w.className; $('seat').value = w.seatNo; $('name').value = w.studentName; confirmId(true);
 }
-const clearSession = () => { try { localStorage.removeItem(WHO_KEY); localStorage.removeItem(START_KEY); } catch (e) {} };
 
-// ---------- 開始測驗 ----------
 function startExam() {
   if (entered) return;
   entered = true;
@@ -316,30 +514,28 @@ function startExam() {
   startClock(t && Date.now() - t < LIMIT_MS ? t : Date.now());
   enterPaper();
 }
-
 function enterPaper() {
   $('login').classList.add('hidden');
-  switchTask(cur);
   if (!STU) setTimeout(() => $('cls').focus(), 50);
 }
 
-// 確認身分：固定身分，之後繳交都用這個身分
+const post = body => fetch(SHEET_API_URL, {
+  method: 'POST', headers: { 'Content-Type': 'text/plain;charset=utf-8' },
+  body: JSON.stringify({ ...body, assignment: ASSIGN })
+}).then(x => x.json());
+
+// 確認身分 → 伺服器抽題並回傳題號
 async function confirmId(auto) {
-  if (STU || $('idBtn').disabled || !entered) return;
-  if (!examActive()) return;
+  if (STU || $('idBtn').disabled || !examActive()) return;
   const bad = idError();
   if (bad) { $('loginErr').innerText = bad[1]; $(bad[0]).focus(); return; }
   const s = { className: $('cls').value.trim(), seatNo: $('seat').value.trim(), studentName: $('name').value.trim() };
   if (!auto && !confirm(`請確認你的資料：\n\n${s.className} 班 ${s.seatNo} 號 ${s.studentName}\n\n確認後就不能再修改。`)) return;
 
-  $('idBtn').disabled = true; $('idBtn').innerText = '連線中…'; $('loginErr').innerText = '';
+  $('idBtn').disabled = true; $('idBtn').innerText = '抽題中…'; $('loginErr').innerText = '';
   let out = null;
-  try {
-    out = await fetch(SHEET_API_URL, {
-      method: 'POST', headers: { 'Content-Type': 'text/plain;charset=utf-8' },
-      body: JSON.stringify({ ...s, action: 'start', assignment: 'firstgrade' })
-    }).then(x => x.json());
-  } catch (e) {
+  try { out = await post({ ...s, action: 'start' }); }
+  catch (e) {
     $('loginErr').innerText = '無法連線到伺服器，請檢查網路後再按一次「確認身分」。';
     $('idBtn').disabled = false; $('idBtn').innerText = '確認身分';
     return;
@@ -347,330 +543,262 @@ async function confirmId(auto) {
   $('idBtn').disabled = false; $('idBtn').innerText = '確認身分';
   if (!out || !out.ok) {
     $('loginErr').innerText = (out && out.error) || '伺服器沒有回應，請再按一次「確認身分」。';
+    if (out && out.done) {
+      clearSession();
+      if (auto) { STU = Object.freeze(s); showEnd('manual', false, '你已交卷'); }   // 重新整理時才發現已交過
+    }
     return;
   }
+  if (!examActive()) return;   // 等待伺服器時剛好時間到
 
   STU = Object.freeze(s);
+  PAPER = { tf: out.tf, mc: out.mc, pts: out.pts };
   let saved = null;
   try { saved = JSON.parse(localStorage.getItem(examKey()) || 'null'); } catch (e) {}
-  exam = saved && saved.done ? saved : { ended: false, done: {} };
-  if (exam.start && !exam.ended && exam.start < startAt) startClock(exam.start);   // 同一位同學先前已開始過，用最早的時間
+  exam = saved && saved.ans ? saved : { ended: false, ans: {} };
+  if (exam.start && !exam.ended && exam.start < startAt) startClock(exam.start);
   exam.start = exam.start || startAt;
   saveExam();
   try { localStorage.setItem(WHO_KEY, JSON.stringify(s)); } catch (e) {}
-  TASK_IDS.forEach(id => { if (exam.done[id] !== undefined) { res[id].submitted = true; res[id].fileName = exam.done[id]; } });
 
-  ['cls', 'seat', 'name'].forEach(f => { $(f).readOnly = true; $(f).classList.add('bg-slate-100', 'text-slate-500'); });
+  FIELDS.forEach(f => { $(f).readOnly = true; $(f).classList.add('bg-slate-100', 'text-slate-500'); });
   $('idBtn').classList.add('hidden'); $('idOk').classList.remove('hidden');
   $('idbar').classList.replace('border-orange-300', 'border-emerald-300');
   $('loginErr').innerText = '';
   $('who').innerText = `${STU.className} 班 ${STU.seatNo} 號 ${STU.studentName}`;
-  switchTask(cur);
-  if (exam.ended) endExam(exam.endReason || 'manual');   // 這個人先前已經結束作答
-  else checkTime();
+  renderPaper();
+  if (exam.ended) { showEnd(exam.endReason || 'manual', !exam.sent); return; }
+  checkTime();
 }
 
-function endExam(reason) {
-  if (busy) { pendingEnd = reason || 'manual'; return; }   // 正在送出的那一題先讓它送完
-  if (exam && !exam.ended) { exam.ended = true; exam.endReason = reason; saveExam(); }
-  clearSession();
-  clearInterval(clockTimer); clockTimer = null;
-  const timeUp = (exam && exam.endReason === 'timeout') || reason === 'timeout';
-  $('endIcon').innerText = timeUp ? '⏰' : '✅';
-  $('endT').innerText = timeUp ? `作答時間 ${TIME_LIMIT_MIN} 分鐘已到，系統已自動交卷` : '你已結束作答';
-  document.querySelectorAll('#student-view > header, #student-view > main').forEach(el => el.classList.add('hidden'));   // 直接換成結束畫面，看不到題目
-  document.title = '考試結束';
-  $('endWho').innerText = STU ? `${STU.className} 班 ${STU.seatNo} 號 ${STU.studentName}` : '（沒有確認身分，所有題目都未繳交）';  $('ended').classList.remove('hidden');
-  refresh();
+// ---------- 考卷 ----------
+const total = () => PAPER ? PAPER.tf.length + PAPER.mc.length : 40;
+const answered = () => PAPER ? PAPER.tf.filter(n => exam.ans['T' + n]).length + PAPER.mc.filter(n => exam.ans['M' + n]).length : 0;
+
+function choice(name, value, label, checked) {
+  return `<label class="cursor-pointer">
+    <input type="radio" name="${name}" value="${value}" class="peer sr-only" ${checked ? 'checked' : ''}>
+    <span class="block px-4 py-2 rounded-xl border-2 border-slate-200 bg-white hover:border-orange-300 peer-checked:border-orange-500 peer-checked:bg-orange-50 peer-checked:text-orange-700 peer-checked:font-bold transition">${label}</span></label>`;
 }
 
+function renderPaper() {
+  const a = exam.ans, P = PAPER;
+  const tfHtml = P.tf.map((n, i) => `
+    <div id="q-T${n}" class="bg-white rounded-2xl p-4 border-2 border-transparent shadow-sm">
+      <div class="flex gap-2"><b class="text-orange-600 shrink-0">${i + 1}.</b><p class="leading-relaxed">${escH(BANK.tf[n])}</p></div>
+      <div class="mt-3 flex gap-3 pl-6">${choice('T' + n, 'O', '○ 對', a['T' + n] === 'O')}${choice('T' + n, 'X', '✕ 錯', a['T' + n] === 'X')}</div>
+    </div>`).join('');
+  const mcHtml = P.mc.map((n, i) => {
+    const q = BANK.mc[n];
+    return `
+    <div id="q-M${n}" class="bg-white rounded-2xl p-4 border-2 border-transparent shadow-sm">
+      <div class="flex gap-2"><b class="text-orange-600 shrink-0">${i + 1}.</b><p class="leading-relaxed">${escH(q.q)}</p></div>
+      <div class="mt-3 grid sm:grid-cols-2 gap-2 pl-6">${q.o.map((o, k) => choice('M' + n, OPT_V[k], `(${OPT[k]}) ${escH(o)}`, a['M' + n] === OPT_V[k])).join('')}</div>
+    </div>`;
+  }).join('');
+  $('paper').innerHTML = `
+    <section><h2 class="text-lg font-black text-slate-700 mb-3">一、是非題（每題 ${P.pts.tf} 分，共 ${P.tf.length * P.pts.tf} 分）</h2><div class="space-y-3">${tfHtml}</div></section>
+    <section><h2 class="text-lg font-black text-slate-700 mb-3">二、選擇題（每題 ${P.pts.mc} 分，共 ${P.mc.length * P.pts.mc} 分）</h2><div class="space-y-3">${mcHtml}</div></section>`;
+  $('submitBox').classList.remove('hidden');
+  $('progress').classList.remove('hidden');
+  updateProgress();
+}
+
+function onAnswer(e) {
+  const t = e.target;
+  if (t.type !== 'radio' || !examActive() || busy) return;
+  exam.ans[t.name] = t.value; saveExam();
+  $('q-' + t.name).classList.remove('border-rose-400');
+  updateProgress();
+}
+function updateProgress() {
+  const n = answered(), N = total();
+  $('progress').innerText = `已作答 ${n} / ${N}`;
+  $('submitHint').innerText = n < N ? `還有 ${N - n} 題沒有作答` : '全部作答完畢，檢查後就可以交卷';
+}
+function unansweredList() {
+  const out = [];
+  PAPER.tf.forEach((n, i) => { if (!exam.ans['T' + n]) out.push({ id: 'T' + n, label: `是非 ${i + 1}` }); });
+  PAPER.mc.forEach((n, i) => { if (!exam.ans['M' + n]) out.push({ id: 'M' + n, label: `選擇 ${i + 1}` }); });
+  return out;
+}
+
+// ---------- 交卷 ----------
 function finishEarly() {
   if (!examActive() || busy) return;
-  const left = TASK_IDS.filter(id => !res[id].submitted).map(id => `第 ${NO(id)} 題`);
-  const msg = left.length ? `還有 ${left.length} 題沒有繳交：${left.join('、')}\n\n` : '';
-  if (confirm(`${msg}確定要結束作答嗎？結束後就不能再繳交任何一題。`)) endExam('manual');
-}
-
-function switchTask(id) {
-  cur = id;
-  TASK_IDS.forEach(t => {
-    $('tab' + t).classList.toggle('border-blue-500', t === id);
-    $('tab' + t).classList.toggle('border-transparent', t !== id);
-  });
-  $('ttitle').innerText = tasks[id].title;
-  $('tdesc').innerHTML = tasks[id].desc;
-  refresh();
-  if (!busy) feedback(res[id].submitted ? `第 ${NO(id)} 題已繳交` : !STU ? '尚未確認身分' : '準備就緒', res[id].submitted ? '每題只能上傳一次，已鎖定無法再修改。' : !STU ? '在最上方填寫班級、座號、姓名，按「確認身分」後才可以繳交。' : '請按「上傳並繳交本題」選擇本題的 .sb3 檔案。');
-}
-
-function refresh() {
-  const r = res[cur];
-  $('fname').innerText = r.fileName ? (r.submitted ? '已繳交：' : '') + r.fileName : '尚未選擇檔案';
-  const pk = $('pick'), badge = $('badge'), closed = entered && !examActive(), noId = !STU;
-  pk.disabled = r.submitted || busy || closed || noId;
-  $('drop').classList.toggle('opacity-60', r.submitted || closed);
-  if (r.submitted) {
-    pk.innerText = '🔒 本題已繳交';
-    pk.className = 'bg-emerald-700 text-white text-sm font-extrabold px-6 py-3 rounded-xl cursor-not-allowed';
-    badge.className = 'text-xs px-2.5 py-1 rounded-full font-bold bg-emerald-100 text-emerald-800'; badge.innerText = '已繳交';
-  } else {
-    pk.innerText = closed ? '已結束作答' : busy ? '送出中，請稍候…' : noId ? '請先在最上方確認身分' : '📤 上傳並繳交本題';
-    pk.className = 'text-sm font-extrabold px-6 py-3 rounded-xl ' + (closed || busy || noId ? 'bg-slate-300 text-slate-500 cursor-not-allowed' : 'bg-amber-500 hover:bg-amber-600 text-slate-900');
-    badge.className = 'text-xs px-2.5 py-1 rounded-full font-bold bg-slate-100 text-slate-500'; badge.innerText = '未繳交';
+  if (!STU || !PAPER) { alert('請先在最上方確認身分，題目出現並作答後才能交卷。'); return; }
+  const left = unansweredList();
+  left.forEach(x => $('q-' + x.id).classList.add('border-rose-400'));
+  const msg = left.length ? `還有 ${left.length} 題沒有作答：\n${left.map(x => x.label).join('、')}\n\n（未作答的題目以 0 分計算）\n\n` : '';
+  if (!confirm(`${msg}確定要交卷嗎？交卷後就不能再修改答案。`)) {
+    if (left.length) $('q-' + left[0].id).scrollIntoView({ behavior: 'smooth', block: 'center' });
+    return;
   }
-  updateTabs();
+  submitPaper('manual');
 }
 
-function feedback(t, x) { $('fbT').innerText = t; $('fbX').innerText = x; }
-
-function updateTabs() {
-  TASK_IDS.forEach(id => {
-    const el = $('st' + id), done = res[id].submitted;
-    el.innerText = done ? '已繳交' : '未繳交';
-    el.className = done ? 'text-emerald-600' : '';
-  });
+function timeUp() {
+  if (!STU || !PAPER) {   // 沒有確認身分就時間到
+    exam = exam || { ans: {} };
+    exam.ended = true; exam.endReason = 'timeout'; exam.sent = true;
+    showEnd('timeout', false);
+    return;
+  }
+  submitPaper('timeout');
 }
 
-// ---------- 上傳即繳交（每題一次） ----------
-function startUpload() {
-  if (busy || res[cur].submitted || !examActive()) return;
-  if (!STU) { feedback('請先確認身分', '在最上方填寫班級、座號、姓名，按「確認身分」後才可以繳交。'); $('cls').focus(); return; }
-  $('file').click();
-}
-
-async function processFile(file) {
+const sleep = ms => new Promise(r => setTimeout(r, ms));
+async function submitPaper(reason, retry) {
   if (busy) return;
-  if (!examActive()) { feedback('已結束作答', '已經結束作答，無法再繳交。'); return; }
-  if (res[cur].submitted) { feedback('本題已繳交', '每題只能上傳一次，已鎖定無法再修改。'); return; }
-  if (!STU) { feedback('請先確認身分', '在最上方填寫班級、座號、姓名，按「確認身分」後才可以繳交。'); return; }
-  if (!/\.sb3$/i.test(file.name)) { feedback('檔案格式錯誤', '請上傳副檔名為 .sb3 的檔案。'); return; }
-  const taskId = cur;
-  let raw;
-  try {
-    const z = await JSZip.loadAsync(file);
-    const f = z.file('project.json');
-    if (!f) throw new Error('no project.json');
-    const data = JSON.parse(await f.async('text'));
-    // 只保留積木內容（不含造型、音效），這是唯一會送到伺服器的資料
-    raw = { targets: (data.targets || []).map(t => ({ isStage: !!t.isStage, blocks: t.blocks || {} })) };
-  } catch (e) {
-    feedback('讀取失敗', '檔案可能損壞或不是有效的 Scratch 專案，請重新選擇檔案。');
-    return;
+  busy = true;
+  exam.ended = true; exam.endReason = reason; saveExam();   // 先鎖住，不能再改答案
+  document.querySelectorAll('#paper input').forEach(x => x.disabled = true);
+  showEnd(reason, false, '正在交卷，請稍候…');
+  const ans = {};
+  PAPER.tf.forEach(n => { if (exam.ans['T' + n]) ans['T' + n] = exam.ans['T' + n]; });
+  PAPER.mc.forEach(n => { if (exam.ans['M' + n]) ans['M' + n] = exam.ans['M' + n]; });
+  let ok = false, err = '';
+  for (let k = 0; k < 3 && !ok; k++) {
+    try {
+      const out = await post({ ...STU, action: 'submit', answers: ans, reason });
+      if (out && out.ok) ok = true;
+      else if (out && out.done) ok = true;   // 伺服器說已經交過了
+      else { err = (out && out.error) || '伺服器沒有回應'; await sleep(1500); }
+    } catch (e) { err = '無法連線'; await sleep(1500); }
   }
+  busy = false;
+  exam.sent = ok; saveExam();
+  if (ok) clearSession();
+  showEnd(reason, !ok, ok ? null : `交卷失敗（${err}）`);
+}
 
-  const stu = student();
-  if (!confirm(`確定要繳交第 ${NO(taskId)} 題嗎？\n\n檔案：${file.name}\n\n每題只能上傳一次，繳交後就無法修改。`)) {
-    feedback('已取消', '尚未繳交，確定好檔案後再按「上傳並繳交本題」。');
-    return;
-  }
-  if (!examActive()) { feedback('已結束作答', '已經結束作答，無法再繳交。'); return; }
-
-  busy = true; refresh();
-  feedback('送出中，請稍候…', `正在繳交第 ${NO(taskId)} 題：${file.name}`);
-  try {
-    // 只送「身分＋檔名＋積木資料」，分數由伺服器計算，不會顯示給學生
-    const out = await fetch(SHEET_API_URL, {
-      method: 'POST', headers: { 'Content-Type': 'text/plain;charset=utf-8' },
-      body: JSON.stringify({ ...stu, assignment: 'firstgrade', taskId, fileName: file.name, project: raw })
-    }).then(x => x.json());
-    if (!out || !out.ok) throw new Error((out && out.error) || '伺服器沒有回應');
-    const r = res[taskId];
-    r.fileName = file.name; r.submitted = true;
-    exam.done[taskId] = file.name; saveExam();
-    busy = false; refresh();
-    feedback(`✅ 第 ${NO(taskId)} 題已繳交`, '可以繼續作答其他題目。');
-    alert(`✅ 第 ${NO(taskId)} 題已繳交成功`);
-  } catch (e) {
-    busy = false;
-    if (/已經繳交過/.test(e.message || '')) {   // 伺服器說這題交過了（例如換瀏覽器後再交）→ 直接鎖住
-      const r = res[taskId]; r.submitted = true; r.fileName = r.fileName || '（先前已繳交）';
-      exam.done[taskId] = r.fileName; saveExam(); refresh();
-      feedback(`第 ${NO(taskId)} 題先前已繳交`, '每題只能上傳一次，已鎖定無法再修改。');
-      alert(`第 ${NO(taskId)} 題先前已經繳交過了，無法再繳交。`);
-      if (pendingEnd) { const pe = pendingEnd; pendingEnd = false; endExam(pe); }
-      return;
-    }
-    refresh();
-    feedback('傳送失敗，本題尚未繳交', (e.message || '') + '　請檢查網路後，再按一次「上傳並繳交本題」。');
-    alert('❌ 送出失敗，本題尚未繳交\n\n' + (e.message || '') + '\n請檢查網路後再上傳一次。');
-  }
-  if (pendingEnd) { const r = pendingEnd; pendingEnd = false; endExam(r); }
+function showEnd(reason, failed, text) {
+  clearInterval(clockTimer); clockTimer = null;
+  const isTimeout = reason === 'timeout';
+  $('endIcon').innerText = failed ? '⚠️' : isTimeout ? '⏰' : '✅';
+  $('endT').innerText = text || (isTimeout ? `作答時間 ${TIME_LIMIT_MIN} 分鐘已到，系統已自動交卷` : '你已交卷');
+  $('endRetry').classList.toggle('hidden', !failed);
+  document.querySelectorAll('#student-view > header, #student-view > main').forEach(el => el.classList.add('hidden'));
+  document.title = '考試結束';
+  $('endWho').innerText = STU ? `${STU.className} 班 ${STU.seatNo} 號 ${STU.studentName}` : '（沒有確認身分，沒有交卷紀錄）';
+  $('ended').classList.remove('hidden');
 }
 
 
 /* =====================================================================
    教師成績看板（網址後面加 #TEACHER 才會出現）
-   密碼由伺服器（Apps Script）驗證；學生就算打開 #TEACHER 也看不到資料。
+   密碼與答案都由伺服器（Apps Script）保管；學生打開 #TEACHER 也看不到資料。
    ===================================================================== */
-let tPw = '', tRows = [], tTimer = null, tStarted = false;
-
-const escH = s => String(s == null ? '' : s).replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
+let tPw = '', tRows = [], tKey = null, tTimer = null;
 const tFmtTime = ts => ts ? new Date(ts).toLocaleString('zh-TW', { hour12: false }) : '-';
-
-function tScore(r) {
-  const max = POINTS[Number(r.taskId)] || 0, total = Number(r.total) || 0;
-  return total ? Math.round(max * (Number(r.passed) || 0) / total) : 0;
-}
-
-async function tFetch(pw) {
-  const res = await fetch(`${SHEET_API_URL}?pw=${encodeURIComponent(pw)}&t=${Date.now()}`);
-  return res.json();
-}
+const tFetch = pw => fetch(`${SHEET_API_URL}?pw=${encodeURIComponent(pw)}&t=${Date.now()}`).then(r => r.json());
 
 function tIndicator(ok) {
   const el = $('t-live');
-  if (ok) {
-    el.className = 'text-xs font-semibold px-3 py-1.5 rounded-full bg-emerald-500/10 border border-emerald-500/30 text-emerald-400 flex items-center gap-2';
-    el.innerHTML = '<span class="w-2 h-2 rounded-full bg-emerald-400 animate-pulse"></span>已連線 Google 試算表（每 15 秒更新）';
-  } else {
-    el.className = 'text-xs font-semibold px-3 py-1.5 rounded-full bg-rose-500/10 border border-rose-500/30 text-rose-400 flex items-center gap-2';
-    el.innerHTML = '<span class="w-2 h-2 rounded-full bg-rose-400"></span>連線失敗，稍後重試';
-  }
+  el.className = 'text-xs font-semibold px-3 py-1.5 rounded-full flex items-center gap-2 border ' + (ok ? 'bg-emerald-500/10 border-emerald-500/30 text-emerald-400' : 'bg-rose-500/10 border-rose-500/30 text-rose-400');
+  el.innerHTML = ok ? '<span class="w-2 h-2 rounded-full bg-emerald-400 animate-pulse"></span>已連線 Google 試算表（每 15 秒更新）' : '<span class="w-2 h-2 rounded-full bg-rose-400"></span>連線失敗，稍後重試';
 }
-
-// 只留這份作業的紀錄（如果試算表裡有 assignment 欄位的話）
-const tList = list => (list || []).filter(r => !r.assignment || r.assignment === 'firstgrade');
+function tLoad(data) { tRows = data.list || []; tKey = data.key || null; teacherRender(); tIndicator(true); }
 
 async function teacherRefresh() {
-  try {
-    const data = await tFetch(tPw);
-    if (!data.ok) throw new Error(data.error);
-    tRows = tList(data.list);
-    teacherRender();
-    tIndicator(true);
-  } catch (e) {
-    console.warn('teacher refresh failed:', e);
-    tIndicator(false);
-  }
+  try { const d = await tFetch(tPw); if (!d.ok) throw new Error(d.error); tLoad(d); }
+  catch (e) { console.warn('teacher refresh failed:', e); tIndicator(false); }
 }
-
 async function teacherUnlock(auto) {
   const pw = auto || $('t-pass').value;
   if (!pw) return;
   try {
-    const data = await tFetch(pw);
-    if (!data.ok) {
-      if (!auto) alert('密碼錯誤！');
-      try { sessionStorage.removeItem('scratch_tpw'); } catch (e) {}
-      return;
-    }
+    const d = await tFetch(pw);
+    if (!d.ok) { if (!auto) alert('密碼錯誤！'); try { sessionStorage.removeItem('quiz40_tpw'); } catch (e) {} return; }
     tPw = pw;
-    try { sessionStorage.setItem('scratch_tpw', pw); } catch (e) {}
-    tRows = tList(data.list);
+    try { sessionStorage.setItem('quiz40_tpw', pw); } catch (e) {}
     $('t-auth').classList.add('hidden');
-    teacherRender();
-    tIndicator(true);
-    clearInterval(tTimer);
-    tTimer = setInterval(teacherRefresh, 15000);
+    tLoad(d);
+    clearInterval(tTimer); tTimer = setInterval(teacherRefresh, 15000);
   } catch (e) {
-    if (!auto) alert('無法連線到試算表，請確認網址、部署權限，以及 Apps Script 是否支援查詢（doGet）。');
+    if (!auto) alert('無法連線到試算表，請確認網址、部署權限，以及 Apps Script 是否為最新版本。');
   }
 }
 
 function teacherRender() {
-  const students = {}, info = {};
+  // 每位學生（班級＋座號）只取最新一筆
+  const latest = {};
   tRows.forEach(r => {
-    const id = Number(r.taskId);
-    if (!TASK_IDS.includes(id)) return;
-    const cls = String(r.className == null ? '' : r.className).trim();
-    const seat = String(r.seatNo == null ? '' : r.seatNo).trim();
-    const nm = String(r.studentName || '未填寫').trim();
-    const key = [cls, seat, nm].join('|');
-    info[key] = { cls, seat, nm };
-    if (!students[key]) students[key] = {};
-    const c = students[key][id];
-    if (!c || (r.timestamp || 0) >= (c.timestamp || 0)) students[key][id] = r;
+    const k = `${r.className}|${r.seatNo}`;
+    if (!latest[k] || (r.timestamp || 0) >= (latest[k].timestamp || 0)) latest[k] = r;
   });
-
-  const names = Object.keys(students).sort((a, b) => {
-    const x = info[a], y = info[b];
-    return x.cls.localeCompare(y.cls, 'zh-TW', { numeric: true })
-      || x.seat.localeCompare(y.seat, undefined, { numeric: true })
-      || x.nm.localeCompare(y.nm, 'zh-TW');
-  });
-  $('t-stat').innerText = names.length;
-
-  const totalOf = n => TASK_IDS.reduce((sum, id) => sum + (students[n][id] ? tScore(students[n][id]) : 0), 0);
-  const MAXT = TASK_IDS.reduce((s, id) => s + POINTS[id], 0);
-
   const kw = $('t-filter').value.trim().toLowerCase();
-  const shown = names.filter(n => `${info[n].cls} ${info[n].seat} ${info[n].nm}`.toLowerCase().includes(kw));
-  const thead = $('t-thead'), tbody = $('t-tbody');
+  const list = Object.values(latest)
+    .filter(r => `${r.className} ${r.seatNo} ${r.studentName}`.toLowerCase().includes(kw))
+    .sort((a, b) => String(a.className).localeCompare(String(b.className), undefined, { numeric: true }) || Number(a.seatNo) - Number(b.seatNo));
 
-  thead.innerHTML = `<tr>
-    <th class="py-3 px-4 whitespace-nowrap sticky left-0 bg-slate-950 z-10">題目</th>
-    <th class="py-3 px-3 text-center whitespace-nowrap sticky left-[9rem] bg-slate-950 z-10">繳交人數</th>
-    ${shown.map(n => `<th class="py-3 px-3 text-center whitespace-nowrap text-slate-300">
-      <div class="text-[11px] text-slate-500">${escH(info[n].cls)} 班 ${escH(info[n].seat)} 號</div>
-      <div>${escH(info[n].nm)}</div></th>`).join('')}
-  </tr>`;
+  const sc = list.map(r => Number(r.total) || 0);
+  $('t-n').innerText = list.length;
+  $('t-avg').innerText = sc.length ? (sc.reduce((a, b) => a + b, 0) / sc.length).toFixed(1) : '-';
+  $('t-max').innerText = sc.length ? Math.max(...sc) : '-';
+  $('t-min').innerText = sc.length ? Math.min(...sc) : '-';
 
-  if (shown.length === 0) {
-    tbody.innerHTML = `<tr><td colspan="2" class="py-10 text-center text-slate-500">${names.length ? '沒有符合的學生' : '尚無學生繳交紀錄...'}</td></tr>`;
-  } else {
-    const taskRows = TASK_IDS.map(id => {
-      const max = POINTS[id];
-      let submitted = 0, scoreSum = 0;
-      names.forEach(n => { const r = students[n][id]; if (r) { submitted++; scoreSum += tScore(r); } });
-      const avg = submitted ? (scoreSum / submitted).toFixed(1) : '-';
-      const cells = shown.map(n => {
-        const r = students[n][id];
-        if (!r) return '<td class="py-3 px-3 text-center text-slate-600">—</td>';
-        const sc = tScore(r), full = sc === max;
-        const tip = escH(`通過 ${Number(r.passed)}/${Number(r.total)} 項｜${r.fileName || ''}｜${tFmtTime(r.timestamp)}` + (full ? '' : `｜未通過：${r.failed || ''}`));
-        return `<td class="py-3 px-3 text-center" title="${tip}"><span class="inline-block px-2.5 py-1 rounded-lg font-bold whitespace-nowrap ${full ? 'bg-emerald-500/15 text-emerald-400 border border-emerald-500/30' : 'bg-amber-500/15 text-amber-400 border border-amber-500/30'}">${full ? '✔ ' : ''}${sc} 分</span></td>`;
-      }).join('');
-      return `<tr class="hover:bg-slate-800/40 transition">
-        <td class="py-3 px-4 font-bold text-white whitespace-nowrap sticky left-0 bg-slate-900 z-10 w-36 min-w-[9rem]">第 ${NO(id)} 題<span class="ml-1 text-[11px] font-semibold text-amber-400">（${max} 分）</span><br><span class="font-normal text-[11px] text-slate-400">${escH(tasks[id].short)}</span></td>
-        <td class="py-3 px-3 text-center whitespace-nowrap sticky left-[9rem] bg-slate-900 z-10">
-          <div class="font-black text-base ${submitted ? 'text-amber-400' : 'text-slate-600'}">${submitted} / ${names.length}</div>
-          <div class="text-[11px] text-emerald-400">平均 ${avg} 分</div></td>
-        ${cells}</tr>`;
-    }).join('');
+  $('t-tbody').innerHTML = list.length ? list.map(r => {
+    const t = Number(r.total) || 0;
+    const color = t >= 90 ? 'text-emerald-400' : t >= 60 ? 'text-amber-400' : 'text-rose-400';
+    return `<tr class="hover:bg-slate-800/40">
+      <td class="py-2.5 px-3 text-slate-300">${escH(r.className)}</td>
+      <td class="py-2.5 px-3 text-slate-300">${escH(r.seatNo)}</td>
+      <td class="py-2.5 px-3 font-bold text-white whitespace-nowrap">${escH(r.studentName)}</td>
+      <td class="py-2.5 px-3 text-center whitespace-nowrap">${escH(r.tfScore)}<span class="text-slate-500 text-[10px]">（${escH(r.tfOk)}/${escH(r.tfN)}）</span></td>
+      <td class="py-2.5 px-3 text-center whitespace-nowrap">${escH(r.mcScore)}<span class="text-slate-500 text-[10px]">（${escH(r.mcOk)}/${escH(r.mcN)}）</span></td>
+      <td class="py-2.5 px-3 text-center font-black text-base ${color}">${t}</td>
+      <td class="py-2.5 px-3 text-slate-500 font-mono text-[11px] whitespace-nowrap">${tFmtTime(r.timestamp)}</td>
+      <td class="py-2.5 px-3 text-slate-400 whitespace-nowrap">${escH(r.reason)}</td>
+      <td class="py-2.5 px-3 text-slate-400">${escH(r.wrong) || '—'}</td></tr>`;
+  }).join('') : `<tr><td colspan="9" class="py-10 text-center text-slate-500">${tRows.length ? '沒有符合的學生' : '尚無學生交卷紀錄...'}</td></tr>`;
 
-    const totals = names.map(totalOf);
-    const classAvg = totals.length ? (totals.reduce((a, b) => a + b, 0) / totals.length).toFixed(1) : '-';
-    const totalRow = `<tr class="bg-slate-950/70 border-t-2 border-slate-700">
-      <td class="py-3 px-4 font-bold text-white whitespace-nowrap sticky left-0 bg-slate-950 z-10 w-36 min-w-[9rem]">總分<br><span class="font-normal text-[11px] text-slate-400">滿分 ${MAXT} 分</span></td>
-      <td class="py-3 px-3 text-center whitespace-nowrap sticky left-[9rem] bg-slate-950 z-10"><div class="text-[11px] text-slate-400">全班平均</div><div class="font-black text-base text-amber-400">${classAvg}</div></td>
-      ${shown.map(n => { const sum = totalOf(n); return `<td class="py-3 px-3 text-center font-black whitespace-nowrap ${sum === MAXT ? 'text-emerald-400' : 'text-slate-100'}">${sum}</td>`; }).join('')}
-    </tr>`;
-    tbody.innerHTML = taskRows + totalRow;
+  // 題目分析：從作答明細（T3:O:1,M5:B:0,...）統計每題答對率
+  const stat = {};
+  Object.keys(BANK.tf).forEach(n => stat['T' + n] = { asked: 0, ok: 0 });
+  Object.keys(BANK.mc).forEach(n => stat['M' + n] = { asked: 0, ok: 0 });
+  list.forEach(r => String(r.detail || '').split(',').forEach(p => {
+    const [id, , ok] = p.split(':');
+    if (stat[id]) { stat[id].asked++; if (ok === '1') stat[id].ok++; }
+  }));
+  let ids = Object.keys(stat);
+  if ($('t-sort').value === 'rate') {
+    const rate = id => stat[id].asked ? stat[id].ok / stat[id].asked : 2;
+    ids.sort((a, b) => rate(a) - rate(b));
   }
-
-  const logs = tRows.filter(r => TASK_IDS.includes(Number(r.taskId))).sort((a, b) => (b.timestamp || 0) - (a.timestamp || 0));
-  $('t-log').innerHTML = logs.length ? logs.map(r => {
-    const max = POINTS[Number(r.taskId)] || 0, sc = tScore(r);
-    return `<tr class="hover:bg-slate-800/40 transition">
-      <td class="py-2.5 px-4 text-slate-500 font-mono text-[11px] whitespace-nowrap">${tFmtTime(r.timestamp)}</td>
-      <td class="py-2.5 px-4 text-slate-300">${escH(r.className) || '-'}</td>
-      <td class="py-2.5 px-4 text-slate-300">${escH(r.seatNo) || '-'}</td>
-      <td class="py-2.5 px-4 font-bold text-white">${escH(r.studentName) || '未填寫'}</td>
-      <td class="py-2.5 px-4 text-slate-300">第 ${NO(Number(r.taskId))} 題 ${escH(tasks[Number(r.taskId)].short)}</td>
-      <td class="py-2.5 px-4 text-slate-400">${escH(r.fileName) || '-'}</td>
-      <td class="py-2.5 px-4 font-bold ${sc === max ? 'text-emerald-400' : 'text-amber-400'}">${sc} / ${max}（${Number(r.passed)}/${Number(r.total)} 項）</td>
-      <td class="py-2.5 px-4 text-slate-400">${escH(r.failed) || '—'}</td></tr>`;
-  }).join('') : '<tr><td colspan="8" class="py-6 text-center text-slate-500">尚無紀錄</td></tr>';
+  $('t-items').innerHTML = ids.map(id => {
+    const s = stat[id], isT = id[0] === 'T', n = id.slice(1);
+    const text = isT ? BANK.tf[n] : `${BANK.mc[n].q}　${BANK.mc[n].o.map((o, k) => `(${OPT[k]})${o}`).join('　')}`;
+    const key = tKey ? (isT ? (tKey.tf[n] === 'O' ? '○' : '✕') : `(${OPT[OPT_V.indexOf(tKey.mc[n])]})`) : '';
+    const pct = s.asked ? Math.round(s.ok / s.asked * 100) : null;
+    const bar = pct === null ? 'bg-slate-700' : pct >= 80 ? 'bg-emerald-500' : pct >= 50 ? 'bg-amber-500' : 'bg-rose-500';
+    return `<tr class="hover:bg-slate-800/40">
+      <td class="py-2.5 px-3 font-bold text-white whitespace-nowrap">${isT ? '是非' : '選擇'} ${n}</td>
+      <td class="py-2.5 px-3 text-center font-bold text-amber-400">${key}</td>
+      <td class="py-2.5 px-3 text-center text-slate-300">${s.asked}</td>
+      <td class="py-2.5 px-3"><div class="flex items-center gap-2"><div class="w-20 h-2 rounded bg-slate-800 overflow-hidden"><div class="h-2 ${bar}" style="width:${pct || 0}%"></div></div><span class="text-slate-300">${pct === null ? '—' : pct + '%'}</span></div></td>
+      <td class="py-2.5 px-3 text-slate-400">${escH(text)}</td></tr>`;
+  }).join('');
 }
 
-// ---------- 依網址切換：後面是 #TEACHER → 教師看板；否則 → 學生繳交頁 ----------
+// ---------- 依網址切換：#TEACHER → 教師看板；否則 → 學生作答頁 ----------
 function route() {
   const isT = location.hash.replace('#', '').toUpperCase() === 'TEACHER';
   $('student-view').classList.toggle('hidden', isT);
   $('teacher-view').classList.toggle('hidden', !isT);
-  document.title = isT ? 'Scratch 作業：教師成績看板' : '大橋國中一年級資訊科技第二次實作評量';
+  document.title = isT ? '第三次實作評量：教師成績看板' : '大橋國中一年級資訊科技第三次實作評量';
   if (isT) {
     if (!tPw) {
       $('t-auth').classList.remove('hidden');
       let saved = '';
-      try { saved = sessionStorage.getItem('scratch_tpw') || ''; } catch (e) {}
+      try { saved = sessionStorage.getItem('quiz40_tpw') || ''; } catch (e) {}
       if (saved) teacherUnlock(saved); else setTimeout(() => $('t-pass').focus(), 50);
     } else if (!tTimer) {
       teacherRefresh();
       tTimer = setInterval(teacherRefresh, 15000);
     }
   } else {
-    clearInterval(tTimer); tTimer = null;   // 離開看板就停止自動更新
+    clearInterval(tTimer); tTimer = null;
   }
 }
 $('t-pass').addEventListener('keydown', e => { if (e.key === 'Enter') teacherUnlock(); });
