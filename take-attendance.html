@@ -425,8 +425,8 @@ const COLS=[['no','座號'],['name','姓名'],...ST.map(x=>[x.k,x.n]),['plus','�
 const val=(r,k)=>k==='no'?(parseFloat(r.st.no)||0):k==='name'?r.st.name:k in r.c?r.c[k]:r[k]??-1;
 function renderStats(){
   const{rows,ss}=aggregate($('#from').value,$('#to').value);
-  const tot=k=>rows.reduce((a,r)=>a+r.c[k],0);
-  $('#kpis').innerHTML=[['上課堂數',ss.length],['遲到',tot('L')+' 次'],['請假',tot('K')+' 次'],['曠課',tot('A')+' 次'],['評分紀錄',rows.reduce((a,r)=>a+r.n,0)+' 筆']].map(([a,b])=>`<div class="kpi"><span>${a}</span><b>${b}</b></div>`).join('');
+  const ppl=k=>rows.filter(r=>r.c[k]>0).length; // 不重複人數
+  $('#kpis').innerHTML=[['上課堂數',ss.length],['遲到',ppl('L')+' 人'],['請假',ppl('K')+' 人'],['曠課',ppl('A')+' 人'],['評分紀錄',rows.reduce((a,r)=>a+r.n,0)+' 筆']].map(([a,b])=>`<div class="kpi"><span>${a}</span><b>${b}</b></div>`).join('');
   rows.sort((a,b)=>{const x=val(a,sortK),y=val(b,sortK);return(typeof x==='string'?x.localeCompare(y):x-y)*sortD});
   $('#tbl').innerHTML=`<thead><tr>${COLS.map(([k,n])=>`<th data-k="${k}" class="${k===sortK?'sorted':''}">${n}${k===sortK?(sortD>0?' ↑':' ↓'):''}</th>`).join('')}</tr></thead><tbody>${rows.length?rows.map(r=>`<tr data-id="${esc(r.st.id)}"><td>${esc(r.st.no)}</td><td>${esc(r.st.name)}</td>${ST.map(x=>`<td>${r.c[x.k]||''}</td>`).join('')}<td>${r.plus?'+'+r.plus:''}</td><td>${r.minus||''}</td><td>${r.att?fmt(r.att):''}</td><td>${fmt(r.total)}</td><td>${r.cnt||''}</td><td class="g ${r.grade!=null&&r.grade<60?'lo':''}">${r.grade??'—'}</td></tr>`).join(''):`<tr><td colspan="${COLS.length}" style="text-align:center;color:var(--mute)">${loading?'載入中…':'尚無學生'}</td></tr>`}</tbody>`;
   $('#legend').innerHTML=ST.map(x=>`<span><i style="background:var(--${x.k})"></i>${x.n}</span>`).join('');
