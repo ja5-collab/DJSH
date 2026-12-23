@@ -4,7 +4,7 @@
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>當日作業：陣列</title>
-<meta name="claude:search" content="國中資訊科技陣列單元的當日作業頁，42 題依講解分成認識陣列、為什麼用清單、五種操作、猜操作、二維陣列五個分頁，每一類是一份滿分 100 分的功課。學生點選或輸入答案後立刻顯示對錯與正確答案，底部即時計算這一類的得分與作答進度，可重做。沿用陣列置物櫃教學頁的白底、番茄紅與青綠配色。">
+<meta name="claude:search" content="國中資訊科技陣列單元的當日作業頁，42 題依講解分成認識陣列、為什麼用清單、五種操作與猜操作、二維陣列四個分頁，另有收錄全部 42 題的「二年二班」分頁，每一類是一份滿分 100 分的功課。學生點選或輸入答案後立刻顯示對錯與正確答案，底部即時計算這一類的得分與作答進度，可重做。沿用陣列置物櫃教學頁的白底、番茄紅與青綠配色。">
 <link href="https://fonts.googleapis.com/css2?family=Huninn&family=Noto+Sans+TC:wght@400;500;700&family=JetBrains+Mono:wght@500;700&display=swap" rel="stylesheet">
 <style>
 /* VOICE: 安靜的作業卷，跟教學頁同一套語氣與配色
@@ -100,17 +100,19 @@ const FILL={q:'小智陪媽媽上街買菜時，一邊將菜價記錄到附圖�
 const CATS=[
   {id:'intro',name:'認識陣列',items:['m5','m9','m11','m12','m15','m19','m24','m31','t2','t4','t10']},
   {id:'why',name:'為什麼用清單',items:['m7','m21','t1','t8']},
-  {id:'ops',name:'五種操作',items:['m1','m2','m10','m13','m16','m22','t3','t6','t9']},
-  {id:'guess',name:'猜操作',items:['m3','m4','m20','m25','m29']},
+  {id:'ops',name:'五種操作與猜操作',items:['m1','m2','m10','m13','m16','m22','t3','t6','t9','m3','m4','m20','m25','m29']},
   {id:'grid',name:'二維陣列',items:['m6','m8','m14','m17','m18','m23','m26','m27','m28','m30','fill','t5','t7']}
 ];
+/* 二年二班：所有類別的題目合成一份，作答紀錄與各類分開 */
+CATS.push({id:'class202',name:'二年二班',own:true,items:CATS.flatMap(c=>c.items)});
 const L='ABCD',$=id=>document.getElementById(id),KEY='hw-array-20261216-v2';
 const esc=s=>String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 const norm=s=>s.normalize('NFKC').replace(/\s+/g,'').replace(/，/g,',').replace(/個?元素$/,'');
-let st={},cur=0;
-try{st=JSON.parse(localStorage.getItem(KEY))||{};cur=Math.max(0,Math.min(4,+localStorage.getItem(KEY+'-tab')||0));}catch(e){st={};}
-const fromHash=()=>{const i=CATS.findIndex(c=>'#'+c.id===location.hash);if(i>=0)cur=i;};fromHash();
-const save=()=>{try{localStorage.setItem(KEY,JSON.stringify(st));localStorage.setItem(KEY+'-tab',cur);}catch(e){}};
+let base={},own={},st=base,cur=0;
+const use=c=>{st=c.own?own:base;};
+try{base=JSON.parse(localStorage.getItem(KEY))||{};own=JSON.parse(localStorage.getItem(KEY+'-class202'))||{};cur=Math.max(0,CATS.findIndex(c=>c.id===localStorage.getItem(KEY+'-cat')));}catch(e){}
+const fromHash=()=>{const h=location.hash==='#guess'?'#ops':location.hash,i=CATS.findIndex(c=>'#'+c.id===h);if(i>=0)cur=i;};fromHash();
+const save=()=>{try{localStorage.setItem(KEY,JSON.stringify(base));localStorage.setItem(KEY+'-class202',JSON.stringify(own));localStorage.setItem(KEY+'-cat',CATS[cur].id);}catch(e){}};
 const fig=k=>k?`<div class="fig"><img alt="附圖" src="${IMG[k]}"></div>`:'';
 const opt=o=>o.startsWith('@')?`<img alt="程式積木" src="${IMG[o.slice(1)]}">`:esc(o);
 
@@ -139,7 +141,7 @@ function card(id,n){
   return `<div class="q">${head('是非',x.q)}${fig(x.f)}<div class="opts row">${[true,false].map(v=>{const c=done?(v===x.a?'right':(st[id]===v?'wrong':'')):'';
     return `<button data-k="${id}" data-v="${v}" class="${c}"${done?' aria-disabled="true"':''}><span style="font-size:20px">${v?'○':'╳'}</span><span>${v?'正確':'錯誤'}</span></button>`;}).join('')}</div>${done?res(right(id),x.a?'○':'╳'):''}</div>`;
 }
-function catStat(c){const ks=c.items.flatMap(keys);return {done:ks.filter(k=>k in st).length,all:ks.length,sc:Math.round(ks.filter(k=>right(k)).length/ks.length*100)};}
+function catStat(c){use(c);const ks=c.items.flatMap(keys),r={done:ks.filter(k=>k in st).length,all:ks.length,sc:Math.round(ks.filter(k=>right(k)).length/ks.length*100)};use(CATS[cur]);return r;}
 function drawTabs(){
   $('tabs').innerHTML=CATS.map((c,i)=>{const s=catStat(c);
     return `<button role="tab" id="tab-${c.id}" aria-controls="panel" aria-selected="${i===cur}" tabindex="${i===cur?0:-1}" data-i="${i}">${c.name}<small>${s.done===s.all?s.sc+' 分':s.done+' / '+s.all}</small></button>`;}).join('');
@@ -158,7 +160,7 @@ function tally(){
   $('score').textContent=Math.round(ok/ks.length*100);
   $('prog').textContent=`${c.name}　已作答 ${n} / ${ks.length}，答對 ${ok}`;
 }
-function all(){drawTabs();drawPanel();tally();}
+function all(){use(CATS[cur]);drawTabs();drawPanel();tally();}
 function go(i,focus){cur=i;save();try{history.replaceState(null,'','#'+CATS[i].id);}catch(e){}all();
   window.scrollTo(0,$('tabs').closest('.tabs').offsetTop-(innerWidth>900?57:0));if(focus)$('tab-'+CATS[i].id).focus();}
 function refresh(){const y=scrollY;drawTabs();drawPanel();tally();scrollTo(0,y);}
