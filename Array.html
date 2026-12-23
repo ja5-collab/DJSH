@@ -1,0 +1,632 @@
+<!DOCTYPE html>
+<html lang="zh-TW">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>清單機組裝闖關</title>
+<meta name="claude:search" content="國中資訊科技 Scratch 清單單元的闖關遊戲，把抽籤程式和訂位系統各拆成 8 關。學生每關用積木拼出一個功能，按執行就在舞臺上真的跑一次並得到回饋，過關的功能會裝進一台紅色機器，最後一關接線、蓋上蓋子，完成整個系統。附提示、完整積木對照，進度會自動記住。第一次打開有互動操作教學，畫面下方隨時提示下一步。">
+<link href="https://fonts.googleapis.com/css2?family=Huninn&family=Noto+Sans+TC:wght@400;500;700&display=swap" rel="stylesheet">
+<style>
+/* 一台打開蓋子的紅色機器：每過一關裝進一塊模組，最後蓋上蓋子。白底、番茄紅、黃、青綠，跟陣列置物櫃同一套 */
+:root{color-scheme:light dark;--bg:light-dark(#fff,#131519);--ink:light-dark(#1c1b1f,#ecebe7);--mute:light-dark(#5d5a55,#a7a49e);--soft:light-dark(#f6f3ee,#1b1e24);--line:light-dark(#d9d2c6,#363b45);--red:#d9482a;--red2:#a83218;--in:#2b2422;--tag:#ffc83a;--teal:light-dark(#0e6f70,#38b9b1);--ok:light-dark(#137a3a,#4cc77a);--bad:light-dark(#c42a2a,#ff8a8a)}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}[hidden]{display:none!important}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.65 "Noto Sans TC","Microsoft JhengHei",system-ui,sans-serif;overflow-x:clip}
+h1,h2,h3{font-family:Huninn,"Noto Sans TC",sans-serif;font-weight:400;line-height:1.15;margin:0;text-wrap:balance}
+h1{font-size:clamp(30px,4.4vw,44px)}h2{font-size:clamp(24px,3vw,32px)}h3{font-size:19px}
+p{margin:0}button,input,select{font:inherit;color:inherit}button{cursor:pointer}button:disabled{cursor:default;opacity:.5}
+:focus-visible{outline:3px solid var(--teal);outline-offset:2px}
+.wrap{max-width:1240px;margin:0 auto;padding:0 max(16px,3vw)}
+.btn{min-height:44px;padding:6px 16px;border:1.5px solid var(--line);border-radius:10px;background:var(--bg);font-weight:500}
+.btn.go{background:var(--ok);border-color:var(--ok);color:var(--bg);font-weight:700}.btn.pri{background:var(--ink);border-color:var(--ink);color:var(--bg)}
+.small{font-size:14px;color:var(--mute)}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+</style>
+</head>
+<body>
+
+<style>
+.top{display:flex;flex-wrap:wrap;gap:12px 20px;align-items:center;justify-content:space-between;padding-block:20px 6px}
+.sys{display:flex;gap:6px}.sys button[aria-pressed=true]{background:var(--ink);color:var(--bg);border-color:var(--ink)}
+.rig{position:relative;padding-top:74px;margin-bottom:26px;perspective:1100px}
+.case{position:relative;background:var(--red);border-radius:18px;padding:16px;box-shadow:inset 0 -9px 0 var(--red2),inset 0 3px 0 #ff8063}
+.bays{display:grid;grid-template-columns:repeat(8,minmax(0,1fr));gap:8px;background:var(--in);border-radius:10px;padding:12px;box-shadow:inset 0 6px 0 #15100f}
+.bay{position:relative;min-height:88px;border:2px dashed #7d6b65;border-radius:8px;background:none;color:#e9dcd6;padding:6px 4px;font-size:14px;line-height:1.3;opacity:1!important}
+.bay b{display:block;font:400 22px Huninn,sans-serif}
+.bay:disabled{color:#a8968f;border-color:#584a46}
+.bay.done{border:0;background:#1d7f73;color:#fff;box-shadow:inset 0 -5px 0 #125a51,inset 0 3px 0 #46b3a4}
+.bay.done::before,.bay.done::after{content:"";position:absolute;left:12%;right:12%;height:5px;background:repeating-linear-gradient(90deg,#ffc83a 0 6px,transparent 6px 12px)}
+.bay.done::before{top:-5px}.bay.done::after{bottom:-5px}
+.bay.cur{outline:4px solid var(--tag);outline-offset:1px}
+.bay.fresh{animation:drop .7s cubic-bezier(.3,1.5,.5,1)}@keyframes drop{from{transform:translateY(-90px) rotate(-7deg)}}
+.bay.lidb{border-color:var(--tag)}
+.lid{position:absolute;inset:0;transform-origin:50% 0;transform:rotateX(118deg);transition:transform 1.3s cubic-bezier(.5,0,.3,1.25);transform-style:preserve-3d;pointer-events:none;z-index:2}
+.lid>div{position:absolute;inset:0;border-radius:18px;backface-visibility:hidden}
+.lid .back{background:var(--red2);transform:rotateX(180deg);box-shadow:inset 0 0 0 10px #8c2811}
+.lid .front{background:linear-gradient(#e65a3b,#cf4224);box-shadow:inset 0 -9px 0 var(--red2),inset 0 3px 0 #ff9379;display:flex;flex-wrap:wrap;gap:6px 24px;align-items:center;justify-content:center;color:#fff;padding:14px 44px;text-align:center}
+.lid .front strong{font:400 clamp(24px,4.4vw,46px)/1.1 Huninn,sans-serif}
+.lid i{position:absolute;width:14px;height:14px;border-radius:50%;background:linear-gradient(135deg,#eee 42%,#777 42% 58%,#ccc 58%)}
+.lamp{width:20px;height:20px;border-radius:50%;background:#8dff9e;box-shadow:0 0 0 4px #2b2422,0 0 16px 6px #8dff9e88}
+.rig.shut .lid{transform:none;pointer-events:auto}
+@media(max-width:820px){.bays{grid-template-columns:repeat(4,minmax(0,1fr))}.bay{min-height:74px}.rig{padding-top:104px}}
+</style>
+<header class="wrap">
+  <div class="top"><h1>清單機組裝闖關</h1>
+    <div class="sys" id="sys"><button class="btn" data-s="lot">抽籤程式</button><button class="btn" data-s="book">訂位系統</button></div></div>
+  <p class="small">每過一關，就把一個功能裝進機器，下一關也會打開。第 8 關蓋上蓋子，整個系統就完成了。</p>
+  <div class="rig" id="rig"><div class="case"><div class="bays" id="bays"></div>
+    <div class="lid" id="lid"><div class="back"></div><div class="front"><i style="left:14px;top:14px"></i><i style="right:14px;top:14px"></i><i style="left:14px;bottom:20px"></i><i style="right:14px;bottom:20px"></i><span class="lamp"></span><strong id="lidT"></strong><button class="btn" id="open" style="color:#1c1b1f;background:#fff;border-color:#fff">打開蓋子</button></div></div>
+  </div></div>
+</header>
+
+<style>
+.play{background:var(--soft);padding-block:26px 40px}
+.goal{display:grid;gap:14px 26px;margin-bottom:20px;grid-template-columns:minmax(0,10fr) minmax(0,11fr)}@media(max-width:960px){.goal{grid-template-columns:minmax(0,1fr)}}
+.goal ol{margin:0;padding:0;list-style:none;counter-reset:n;display:grid;gap:6px}.goal ol li{counter-increment:n;display:grid;grid-template-columns:28px minmax(0,1fr);gap:8px}
+.goal ol li::before{content:counter(n);width:26px;height:26px;border-radius:50%;background:var(--ink);color:var(--bg);font-size:14px;font-weight:700;display:grid;place-items:center}
+.goal>div{display:grid;gap:10px;align-content:start}.goal h3{font-size:18px}.goal .btn{justify-self:start}
+.goal .know{background:var(--bg);border:1.5px solid var(--line);border-radius:12px;padding:14px 16px}
+.pi p{font-size:14px;color:var(--mute);margin-top:2px}
+.ping{outline:4px solid var(--tag)!important;outline-offset:3px;animation:ping 1.1s ease-in-out infinite alternate}@keyframes ping{to{outline-offset:7px}}
+.tagd{position:absolute;right:1.5cqw;top:1.5cqw;background:#ffc83a;color:#26303b;border-radius:8px;padding:2px 10px;font-weight:700;font-size:15px}
+.coach{position:fixed;left:0;right:0;bottom:0;z-index:20;background:var(--ink);color:var(--bg);padding:10px 0 calc(10px + env(safe-area-inset-bottom,0px))}
+.coach .wrap{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:14px;align-items:center}.coach small{display:block;font-size:13px;opacity:.8;line-height:1.3}
+.coach p{line-height:1.45;font-weight:500}.coach .acts{display:flex;gap:8px;flex-wrap:wrap;justify-content:flex-end}.coach .btn{color:var(--ink);min-width:88px}.coach .btn.go{color:var(--bg);background:light-dark(#1d9a4c,#137a3a);border-color:transparent}
+.coach .btn.go{color:#fff}.coach #next{background:var(--tag);border-color:var(--tag);color:#26303b;font-weight:700}
+body{padding-bottom:110px}html{scroll-padding-bottom:110px}
+.how ul,.steps{margin:8px 0;padding-left:1.3em}.how li,.steps li{margin-bottom:4px}.how summary{cursor:pointer;min-height:32px;font-weight:500}
+.cols{display:grid;grid-template-columns:minmax(0,10fr) minmax(0,11fr);gap:22px;align-items:start}
+.cols.solo{grid-template-columns:minmax(0,860px);justify-content:center}
+@media(max-width:960px){.cols{grid-template-columns:minmax(0,1fr)}}
+/* 舞臺 */
+.stage{container-type:inline-size;position:relative;aspect-ratio:3/2;overflow:hidden;border-radius:12px;border:1.5px solid var(--line);color:#26303b;color-scheme:light;background:#fff}
+.stage svg.bg{position:absolute;inset:0;width:100%;height:100%}
+.stage[data-s=lot] .book,.stage[data-s=book] .lot{display:none}
+.list{position:absolute;left:1.2cqw;width:23cqw;display:flex;flex-direction:column;border:1px solid #aebccb;border-radius:4px;background:#e6f0ff;font-size:max(11px,2.5cqw);line-height:1.4;overflow:hidden}
+#l0{top:1.2cqw;height:35cqw}#l1{top:37.4cqw;height:28cqw}#l2{top:1.2cqw;height:44cqw}
+.list h4,.list footer{margin:0;background:#fff;text-align:center;font-size:inherit;font-weight:700}
+.list ol{flex:1;min-height:0;margin:0;padding:3px;list-style:none;overflow-y:auto}
+.list li{display:flex;gap:4px;margin-bottom:2px}.list li span{flex:none;width:1.5em;text-align:right;font-weight:700}
+.list li b{flex:1;background:#c8431d;color:#fff;border-radius:3px;padding:0 4px;font-weight:500;overflow-wrap:anywhere}
+.keys{position:absolute;top:7cqw;left:26.6cqw;display:flex;gap:1.2cqw}
+.keys button{width:13.6cqw;padding:1cqw 0;border:.4cqw solid #b8842c;border-radius:1cqw;background:#fff4c9;font-size:max(12px,3cqw);font-weight:700;line-height:1.4}
+.book.keys button{border-color:#a63c48;background:#ffdfe0}
+.bub{position:absolute;right:43cqw;top:20cqw;max-width:31cqw;padding:1.4cqw 2cqw;border:1.5px solid #9aa7b5;border-radius:2cqw;background:#fff;font-size:max(13px,3cqw);line-height:1.4;font-weight:500;overflow-wrap:anywhere}
+.stage[data-s=book] .bub{right:36cqw}
+.ask{position:absolute;left:1.5cqw;right:1.5cqw;bottom:1.5cqw;display:flex;gap:8px;padding:8px;border-radius:10px;background:#fff;border:1.5px solid #9aa7b5}
+.ask input{flex:1;min-height:40px;font-size:16px;border:1.5px solid #8696a7;border-radius:8px;padding:4px 10px;background:#fff}
+.ask button{min-height:40px;border:0;border-radius:8px;background:#1f6fd0;color:#fff;padding:4px 16px}
+.vals{display:flex;flex-wrap:wrap;gap:6px 14px;margin-top:8px;font-size:15px;min-height:28px}.vals b{background:#b35500;color:#fff;border-radius:6px;padding:1px 8px;font-weight:500}
+.msg{margin-top:10px;border-radius:12px;padding:12px 16px;background:var(--bg);border:2px solid var(--line)}
+.msg.good{border-color:var(--ok)}.msg.bad{border-color:var(--bad)}.msg h3{margin-bottom:4px}.msg.good h3{color:var(--ok)}.msg.bad h3{color:var(--bad)}.msg .btn{margin-top:10px}
+/* 積木 */
+.bench{display:grid;grid-template-columns:minmax(0,1fr);gap:12px}
+.box{background:var(--bg);border:1.5px solid var(--line);border-radius:12px;padding:12px}
+.box>.small{margin-bottom:8px}
+.pal{display:flex;flex-wrap:wrap;gap:14px 18px;align-items:flex-start}
+.seq{display:flex;flex-direction:column;align-items:flex-start;gap:2px;min-height:16px}
+#ws{min-height:220px;padding-bottom:40px}
+.k{--c:#777;position:relative;width:fit-content;max-width:100%;background:var(--c);color:#fff;border-radius:6px;font-size:15px;line-height:1.9;font-weight:500;touch-action:none;user-select:none;-webkit-user-select:none;cursor:grab}
+.k>.h{padding:4px 10px;min-height:36px}
+.k>.seq{margin-left:14px;background:var(--bg);border-radius:6px 0 0 6px;padding:3px 0 3px 3px;min-height:38px;min-width:130px}
+.k>.f{height:12px}
+.looks{--c:#7a4fd8}.data{--c:#c8431d}.var{--c:#b35500}.ctl{--c:#ffab19;color:#2a1c00}.sen{--c:#23718f}.evt{--c:#ffbf00;color:#2a1c00}
+.k.evt{cursor:default;border-radius:18px 18px 6px 6px}
+.k i{font-style:normal;border-radius:12px;padding:1px 8px;margin:0 2px;white-space:nowrap}
+.k .t{background:#fff;color:#26303b}.k .v{background:#b35500;color:#fff;box-shadow:0 0 0 1px #fff6}.k .l{background:#c8431d;color:#fff;box-shadow:0 0 0 1px #fff6;white-space:normal;-webkit-box-decoration-break:clone;box-decoration-break:clone}
+.k .d{background:#0003;border-radius:5px}.k .o{background:#2d7d39;color:#fff;box-shadow:0 0 0 1px #fff6;white-space:normal;padding:3px 8px;-webkit-box-decoration-break:clone;box-decoration-break:clone}.k .s{background:#23718f;color:#fff;box-shadow:0 0 0 1px #fff6}
+.k select{min-height:30px;font-size:15px;border:0;border-radius:14px;background:#fff;color:#26303b;padding:1px 6px;margin:1px 2px;max-width:100%;cursor:pointer}.k select.no{background:var(--tag);font-weight:700}
+.k .q{background:var(--tag);color:#26303b;font-weight:700}
+.k.run{box-shadow:0 0 0 4px var(--tag)}.k.lift{opacity:.3}.k.sel{box-shadow:0 0 0 3px var(--teal)}
+.x{display:none;position:absolute;right:-12px;top:-10px;width:30px;height:30px;border-radius:50%;border:2px solid #fff;background:#1c1b1f;color:#fff;line-height:1;padding:0;z-index:1}.k.sel>.x{display:block}
+.car{width:150px;height:30px;border:2px dashed var(--teal);border-radius:6px;color:var(--teal);font-size:13px;line-height:26px;text-align:center}
+.ghost{position:fixed;z-index:50;pointer-events:none;opacity:.88;left:0;top:0}
+.mark{position:relative;z-index:1;flex:none;height:6px;margin-block:-4px;width:150px;border-radius:3px;background:var(--teal)}
+.tools{display:flex;flex-wrap:wrap;gap:8px}
+.hint{display:grid;gap:8px}.hint li{margin-bottom:4px}.hint ol{margin:0;padding-left:1.4em}
+.still .k{cursor:default;touch-action:auto}
+/* 接線 */
+.wire{position:relative;display:grid;grid-template-columns:minmax(0,2fr) minmax(0,5fr);gap:14px clamp(44px,12vw,150px);align-items:center}
+.wire svg{position:absolute;inset:0;width:100%;height:100%;pointer-events:none;overflow:visible}
+.wire button{min-height:64px;border:2px solid var(--line);border-radius:12px;background:var(--bg);padding:8px;text-align:start}
+.wire .a{text-align:center;font-weight:700;background:#fff4c9;color:#26303b;border-color:#b8842c}.wire button[aria-pressed=true]{outline:4px solid var(--teal)}
+.wire .k{font-size:14px;margin-bottom:2px;cursor:pointer;touch-action:auto}
+.all{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,400px),1fr));gap:16px;margin-top:14px}
+</style>
+<main class="play"><div class="wrap">
+  <div class="goal"><div><h2 id="gT"></h2><p id="gG"></p><button class="btn" id="demo">看示範</button><p class="small" id="gP">上一關的程式已經幫你放好了，接著改就可以。</p></div><div id="gR"><h3>這一關要做到</h3><ol id="gL"></ol><p id="gK" class="know"></p></div></div>
+  <div class="cols" id="cols">
+    <section aria-label="舞臺">
+      <div class="stage" id="stage">
+        <svg class="bg lot" viewBox="0 0 960 640" aria-hidden="true">
+    <path fill="#e9e2d0" d="M0 0h960v500H0z"/><path fill="#b98f66" d="M0 500h960v140H0z"/><path fill="#8d6742" d="M0 494h960v12H0z"/>
+    <rect x="236" y="36" width="590" height="330" rx="8" fill="#8a5a34"/><rect x="250" y="50" width="562" height="302" fill="#2f5d50"/>
+    <rect x="300" y="352" width="120" height="8" rx="3" fill="#f4f1e6"/>
+    <circle cx="893" cy="92" r="38" fill="#fff" stroke="#46515c" stroke-width="7"/><path d="M893 92V68M893 92l17 9" stroke="#46515c" stroke-width="5" stroke-linecap="round"/>
+    <rect x="862" y="170" width="62" height="78" fill="#fff"/><path d="M872 188h42M872 204h42M872 220h28" stroke="#8fa3b5" stroke-width="5"/>
+    <rect x="862" y="262" width="62" height="50" fill="#ffd36b"/>
+    <path fill="#a9713f" d="M250 470h190v20H250z"/><path fill="#8a5a34" d="M266 490h14v112h-14zM410 490h14v112h-14z"/>
+    <rect x="290" y="448" width="76" height="12" fill="#d3584a"/><rect x="298" y="460" width="70" height="10" fill="#4a86c5"/>
+    <!-- 老師 -->
+    <g transform="translate(650 0)">
+      <ellipse cx="0" cy="612" rx="92" ry="12" fill="#0003"/>
+      <path d="M-26 520v82M26 520v82" stroke="#f0c39c" stroke-width="20"/><path d="M-46 610c0-16 32-16 32 0zM14 610c0-16 32-16 32 0z" fill="#3b3440"/>
+      <path d="M-50 440h100l14 96H-64z" fill="#3d4d78"/>
+      <path d="M52 354l58-52" stroke="#3f8f7a" stroke-width="30" stroke-linecap="round"/><path d="M112 300L178 214" stroke="#6b4425" stroke-width="6" stroke-linecap="round"/><circle cx="116" cy="296" r="15" fill="#f6cfa9"/>
+      <path d="M-54 356l-34 78" stroke="#3f8f7a" stroke-width="30" stroke-linecap="round"/><circle cx="-90" cy="444" r="15" fill="#f6cfa9"/>
+      <path d="M-34 330h68c22 0 30 12 30 30l-8 100H-56l-8-100c0-18 8-30 30-30z" fill="#3f8f7a"/><path d="M-22 330L0 372l22-42z" fill="#fff"/>
+      <circle cx="0" cy="162" r="32" fill="#38302f"/><circle cx="0" cy="246" r="76" fill="#38302f"/>
+      <path d="M-14 306h28v28h-28z" fill="#eebb92"/><ellipse cx="0" cy="260" rx="62" ry="60" fill="#f6cfa9"/>
+      <path d="M-64 252c4-50 30-62 64-62s60 12 64 62c-26-6-46-20-54-36-14 20-42 34-74 36z" fill="#38302f"/>
+      <circle cx="-24" cy="264" r="6.5" fill="#2a2222"/><circle cx="24" cy="264" r="6.5" fill="#2a2222"/>
+      <circle cx="-38" cy="284" r="9" fill="#f29a86" opacity=".55"/><circle cx="38" cy="284" r="9" fill="#f29a86" opacity=".55"/>
+      <path d="M-14 288q14 20 28 0z" fill="#b63c3c"/>
+    </g>
+  </svg>
+        <svg class="bg book" viewBox="0 0 960 640" aria-hidden="true">
+    <path fill="#f3dcc0" d="M0 0h960v500H0z"/><path fill="#7e4f3c" d="M0 500h960v140H0z"/><path fill="#c98f6b" d="M0 410h960v90H0z"/><path fill="#a87150" d="M0 404h960v10H0z"/>
+    <g fill="#bfe0ea" stroke="#fff" stroke-width="10"><path d="M262 370V230a62 62 0 01124 0v140zM770 370V230a62 62 0 01124 0v140z"/><path d="M324 170v200M832 170v200" stroke-width="6"/></g>
+    <path fill="#8a5a34" d="M456 520h28v84h-28zM420 600h100v12H420z"/>
+    <path d="M330 440h280l24 96q-20 14-40 0t-40 0-40 0-40 0-40 0-40 0-40 0-48 0z" fill="#fff"/><path d="M330 440h280l-140 58z" fill="#5b8f8a"/>
+    <ellipse cx="400" cy="436" rx="38" ry="8" fill="#e8eef0"/><path d="M456 438v-34q0-10 6-14v-24h12v24q6 4 6 14v34z" fill="#2f5d50"/>
+    <path d="M530 438h20M540 438v-24" stroke="#9fb4bd" stroke-width="4"/><path d="M526 384h28q0 30-14 30t-14-30z" fill="#b63c56"/>
+    <!-- 服務生 -->
+    <g transform="translate(718 0)">
+      <ellipse cx="0" cy="612" rx="92" ry="12" fill="#0003"/>
+      <path d="M-24 500v96M24 500v96" stroke="#2c2f3a" stroke-width="32"/><path d="M-50 610c0-18 42-18 42 0zM8 610c0-18 42-18 42 0z" fill="#1c1d24"/>
+      <path d="M-54 356l-52 44" stroke="#fff" stroke-width="30" stroke-linecap="round"/><circle cx="-116" cy="406" r="15" fill="#eebf95"/>
+      <path d="M54 356l26 80" stroke="#fff" stroke-width="30" stroke-linecap="round"/><circle cx="84" cy="448" r="15" fill="#eebf95"/>
+      <path d="M-34 330h68c22 0 30 12 30 30l-8 110H-56l-8-110c0-18 8-30 30-30z" fill="#fff"/><path d="M-40 332l-14 138H54L40 332 0 400z" fill="#8c2f39"/>
+      <path d="M-58 468H58l8 84H-66z" fill="#f4efe6"/>
+      <path d="M-14 304h28v28h-28z" fill="#dba77c"/><path d="M0 344l-22-12v24zM0 344l22-12v24z" fill="#1c1d24"/>
+      <ellipse cx="0" cy="256" rx="62" ry="62" fill="#eebf95"/>
+      <path d="M-66 256c-8-60 24-84 70-82 44 0 68 30 62 82-10-10-14-22-16-34-34 6-70 2-92-12-8 14-12 34-24 46z" fill="#6b4425"/>
+      <circle cx="-24" cy="262" r="6.5" fill="#2a2222"/><circle cx="24" cy="262" r="6.5" fill="#2a2222"/>
+      <path d="M-14 288q14 18 28 0z" fill="#b63c3c"/>
+    </g>
+  </svg>
+        <div class="list lot" id="l0"></div><div class="list lot" id="l1"></div><div class="list book" id="l2"></div>
+        <span class="tagd" id="tagd" hidden>示範中</span><div class="keys lot" data-w="抽1人,抽2人,抽3人,抽n人"></div><div class="keys book" data-w="新增,修改,查詢,刪除"></div>
+        <p class="bub" id="bub" role="status" hidden></p>
+        <form class="ask" id="ask" hidden autocomplete="off"><input id="ans" aria-label="輸入回答"><button>確定</button></form>
+      </div>
+      <p class="small" style="margin-top:8px">變數現在記住的內容</p><div class="vals" id="vals" style="margin-top:2px"></div>
+      <div id="msg" aria-live="polite"></div>
+    </section>
+    <section class="bench" id="bench" aria-label="積木">
+      <div class="box"><h3>積木盒</h3><p class="small" id="palT"></p><div class="pal" id="pal"></div></div>
+      <div class="box"><h3>你的程式</h3><p class="small" id="where"></p><div id="ws"></div></div>
+      <div class="tools"><button class="btn" id="undo">復原上一步</button><button class="btn" id="reset">這關重排</button><button class="btn" id="hint">提示</button></div>
+      <div class="box hint" id="hints" hidden></div>
+      <details class="box how" id="how"><summary>積木怎麼操作？</summary><ul><li>放積木：點一下積木盒裡的積木，它會放到虛線框的位置。也可以直接拖過去。</li><li>換位置：按住積木拖曳。下面接著的積木會一起走。</li><li>放進「重複」或「如果」：拖到它中間的白色空格裡。</li><li>選答案：點開黃色的「？」。</li><li>拿掉：點一下積木，再按右上角的 ✕。</li></ul><button class="btn" id="tut">再玩一次操作教學</button></details>
+    </section>
+  </div>
+  <section id="final" hidden></section>
+</div></main>
+<footer class="wrap" style="padding-block:20px 40px"><details><summary class="small">老師專用</summary>
+  <form id="tch" style="display:flex;flex-wrap:wrap;gap:8px;margin-top:8px"><input id="code" aria-label="老師密碼" placeholder="輸入密碼" style="min-height:44px;font-size:16px;padding:4px 10px;border:1.5px solid var(--line);border-radius:10px;background:var(--bg)"><button class="btn">開放所有關卡</button><button class="btn" type="button" id="wipe">清除這台機器的進度</button></form><p class="small" id="tmsg" role="status"></p></details></footer>
+
+<div class="coach" id="coach"><div class="wrap"><div role="status"><small id="cS">下一步</small><p id="cT"></p></div><div class="acts"><button class="btn" id="goto" hidden>帶我去</button><button class="btn" id="skip" hidden>跳過教學</button><button class="btn" id="stop" hidden>停止</button><button class="btn go" id="run">執行</button><button class="btn" id="next" hidden>下一關</button></div></div></div>
+
+<script>
+/* 積木定義與關卡內容。要改題目、提示、名單，改這一段就好 */
+const NAMES=['李白','杜甫','王維','蘇軾','李賀','杜牧','元稹','白居易','孟浩然','王昌齡','李商隱','劉禹錫','柳宗元','韓愈','岑參'];
+const SEATS=['王小姐3人','陳先生1人','張先生4人','李小姐2人','林小姐5人'];
+const t=s=>`<i class="t">${s}</i>`,v=s=>`<i class="v">${s}</i>`,d=s=>`<i class="d">${s}</i>`,o=s=>`<i class="o">${s}</i>`,l=s=>`<i class="l">${s}</i>`,A='<i class="s">詢問的答案</i>';
+const N=(k,p,b,e)=>({k,p:p||{},b,e});
+/* 選項寫成 [畫面文字, 代號]：$變數、?詢問的答案、#清單長度、@答案在清單中的編號、其他為固定文字 */
+const ANS=['詢問的答案','?'],NM=['姓名','$姓名'],CNT=['人數','$人數'],NO=['編號','$編號'];
+const say=(c,h,op,f,sec=1.5)=>({c,h:p=>h(p),op,r:(e,x)=>e.say(f(x,e),sec)});
+const ask=q=>({c:'sen',h:()=>`詢問 ${t(q)} 並等待`,r:async e=>{e.ans=await e.ask(q);}});
+const wipe=n=>({c:'data',h:()=>`刪除 ${d(n)} 的所有項目`,r:e=>{e.L[n].length=0;}});
+const ifelse=(h,op,f)=>({c:'ctl',two:1,h:p=>`如果 ${h(p)} 那麼`,op,r:async(e,x,n)=>e.seq(f(e,x)?n.b:n.e)});
+const cmp=(a,op,b)=>{const m=+a,n=+b,num=a!==''&&b!==''&&!isNaN(m)&&!isNaN(n);if(!num){a=String(a);b=String(b);}else{a=m;b=n;}return op==='>'?a>b:op==='<'?a<b:a===b;};
+const at=(x,L)=>{const i=Math.floor(+x);return x!==''&&i>=1&&i<=L.length?i-1:-1;};
+const BL={
+  clearS:wipe('學生名單'),clearW:wipe('抽中名單'),clearB:wipe('訂位名單'),
+  addAll:{c:'data',h:()=>`添加 ${t('李白、杜甫……岑參')} 到 ${d('學生名單')}（15 個添加積木）`,r:e=>{e.L['學生名單'].push(...e.names);}},
+  pick:{c:'var',h:p=>`變數 ${d('姓名')} 設為 ${l('學生名單 的第 '+o('隨機取數 1 到 '+p('r'))+' 項')}`,op:{r:[['3','3'],['清單 學生名單 的長度','#學生名單'],['清單 抽中名單 的長度','#抽中名單']]},
+    r:(e,x)=>{const m=+x.r||0;e.V['姓名']=e.L['學生名單'][Math.floor(Math.random()*m)]??'';}},
+  sayName:say('looks',p=>`說出 ${o('字串組合 '+t('幸運兒：')+' '+p('x'))} 持續 ${t(1.5)} 秒`,{x:[CNT,NM]},x=>'幸運兒：'+x.x),
+  save:{c:'data',h:p=>`添加 ${p('x')} 到 ${p('l')}`,op:{x:[NM,CNT],l:[['學生名單','學生名單'],['抽中名單','抽中名單']]},r:(e,x)=>{e.L[x.l].push(x.x);}},
+  rep:{c:'ctl',h:p=>`重複 ${p('n')} 次`,op:{n:[['15','15'],CNT,NM]},r:async(e,x,n)=>{for(let i=0;i<(+x.n||0);i++)await e.seq(n.b);},one:1},
+  until:{c:'ctl',one:1,h:p=>`重複直到 ${o(l('清單 抽中名單 的長度')+' = '+p('n'))}`,op:{n:[NM,CNT]},r:async(e,x,n)=>{while(!cmp(e.L['抽中名單'].length,'=',e.ev(BL.until.op.n[n.p.n][1]))){e.tick();await e.seq(n.b);}}},
+  ifHas:{c:'ctl',one:1,h:()=>`如果 ${o(l('清單 抽中名單 包含 '+v('姓名')+' ？'))} 那麼`,r:async(e,x,n)=>{if(e.L['抽中名單'].includes(e.V['姓名']))await e.seq(n.b);}},
+  ifNot:{c:'ctl',one:1,h:()=>`如果 ${o(l('清單 抽中名單 包含 '+v('姓名')+' ？')+' 不成立')} 那麼`,r:async(e,x,n)=>{if(!e.L['抽中名單'].includes(e.V['姓名']))await e.seq(n.b);}},
+  askN:ask('要抽取幾個人？'),
+  setN:{c:'var',h:p=>`變數 ${d('人數')} 設為 ${p('x')}`,op:{x:[['1','1'],ANS,NM]},r:(e,x)=>{e.V['人數']=x.x;}},
+  cast:{c:'evt2',h:p=>`廣播訊息 ${p('m')}`,op:{m:[['抽n人','抽n人'],['抽籤','抽籤']]},r:async(e,x)=>{if(e.M[x.m])await e.seq(e.M[x.m]);}},
+  ifMany:ifelse(p=>o(v('人數')+' '+p('c')+' '+l('清單 學生名單 的長度')),{c:[['<','<'],['=','='],['>','>']]},(e,x)=>cmp(e.V['人數'],x.c,e.L['學生名單'].length)),
+  lack:say('looks',()=>`說出 ${t('人數不足')} 持續 ${t(2)} 秒`,0,()=>'人數不足',2),
+  addB:{c:'data',h:()=>`添加 ${t('王小姐3人……林小姐5人')} 到 ${d('訂位名單')}（5 個添加積木）`,r:e=>{e.L['訂位名單'].push(...SEATS);}},
+  askNew:ask('訂位姓名及人數為何？'),askDel:ask('要刪除的編號為何？'),askNo:ask('要修改的編號？'),askCt:ask('要修改的內容？'),askQ:ask('訂位內容為何？'),
+  addAns:{c:'data',h:()=>`添加 ${A} 到 ${d('訂位名單')}`,r:e=>{e.L['訂位名單'].push(e.ans);}},
+  insAns:{c:'data',h:()=>`插入 ${A} 到 ${d('訂位名單')} 的第 ${t(1)} 項`,r:e=>{e.L['訂位名單'].unshift(e.ans);}},
+  sayNew:say('looks',()=>`說出 ${o('字串組合 '+t('已新增：')+' '+A)} 持續 ${t(2)} 秒`,0,(x,e)=>'已新增：'+e.ans,2),
+  del:{c:'data',h:p=>`刪除 ${d('訂位名單')} 的第 ${p('i')} 項`,op:{i:[['1','1'],['清單 訂位名單 的長度','#訂位名單'],ANS]},r:(e,x)=>{const L=e.L['訂位名單'],i=at(x.i,L);if(i>=0)L.splice(i,1);}},
+  sayDel:say('looks',()=>`說出 ${t('刪除完成')} 持續 ${t(2)} 秒`,0,()=>'刪除完成',2),
+  setNo:{c:'var',h:()=>`變數 ${d('編號')} 設為 ${A}`,r:e=>{e.V['編號']=e.ans;}},
+  repl:{c:'data',h:p=>`替換 ${d('訂位名單')} 的第 ${p('i')} 項為 ${p('x')}`,op:{i:[ANS,NO],x:[NO,ANS]},r:(e,x)=>{const L=e.L['訂位名單'],i=at(x.i,L);if(i>=0)L[i]=x.x;}},
+  sayMod:say('looks',()=>`說出 ${t('修改完成')} 持續 ${t(2)} 秒`,0,()=>'修改完成',2),
+  sayNo:say('looks',p=>`說出 ${o('字串組合 '+t('訂位編號為')+' '+p('x'))} 持續 ${t(2)} 秒`,{x:[ANS,['清單 訂位名單 的長度','#訂位名單'],['詢問的答案 在 訂位名單 裡的項目編號','@訂位名單']]},x=>'訂位編號為'+x.x,2),
+  ifFind:ifelse(()=>o(l('清單 訂位名單 包含 '+A+' ？')),0,e=>e.L['訂位名單'].includes(e.ans)),
+  sayNone:say('looks',()=>`說出 ${t('查不到這筆訂位')} 持續 ${t(2)} 秒`,0,()=>'查不到這筆訂位',2),
+  ifBig:ifelse(p=>o(A+' '+p('c')+' '+l('清單 訂位名單 的長度')),{c:[['<','<'],['=','='],['>','>']]},(e,x)=>cmp(e.ans,x.c,e.L['訂位名單'].length)),
+  sayBad:say('looks',()=>`說出 ${t('沒有這個編號')} 持續 ${t(2)} 秒`,0,()=>'沒有這個編號',2)
+};
+/* 常用的解答片段（每次呼叫都產生新的一份） */
+const one=()=>[N('pick',{r:1}),N('save',{x:0,l:1}),N('sayName',{x:1})];
+const uniq=()=>[N('clearW'),N('until',{n:1},[N('pick',{r:1}),N('ifNot',{},[N('save',{x:0,l:1}),N('sayName',{x:1})])])];
+const LOOP='程式一直停不下來。';
+const J=a=>a.join('、');
+const old=async(p,sim)=>{const e=await sim(p,{V:{'人數':3},L:{'學生名單':NAMES.slice(),'抽中名單':['上次的人']}});if(e.L['抽中名單'].includes('上次的人'))return'抽第二次時，上一次抽中的人還在名單上。「清空抽中名單」要留在最上面。';};
+/* check(p,sim)：用 sim(p,{V,L,M},[回答]) 在背後試跑，回傳錯誤說明；沒問題就不回傳 */
+const GAMES={
+lot:{name:'抽籤程式',who:'老師',vars:['姓名','人數'],lists:()=>({'學生名單':NAMES.slice(),'抽中名單':[]}),levels:[
+ {todo:['清空「學生名單」','清空「抽中名單」','把 15 位學生加進「學生名單」'],n:'準備名單',hat:'flag',g:'按下綠旗時，要把 15 位學生放進「學生名單」，並且清空「抽中名單」。',k:'清單會記得上次的內容。沒有先刪除就添加，第二次按綠旗，名單就變成 30 人了。',
+  init:()=>({L:{'學生名單':NAMES.slice(),'抽中名單':['李白','韓愈']}}),pal:['addAll','clearS','clearW'],sol:()=>[N('clearS'),N('clearW'),N('addAll')],
+  h:['舞臺上的名單還留著上次的資料，先把兩個清單都清空。','「刪除所有項目」要放在「添加」的前面，順序反過來會把剛加好的人刪光。'],
+  async check(p,sim){const e=await sim(p,this.init());const a=e.L['學生名單'].length;if(!a)return'學生名單變成空的。看看是不是先添加、後來又刪光了？';if(a>15)return`學生名單有 ${a} 人，舊資料還在。添加之前要先刪除所有項目。`;if(e.L['抽中名單'].length)return'抽中名單還留著上次抽到的人，也要清空。';},
+  ok:'綠旗按幾次，名單都會是乾淨的 15 人。'},
+ {todo:['從「學生名單」隨機抽一位，存進變數「姓名」','讓老師說出「幸運兒：」加上姓名'],n:'抽出一人',hat:'抽籤',g:'從學生名單隨機抽出一位，老師說出「幸運兒：姓名」。',k:'「第幾項」就是索引值。把索引值換成隨機數，就能抽到不同的人。用變數「姓名」先記住抽到誰。',
+  pal:['sayName','pick'],sol:()=>[N('pick',{r:1}),N('sayName',{x:1})],
+  h:['先抽（把抽到的人存進「姓名」），再說。','隨機取數的最後一個數字要跟著名單長度走，這樣換成別班的名單也能用。'],
+  async check(p,sim){const s=new Set();let e;for(let i=0;i<250;i++){e=await sim(p);if(e.said.length!==1)return e.said.length?'一次只要說出一位幸運兒，看看是不是多放了積木。':'老師沒有說出幸運兒。';s.add(e.said[0].slice(4));}
+   if(s.has(''))return'老師說「幸運兒：」但後面是空白。要先抽好姓名才能說，而且要從學生名單的範圍裡抽。';if([...s].some(x=>!NAMES.includes(x)))return'說出來的不是學生姓名，檢查「說出」後面接的是哪個變數。';if(s.size<15)return`試抽了 250 次，只有 ${s.size} 個人被抽到過，這樣不公平。隨機取數要到哪裡為止？`;},
+  ok:'每個人都有機會被抽到了。'},
+ {todo:['開始抽之前，先清空「抽中名單」','抽到人之後，把「姓名」加進「抽中名單」'],n:'記下中籤者',hat:'抽籤',prev:1,g:'抽到的人要存進「抽中名單」。再抽一次時，名單上只留這次的結果。',k:'「添加」會把資料放在清單最後面，長度加 1。變數只記得最後一個人，清單才能把大家都留下來。',
+  pal:['save','clearW'],sol:()=>[N('clearW'),...one()],
+  h:['抽到人之後，用「添加」把「姓名」放進「抽中名單」。','開始抽之前，先清空上一次的抽中名單。清空要放在最上面。'],
+  async check(p,sim){const e=await sim(p);if(e.L['學生名單'].length!==15)return'姓名被加進「學生名單」了，應該放進另一個清單。';const w=e.L['抽中名單'];if(!w.length)return'執行完，抽中名單是空的。要添加姓名，而且清空不能放在添加後面。';if(w.length>1)return`抽一次卻存了 ${w.length} 筆，看看是不是多放了積木。`;if(!NAMES.includes(w[0]))return'存進去的不是剛抽到的人。要先抽出姓名，才能添加。';if(e.said.length!==1||e.said[0]!=='幸運兒：'+w[0])return'說出的人和存進清單的人不一樣，或是沒有說出來。';
+   const f=await sim(p,{L:{'學生名單':NAMES.slice(),'抽中名單':['杜甫']}});if(f.L['抽中名單'].length!==1)return'抽第二次時，上一次抽中的人還在名單上。抽之前要先清空。';},
+  ok:'抽中名單會記下這次的結果。'},
+ {demo:[{V:{'人數':3},t:'人數是 3'}],todo:['把「抽一個人」要用的三個積木，一起放進「重複」裡面','重複的次數，用變數「人數」','清空名單只做一次，留在「重複」外面'],n:'一次抽多人',hat:'抽籤',prev:1,V:{'人數':5},g:'變數「人數」是 5，就要連續抽 5 次，每抽一個人就說一次。',k:'同樣的事要做很多次，就用「重複」包起來。只該做一次的事（清空名單）要留在外面。',
+  pal:['rep'],sol:()=>[N('clearW'),N('rep',{n:1},one())],
+  h:['把「抽、存、說」三個積木整串拖進「重複」裡面。拖最上面那個，下面的會跟著走。','「清空抽中名單」留在重複的外面。重複的次數用「人數」。'],
+  async check(p,sim){for(const n of[4,12]){const e=await sim(p,{V:{'人數':n}}),w=e.L['抽中名單'];if(!w.length)return'抽中名單是空的，看看清空的位置。';if(w.length===1&&e.said.length>1)return'說了很多次，名單卻只剩 1 人。清空名單被放進重複裡，每一圈都清掉了。';if(w.length!==n||e.said.length!==n)return`把人數設成 ${n} 測試，存了 ${w.length} 人、說了 ${e.said.length} 次，應該都要是 ${n}。`;if(n===12&&new Set(w).size===1)return'每次都是同一個人。「抽姓名」也要放進重複裡面。';if(w.some(x=>!NAMES.includes(x)))return'名單裡出現空白，要先抽出姓名再添加。';}return old(p,sim);},
+  ok:'能一次抽很多人了。不過多跑幾次會發現，同一個人可能中兩次，下一關來解決。'},
+ {demo:[{V:{'人數':5},t:'人數是 5'}],todo:['抽到人之後，先檢查「抽中名單」裡有沒有他','名單裡還沒有他，才加進名單、才說出來','一直抽，抽到「抽中名單」的長度等於「人數」才停'],n:'不重複',hat:'抽籤',prev:1,V:{'人數':10},g:'同一次抽籤裡，每個人最多中一次。人數設 10，就要剛好抽出 10 位不同的人。',k:'添加之前先檢查「抽中名單包含姓名嗎？」。因為抽到重複的人會被跳過，「重複 10 次」就不夠用了，要改成「重複直到長度等於人數」。',
+  pal:['until','ifHas','ifNot'],sol:uniq,
+  h:['把「存」和「說」放進「如果……不成立」裡面：名單裡還沒有這個人，才存、才說。','再把「重複 次」換成「重複直到」，抽姓名和如果都放進去。點選「重複」後按叉叉，裡面的積木會留下來。'],
+  async check(p,sim){for(let i=0;i<6;i++){const e=await sim(p,{V:{'人數':15}}),w=e.L['抽中名單'];if(e.err)return LOOP+'看看「重複直到」的條件，還有「如果」是不是選反了。';if(new Set(w).size<w.length)return'用 15 人測試，還是有人中了兩次。添加之前，要先確定抽中名單裡沒有這個人。';if(w.length!==15)return w.length?`人數設 15，只抽出 ${w.length} 人。抽到重複的人會被跳過，固定次數的重複就不夠了。`:'一個人都沒存進去，看看「如果」是不是選反了。';if(e.said.length!==15)return`抽出 15 人，老師卻說了 ${e.said.length} 次。只有新的幸運兒才要說。`;if(w.some(x=>!NAMES.includes(x)))return'名單裡出現空白，要先抽出姓名再檢查。';}return old(p,sim);},
+  ok:'15 個人全抽也不會重複。這是整個程式最難的一段！'},
+ {demo:[{a:['4'],t:'使用者回答 4'}],todo:['問使用者要抽取幾個人','把回答存進變數「人數」','廣播「抽籤」，叫你前幾關做好的抽籤程式開始工作'],n:'問要抽幾人',hat:'抽n人',g:'按下「抽n人」時，先問使用者要抽幾個人，再開始抽籤。',k:'抽籤的程式已經做好了，不用再拼一次。設好「人數」，再廣播「抽籤」，剛才那段程式就會執行。',
+  pal:['cast','setN','askN'],sol:()=>[N('askN'),N('setN',{x:1}),N('cast',{m:1})],msgs:g=>({'抽籤':g(4)}),
+  h:['順序是：詢問、記住人數、廣播。','「詢問的答案」要存進「人數」，抽籤那段程式才看得到。廣播的是「抽籤」。'],
+  async check(p,sim){for(const n of['4','2']){const e=await sim(p,{V:{'人數':1},M:this.msgs(GET)},[n,n,n]);if(e.err)return LOOP+'廣播「抽n人」會叫到自己，一直重複問。';const w=e.L['抽中名單'].length;if(!w)return'問完之後沒有抽籤，要廣播「抽籤」。';if(w!==+n)return`回答 ${n}，結果抽了 ${w} 人。廣播之前，要先把答案存進「人數」。`;if(e.said.length!==+n)return'抽籤被執行了不只一次。';}},
+  ok:'想抽幾人就抽幾人。'},
+ {demo:[{V:{'人數':20},t:'人數是 20，太多了'},{V:{'人數':3},t:'人數是 3，可以抽'}],todo:['先比較「人數」和「學生名單」的長度','人數太多：只說「人數不足」','人數沒有太多：照常抽籤'],n:'人數不足',hat:'抽籤',from:4,V:{'人數':20},g:'學生只有 15 人，要抽 20 人時不能抽，老師要說「人數不足」。人數夠的時候照常抽籤。',k:'如果不檢查，「重複直到」永遠等不到第 16 個人，程式就卡住了。先檢查、再做事，這就是「防呆」。',
+  pal:['ifMany','lack'],sol:()=>[N('ifMany',{c:2},[N('lack')],uniq())],
+  h:['用「如果……否則」把整個抽籤包起來：人數太多就說「人數不足」，否則才抽。','先放好「如果……否則」，再拖原本最上面的積木，整串會一起搬進「否則」。條件是人數「大於」學生名單的長度。'],
+  async check(p,sim){let e=await sim(p,{V:{'人數':16}});if(e.err)return'要抽 16 人時，'+LOOP+'應該先檢查人數，不夠就不要抽。';if(J(e.said)!=='人數不足')return'要抽 16 人時，老師應該只說「人數不足」。';e=await sim(p,{V:{'人數':15}});if(e.said.includes('人數不足'))return'剛好抽 15 人是可以的，卻說了人數不足。看看比較符號。';if(e.L['抽中名單'].length!==15)return'人數足夠時沒有抽滿。抽籤的積木要全部放進「否則」。';e=await sim(p,{V:{'人數':3}});if(e.L['抽中名單'].length!==3||e.said.length!==3)return'抽 3 人時不正常，檢查抽籤的積木是不是都在「否則」裡。';return old(p,sim);},
+  ok:'所有功能都做好了，只差接線和蓋上蓋子。'},
+ {n:'蓋上蓋子',lid:1,g:'四個按鈕還沒有接到程式。點一個按鈕，再點它應該執行的積木，把線接好。',k:'每個按鈕只做兩件小事：設定人數、送出廣播。真正的工作都由「老師」身上的程式完成。',
+  ports:[['抽3人',[N('setN',{x:0}),N('cast',{m:1})],3],['抽n人',[N('cast',{m:0})]],['抽1人',[N('setN',{x:0}),N('cast',{m:1})],1],['抽2人',[N('setN',{x:0}),N('cast',{m:1})],2]],keys:['抽1人','抽2人','抽3人','抽n人']}],
+ scripts:[['flag',0],['抽籤',6],['抽n人',5]],
+ press:(b,e)=>{if(b!=='抽n人'){e.V['人數']=+b[1];return'抽籤';}return b;},
+ more:'輸入 0 或 -1 會發生什麼事？試著再加一個「如果」擋住它。'},
+
+book:{name:'訂位系統',who:'服務生',vars:['編號'],lists:()=>({'訂位名單':SEATS.slice()}),levels:[
+ {todo:['清空「訂位名單」','把原本的 5 筆資料加進去'],n:'準備名單',hat:'flag',g:'按下綠旗時，訂位名單要回到原本的 5 筆資料。',k:'清單會記得上次的內容。沒有先刪除就添加，第二次按綠旗，名單就變成 10 筆了。',
+  pal:['addB','clearB'],sol:()=>[N('clearB'),N('addB')],h:['先清空，再添加。','「刪除所有項目」放在最上面。'],
+  async check(p,sim){const n=(await sim(p)).L['訂位名單'].length;if(!n)return'訂位名單變成空的。是不是先添加、後來又刪光了？';if(n!==5)return`訂位名單有 ${n} 筆，舊資料還在。添加之前要先刪除所有項目。`;},ok:'綠旗按幾次都是乾淨的 5 筆。'},
+ {demo:[{a:['吳先生6人'],t:'客人說「吳先生6人」'}],todo:['問客人的姓名和人數','把回答加到「訂位名單」的最後面','說出「已新增」，讓客人知道完成了'],n:'新增',hat:'新增',g:'服務生問「訂位姓名及人數為何？」，再把回答加到訂位名單的最後面。',k:'「添加」放在最後面；「插入」會排到指定的位置，後面的人都往後移。先來的客人排前面，應該用哪一個？',
+  pal:['insAns','sayNew','addAns','askNew'],sol:()=>[N('askNew'),N('addAns'),N('sayNew')],h:['先問，才有「詢問的答案」可以用。','新客人要排在最後面，用「添加」。最後說出「已新增」。'],
+  async check(p,sim){const e=await sim(p,{},['吳先生6人','吳先生6人']),L=e.L['訂位名單'];if(L.includes(''))return'加進去的是空白。要先詢問，才有答案可以加。';if(L[0]==='吳先生6人')return'新客人插隊到第 1 項了，應該排在最後面。';if(L.length!==6||L[5]!=='吳先生6人')return`新增一筆後應該有 6 筆，現在有 ${L.length} 筆。`;if(J(e.said)!=='已新增：吳先生6人')return'加好之後，服務生要說一次「已新增」，讓客人知道完成了。';},ok:'新的訂位會排在最後面。'},
+ {demo:[{a:['2'],t:'刪除編號 2'}],todo:['問要刪除的編號','刪除「訂位名單」裡那一筆','說出「刪除完成」'],n:'刪除',hat:'刪除',g:'服務生問「要刪除的編號為何？」，再刪除那一筆資料。',k:'「刪除第幾項」只拿掉一筆，後面的資料會往前補，編號跟著改變。「刪除所有項目」會全部清光，不要拿錯。',
+  pal:['sayDel','clearB','del','askDel'],sol:()=>[N('askDel'),N('del',{i:2}),N('sayDel')],h:['先問編號，再刪除，最後說「刪除完成」。','要刪除第幾項，由使用者的回答決定。'],
+  async check(p,sim){for(const n of[2,4]){const e=await sim(p,{},[''+n,''+n]),L=e.L['訂位名單'],w=SEATS.filter((_,i)=>i!==n-1);if(!L.length)return'整份名單都被清空了！只要刪除一筆。';if(L.length===5)return'沒有刪掉任何資料。要先詢問，再用答案當編號。';if(J(L)!==J(w))return`輸入 ${n}，被刪掉的卻不是第 ${n} 項「${SEATS[n-1]}」。`;if(J(e.said)!=='刪除完成')return'刪除之後，服務生要說一次「刪除完成」。';}},ok:'輸入編號就能刪掉那一筆。'},
+ {demo:[{a:['2','陳先生8人'],t:'把編號 2 改成「陳先生8人」'}],todo:['問要修改的編號，把回答存進變數「編號」','再問要修改的內容','把那一筆換成新的內容','說出「修改完成」'],n:'修改',hat:'修改',g:'服務生依序問「要修改的編號？」和「要修改的內容？」，再把那一筆換成新內容。',k:'「詢問的答案」只有一個。問第二題時，第一題的回答就被蓋掉了，所以要先把編號存進變數。',
+  pal:['repl','askCt','setNo','sayMod','askNo'],sol:()=>[N('askNo'),N('setNo'),N('askCt'),N('repl',{i:1,x:1}),N('sayMod')],h:['問完編號，馬上存進變數「編號」，再問內容。','替換第「編號」項為「詢問的答案」。這時候的答案是第二題的回答。'],
+  async check(p,sim){const e=await sim(p,{},['2','陳先生8人','','']),L=e.L['訂位名單'];if(L[1]==='陳先生8人'&&L.length===5&&L[0]===SEATS[0]){if(J(e.said)!=='修改完成')return'改好之後，服務生要說一次「修改完成」。';return;}if(e.asked.join()!=='要修改的編號？,要修改的內容？')return'要依序問兩題：先問編號，再問內容。';if(J(L)===J(SEATS))return'回答 2 和「陳先生8人」，名單卻沒有改變。問完第二題後，第一題的答案還在嗎？編號要在什麼時候存起來？';return`第 2 項變成「${L[1]}」了，應該是「陳先生8人」。檢查替換的內容。`;},ok:'學會用變數保存第一題的回答，這是這台機器最關鍵的一招。'},
+ {demo:[{a:['張先生4人'],t:'查詢「張先生4人」'}],todo:['問訂位的內容','找出這筆資料在名單的第幾項，說出「訂位編號為幾」'],n:'查詢編號',hat:'查詢',g:'服務生問「訂位內容為何？」，再說出這筆資料的訂位編號。',k:'平常是用編號找資料，這次反過來，用資料找編號。Scratch 有一個積木能告訴你資料在清單的第幾項。',
+  pal:['sayNo','askQ'],sol:()=>[N('askQ'),N('sayNo',{x:2})],h:['先問，再說。','要說的是答案在訂位名單裡的「項目編號」，不是答案本身。'],
+  async check(p,sim){for(const n of[2,4]){const e=await sim(p,{},[SEATS[n],SEATS[n]]);if(e.said.length!==1)return'服務生要剛好說一次結果。';if(e.said[0]!=='訂位編號為'+(n+1))return`查詢「${SEATS[n]}」，應該說「訂位編號為${n+1}」，現在說的是「${e.said[0]}」。`;}},ok:'查得到編號了。不過，查一個不存在的客人會說「訂位編號為0」，下一關來處理。'},
+ {demo:[{a:['張先生4人'],t:'查詢名單裡有的客人'},{a:['周先生2人'],t:'查詢名單裡沒有的客人'}],todo:['問完之後，先檢查「訂位名單」有沒有這筆資料','有：說出訂位編號','沒有：說「查不到這筆訂位」'],n:'查不到時',hat:'查詢',prev:1,g:'名單裡有這筆資料才說編號，沒有的話說「查不到這筆訂位」。',k:'先用「包含」檢查清單裡有沒有這筆資料，再決定要說哪一句。',
+  pal:['ifFind','sayNone'],sol:()=>[N('askQ'),N('ifFind',{},[N('sayNo',{x:2})],[N('sayNone')])],h:['問完之後，用「如果……否則」分成兩種情況。','有找到：說編號。否則：說查不到。'],
+  async check(p,sim){let e=await sim(p,{},['周先生2人','']);if(J(e.said)!=='查不到這筆訂位')return`查詢不存在的「周先生2人」，應該只說「查不到這筆訂位」，現在說的是「${J(e.said)||'（沒有說話）'}」。`;e=await sim(p,{},[SEATS[2],'']);if(J(e.said)!=='訂位編號為3')return`查詢「${SEATS[2]}」，應該只說「訂位編號為3」，現在說的是「${J(e.said)||'（沒有說話）'}」。`;},ok:'兩種情況都處理好了。'},
+ {demo:[{a:['2'],t:'輸入 2，有這個編號'},{a:['99'],t:'輸入 99，沒有這個編號'}],todo:['問完之後，先比較回答和「訂位名單」的長度','編號太大：只說「沒有這個編號」','編號沒有太大：照常刪除'],n:'編號檢查',hat:'刪除',from:2,g:'名單只有 5 筆，輸入 99 時不能說「刪除完成」，要說「沒有這個編號」。編號正確時照常刪除。',k:'使用者可能輸入任何東西。編號比清單長度還大，就代表沒有這一筆。先檢查、再做事，這就是「防呆」。',
+  pal:['ifBig','sayBad'],sol:()=>[N('askDel'),N('ifBig',{c:2},[N('sayBad')],[N('del',{i:2}),N('sayDel')])],h:['詢問留在最上面，下面接「如果……否則」。','答案「大於」訂位名單的長度就說沒有這個編號，否則才刪除。把「刪除」和「說出刪除完成」整串拖進否則。'],
+  async check(p,sim){let e=await sim(p,{},['99','99']);if(J(e.said)!=='沒有這個編號')return`輸入 99，應該只說「沒有這個編號」，現在說的是「${J(e.said)||'（沒有說話）'}」。`;for(const n of[2,5]){e=await sim(p,{},[''+n,''+n]);if(J(e.L['訂位名單'])!==J(SEATS.filter((_,i)=>i!==n-1))||J(e.said)!=='刪除完成')return`輸入 ${n} 是正確的編號，卻沒有順利刪除。看看比較符號，還有積木放在哪一邊。`;}},ok:'所有功能都做好了，只差接線和蓋上蓋子。'},
+ {n:'蓋上蓋子',lid:1,g:'四個按鈕還沒有接到程式。看看每段程式會問什麼，點一個按鈕，再點它應該執行的程式，把線接好。',k:'按鈕只負責送出廣播，真正的工作都由「服務生」身上的程式完成。',
+  ports:[['刪除',[N('askDel')]],['新增',[N('askNew')]],['查詢',[N('askQ')]],['修改',[N('askNo')]]],keys:['新增','修改','查詢','刪除']}],
+ scripts:[['flag',0],['新增',1],['修改',3],['查詢',5],['刪除',6]],press:b=>b,
+ more:'在「修改」也加上編號檢查。輸入 0 又該怎麼擋？'}
+};
+
+/* 積木盒裡每個積木的白話說明 */
+const WHAT={clearS:'把學生名單清成空的',clearW:'把抽中名單清成空的',clearB:'把訂位名單整個清成空的',addAll:'把 15 位學生放進名單',pick:'隨機抽一位，記在「姓名」裡',sayName:'老師說出一句話',save:'放到清單的最後面',rep:'裡面的積木做很多次，次數固定',until:'裡面的積木一直做，做到條件成立才停',ifHas:'名單裡已經有這個人，才做裡面的積木',ifNot:'名單裡還沒有這個人，才做裡面的積木',askN:'問問題，等使用者回答',setN:'把一個值記在「人數」裡',cast:'發出訊息，叫收到訊息的程式開始做事',ifMany:'條件成立做上面，不成立做下面',lack:'老師說出「人數不足」',
+addB:'把原本的 5 筆資料放進名單',askNew:'問問題，等客人回答',askDel:'問問題，等使用者回答',askNo:'問第一題，等使用者回答',askCt:'問第二題，等使用者回答',askQ:'問問題，等使用者回答',addAns:'把回答放到名單的最後面',insAns:'把回答放到名單的最前面',sayNew:'告訴客人已經新增',del:'只刪掉其中一筆',sayDel:'告訴使用者刪好了',setNo:'把現在的回答記在「編號」裡',repl:'把其中一筆換成新的內容',sayMod:'告訴使用者改好了',sayNo:'說出「訂位編號為」加上你選的內容',ifFind:'名單裡有這筆資料做上面，沒有做下面',sayNone:'告訴使用者查不到',ifBig:'條件成立做上面，不成立做下面',sayBad:'告訴使用者沒有這個編號',tHi:'說出一句話',tRep:'裡面的積木會做 3 次',tBad:''};
+/* 操作教學用的三個積木 */
+Object.assign(BL,{tHi:say('looks',p=>`說出 ${p('x')} 持續 ${t(1)} 秒`,{x:[['你好','你好'],['大家好','大家好']]},x=>x.x,1),tRep:{c:'ctl',one:1,h:()=>`重複 ${t(3)} 次`,r:async(e,x,n)=>{for(let i=0;i<3;i++)await e.seq(n.b);}},tBad:say('looks',()=>`說出 ${t('我是多出來的')} 持續 ${t(1)} 秒`,0,()=>'我是多出來的',1)});
+</script>
+<script>
+{
+const $=i=>document.getElementById(i),esc=s=>String(s).replace(/[&<>"']/g,c=>'&#'+c.charCodeAt(0)+';');
+const KEY='list-machine-v1',wait=ms=>new Promise(r=>setTimeout(r,ms));
+let S={sys:'lot',lot:{lv:0,done:[],prog:{},wire:{}},book:{lv:0,done:[],prog:{},wire:{}}};
+try{const o=JSON.parse(localStorage.getItem(KEY));if(o&&o.lot&&o.book)S=o;}catch(e){}
+const keep=()=>{try{localStorage.setItem(KEY,JSON.stringify(S));}catch(e){}};
+let phase='edit',step=0,G,P,LV,prog=[],hist=[],caret=null,sel=null,busy=false,env=null,fails=0,shown=0,uid=1,fresh=-1,pickKey=null,shut=false;
+
+/* ---- 操作教學：做到了才會進下一步 ---- */
+const kids=n=>[...(n.b||[]),...(n.e||[])],flat=L=>L.flatMap(n=>[n,...flat(kids(n))]),has=k=>flat(prog).some(n=>n.k===k);
+const TUT={n:'操作教學',hat:'flag',tut:1,pal:[],g:'花 1 分鐘學會怎麼拼積木。照著畫面最下面黑色區塊的指示做，做對了會自動換下一步。',steps:[
+  {pal:['tHi'],t:()=>'點一下積木盒裡的紫色積木。它會跳到「你的程式」的虛線框裡。',at:'#pal .k',ok:()=>has('tHi')},
+  {pal:['tHi'],t:()=>'紫色積木上有一個黃色的「？」，代表要由你決定。點開它，選「大家好」。',at:'#ws select.no',ok:()=>flat(prog).some(n=>n.k==='tHi'&&n.p.x===1)},
+  {pal:['tRep'],t:()=>has('tRep')?'放在下面了。按住橘色的「重複 3 次」，拖到紫色積木的上面再放開。':'按住橘色的「重複 3 次」，拖到紫色積木的上面再放開。藍綠色的線會告訴你會放在哪裡。',at:()=>has('tRep')?'#ws .ctl':'#pal .k',ok:()=>{const a=prog.findIndex(n=>n.k==='tRep'),b=prog.findIndex(n=>n.k==='tHi');return a>=0&&(b>a||prog[a].b.some(n=>n.k==='tHi'));}},
+  {pal:[],t:()=>'按住紫色積木，拖進「重複」中間的白色空格。這樣它就會重複 3 次。',at:'#ws .looks',ok:()=>prog.some(n=>n.k==='tRep'&&n.b.some(m=>m.k==='tHi'))},
+  {pal:[],in:()=>prog.push(mk('tBad')),t:()=>'多了一個不要的積木「我是多出來的」。點它一下，再按右上角的黑色 ✕ 拿掉。',at:()=>{const n=flat(prog).find(n=>n.k==='tBad');return n&&(sel===n.i?'#ws .sel>.x':`#ws [data-i="${n.i}"]`);},ok:()=>!has('tBad')},
+  {pal:[],t:()=>'拼好了！按右邊綠色的「執行」，看看舞臺上會發生什麼事。',at:'#run',ok:()=>false}]};
+const cur=()=>LV<0?TUT:G.levels[LV];
+function tutStep(){if(LV>=0)return;let moved=false;while(TUT.steps[step].ok()){step++;moved=true;if(TUT.steps[step].in)TUT.steps[step].in();}if(moved){sel=null;caret={c:'root',i:prog.length};}drawPal();}
+
+/* ---- 畫面最下面的「下一步」 ---- */
+function coach(){
+  const l=cur();let s='下一步',x='',at=null;
+  if(phase==='demo'){s='示範';x='看舞臺上會發生什麼事。這就是你要做出來的效果。';}
+  else if(phase==='ask'){x='在舞臺下方的格子輸入回答，再按「確定」。'+(l.demo&&l.demo[0].a?`不知道打什麼，可以輸入「${l.demo[0].a[env.qn|0]||'3'}」。`:'');at='#ask';}
+  else if(busy){s='執行中';x=l.lid?'看舞臺上的結果。':'看舞臺，也看看你的程式做到哪一個積木了。';}
+  else if(phase==='pass'){s='過關';x=l.tut?'操作都學會了，開始闖關吧。':`「${l.n}」裝進機器了。`;at='#next';}
+  else if(l.tut){const q=TUT.steps[step];s=`操作教學，第 ${step+1} 步，共 ${TUT.steps.length} 步`;x=q.t();at=typeof q.at==='function'?q.at():q.at;}
+  else if(l.lid){
+    if(P.done[LV])x='按舞臺上的按鈕玩玩看，再往下看怎麼在 Scratch 做出來。';
+    else{const left=l.keys.filter(k=>P.wire[k]==null);
+      if(pickKey)x=`看右邊四段程式，點「${pickKey}」應該執行的那一段。`;
+      else if(left.length){x=`點左邊的按鈕「${left[0]}」。還有 ${left.length} 條線沒接。`;at='#wa'+l.keys.indexOf(left[0]);}
+      else{x='線都接好了，按「蓋上蓋子」。';at='#shut';}}}
+  else if(phase==='fail'){x='看舞臺下面的紅框，它會說哪裡不對。改好積木，再按「執行」。'+(fails>1?'卡住的話，按「提示」。':'');if(fails>1)at='#hint';}
+  else if(blank(prog)){x='還有黃色的「？」沒選。點開它，選一個你覺得對的。';at='#ws select.no';}
+  else if(JSON.stringify(strip(prog))===start){x='先按「看示範」，了解要做出什麼。再從積木盒挑積木，放進你的程式。';at=seen?'#pal':'#demo';if(seen)x='從積木盒挑積木，照「這一關要做到」的順序放進你的程式。';}
+  else{x='拼好了就按「執行」。拼錯沒關係，會告訴你哪裡不對。';at='#run';}
+  $('cS').textContent=s;if($('cT').textContent!==x)$('cT').textContent=x;
+  document.querySelectorAll('.ping').forEach(e=>e.classList.remove('ping'));const e=at&&document.querySelector(at);if(e)e.classList.add('ping');where();if(l.tut&&at!==lastAt&&!busy){if(e&&!$('goto').hidden)e.scrollIntoView({behavior:'smooth',block:'center'});}lastAt=at;
+  $('run').hidden=busy||!!l.lid||phase==='pass'||(!!l.tut&&step<5);$('stop').hidden=!busy;$('next').hidden=busy||phase!=='pass';$('skip').hidden=!l.tut||busy||phase==='pass';
+  $('next').textContent=l.tut?'開始第 1 關':'下一關';$('demo').disabled=busy;
+}
+let start='',seen=false,lastAt=null;
+/* 要操作的東西不在畫面上時，出現「帶我去」 */
+function where(){const e=document.querySelector('.ping');let off=false;if(e&&!e.closest('.coach')){const r=e.getBoundingClientRect();off=r.bottom<20||r.top>innerHeight-130;}$('goto').hidden=!off;}
+addEventListener('scroll',where,{passive:true});addEventListener('resize',where);
+$('goto').onclick=()=>{const e=document.querySelector('.ping');if(e)e.scrollIntoView({behavior:'smooth',block:'center'});};
+
+/* ---- 程式樹 ---- */
+const copy=a=>(a||[]).map(n=>({k:n.k,p:{...n.p},i:uid++,b:n.b||BL[n.k].one||BL[n.k].two?copy(n.b):undefined,e:BL[n.k].two?copy(n.e):undefined}));
+const strip=a=>a.map(n=>({k:n.k,p:n.p,b:n.b&&strip(n.b),e:n.e&&strip(n.e)}));
+const mk=k=>copy([N(k)])[0];
+function find(id,L=prog,c='root'){for(let i=0;i<L.length;i++){const n=L[i];if(n.i===id)return{L,i,n,c};for(const s of['b','e'])if(n[s]){const r=find(id,n[s],n.i+s);if(r)return r;}}}
+const seqOf=c=>c==='root'?prog:(f=>f&&f.n[c.slice(-1)])(find(+c.slice(0,-1)));
+const solved=(g,i)=>copy(S[S.sys].prog[i]||g.levels[i].sol());
+const blank=(L)=>L.some(n=>Object.keys(BL[n.k].op||{}).some(x=>n.p[x]==null)||(n.b&&blank(n.b))||(n.e&&blank(n.e)));
+
+/* ---- 執行器：畫面上的執行和背後的測試共用 ---- */
+function makeEnv(init={},answers){
+  const e={V:Object.fromEntries(G.vars.map(x=>[x,''])),L:G.lists(),M:init.M||{},ans:'',said:[],asked:[],names:NAMES,n:0,cap:6000};
+  Object.assign(e.V,init.V);Object.assign(e.L,init.L);
+  e.tick=()=>{if(e.halt)throw'stop';if(++e.n>e.cap)throw'loop';};
+  e.ev=c=>c==='?'?e.ans:c[0]==='$'?e.V[c.slice(1)]:c[0]==='#'?e.L[c.slice(1)].length:c[0]==='@'?e.L[c.slice(1)].indexOf(e.ans)+1:c;
+  e.say=x=>{e.said.push(x);};e.ask=q=>{e.asked.push(q);return answers&&answers.length?answers.shift():'';};
+  e.seq=async L=>{for(const n of L){e.tick();if(e.on)await e.on(n);const b=BL[n.k],x={};for(const k in b.op||{})x[k]=e.ev(b.op[k][n.p[k]][1]);await b.r(e,x,n);if(e.after)await e.after(n);}};
+  return e;
+}
+async function sim(p,init,answers){const e=makeEnv(init||{},answers);try{await e.seq(p);}catch(x){if(x!=='loop')throw x;e.err=x;}return e;}
+globalThis.GET=i=>solved(G,i);
+
+/* ---- 舞臺 ---- */
+const LISTS={l0:'學生名單',l1:'抽中名單',l2:'訂位名單'};
+function drawStage(){
+  if(!env)return;
+  for(const id in LISTS){const L=env.L[LISTS[id]];if(!L)continue;const old=$(id).querySelector('ol'),y=old?old.scrollTop:0,grew=old&&L.length>old.children.length;
+    $(id).innerHTML=`<h4>${LISTS[id]}</h4><ol>${L.map((x,i)=>`<li><span>${i+1}</span><b>${esc(x)||'&nbsp;'}</b></li>`).join('')}</ol><footer>長度 ${L.length}</footer>`;
+    const n=$(id).querySelector('ol');n.scrollTop=grew?1e6:y;}
+  $('vals').innerHTML=G.vars.map(x=>`<span>${x} <b>${esc(env.V[x])||'（空）'}</b></span>`).join('')+`<span>詢問的答案 <b style="background:#23718f">${esc(env.ans)||'（空）'}</b></span>`;
+}
+function bubble(x){$('bub').textContent=x||'';$('bub').hidden=!x;}
+let answer=null;
+$('ask').addEventListener('submit',e=>{e.preventDefault();if(answer){const f=answer;answer=null;$('ask').hidden=true;bubble();phase='run';coach();f($('ans').value.trim());}});
+function live(e){
+  e.cap=700;
+  const nap=async ms=>{const end=performance.now()+ms;while(performance.now()<end){if(e.halt)throw'stop';await wait(Math.min(60,ms));}};
+  e.on=async n=>{document.querySelectorAll('.k.run').forEach(x=>x.classList.remove('run'));const el=document.querySelector(`#ws [data-i="${n.i}"]`);if(el)el.classList.add('run');await nap(e.n>80?16:e.slow||220);};e.nap=nap;
+  e.after=()=>drawStage();
+  e.say=async(x,s)=>{e.said.push(x);drawStage();bubble(x);await nap(s*600);bubble();};
+  e.ask=q=>{bubble(q);$('ans').value='';$('ask').hidden=false;$('ans').focus({preventScroll:true});phase='ask';coach();e.qn=(e.qn|0)+1;return new Promise((ok,no)=>{answer=ok;e.cancel=()=>no('stop');});};
+  return e;
+}
+function setBusy(b){busy=b;if(b&&phase!=='demo')phase='run';['undo','reset'].forEach(i=>$(i).disabled=b);document.querySelectorAll('.keys button,#bays button,#sys button,#ws select').forEach(x=>x.disabled=b||x.dataset.lock==='1');coach();}
+const show=el=>{const r=el.getBoundingClientRect();if(r.top<0||r.bottom>innerHeight-110)el.scrollIntoView({behavior:'smooth',block:'start'});};
+function halt(){if(!env)return;env.halt=true;answer=null;$('ask').hidden=true;bubble();if(env.cancel)env.cancel();}
+async function perform(list){
+  setBusy(true);let err=null;
+  try{await env.seq(list);}catch(x){if(typeof x!=='string')throw x;err=x;}
+  finally{document.querySelectorAll('.k.run').forEach(x=>x.classList.remove('run'));$('ask').hidden=true;bubble();drawStage();if(phase!=='demo')phase='edit';setBusy(false);}
+  return err;
+}
+const note=(c,h,p,b='')=>{$('msg').innerHTML=`<div class="msg ${c}"><h3>${h}</h3><p>${p}</p>${b}</div>`;};
+const token=()=>S.sys+LV;
+$('run').onclick=async()=>{
+  if(busy)return;
+  const fail=(h,x)=>{phase='fail';note('bad',h,x);coach();show($('msg'));};
+  if(LV<0){show($('stage'));env=live(makeEnv());const err=await perform(prog);if(LV>=0)return;if(err){phase='edit';return coach();}phase='pass';S.tut=true;keep();note('good','操作教學完成','老師連說了 3 次「大家好」，因為積木放在「重複」裡面。');return coach();}
+  if(!prog.length)return fail('還沒有積木','點一下積木盒裡的積木，把它放進你的程式。');
+  if(blank(prog))return fail('還有「？」沒選','黃色的「？」是要你決定的地方。點開它，每個都要選好。');
+  $('msg').innerHTML='';const lv=cur(),me=token();show($('stage'));
+  env=live(makeEnv({...(lv.init?lv.init():{}),V:lv.V,M:lv.msgs?lv.msgs(GET):{}}));drawStage();
+  const err=await perform(prog);if(me!==token())return;
+  if(err==='stop'){phase='edit';note('','已停止','改好積木後，再按一次「執行」。');return coach();}
+  const bad=await lv.check(prog,sim);
+  if(bad){fails++;drawHint();return fail('還差一點',bad);}
+  const first=!P.done[LV];P.done[LV]=true;P.prog[LV]=strip(prog);if(first)fresh=LV;keep();drawRig();fresh=-1;
+  note('good','過關！「'+lv.n+'」裝好了',lv.ok);phase='pass';coach();show($('msg'));
+};
+$('next').onclick=()=>go(LV+1);$('skip').onclick=()=>{S.tut=true;keep();go(P.lv||0);};$('tut').onclick=()=>go(-1);
+/* 示範：用解答在舞臺上跑一次，不顯示積木 */
+$('demo').onclick=async()=>{
+  if(busy)return;const l=cur(),me=token();seen=true;$('msg').innerHTML='';show($('stage'));let err;
+  const list=l.demo||[{V:l.V}];
+  for(const [i,x] of list.entries()){
+    phase='demo';$('tagd').hidden=false;$('tagd').textContent='示範'+(x.t?'：'+x.t:'中');
+    env=live(makeEnv({...(l.init?l.init():{}),V:x.V,M:l.msgs?l.msgs(GET):{}}));env.slow=420;env.names=NAMES;const E0=env,a=(x.a||[]).slice();
+    E0.ask=async q=>{bubble(q);$('ans').value='';$('ask').hidden=false;await E0.nap(900);const r=a.shift()||'';$('ans').value=r;await E0.nap(900);$('ask').hidden=true;bubble();return r;};
+    drawStage();setBusy(true);try{await E0.nap(500);}catch(e){}
+    err=await perform(copy(l.sol()));if(me!==token())return;if(err)break;
+    if(i<list.length-1){setBusy(true);await wait(700);if(me!==token())return;}else await wait(300);
+  }
+  if(me!==token())return;$('tagd').hidden=true;phase='edit';busy=false;note('','示範結束','你的程式要做出一樣的效果。想再看一次，可以再按「看示範」。');coach();
+};
+$('stop').onclick=halt;
+
+/* ---- 畫積木 ---- */
+const LISTN=['學生名單','抽中名單','訂位名單','抽籤','抽n人'];
+const FLAG='<svg width="18" height="18" viewBox="0 0 20 20" style="vertical-align:-3px"><path d="M4 2v17" stroke="#1d5f1d" stroke-width="2"/><path d="M5 3c4-2 6 2 11 0v8c-5 2-7-2-11 0z" fill="#2b8a2b"/></svg>';
+const hat=h=>`<div class="k evt"><div class="h">${h==='flag'?`當 ${FLAG} 被點擊`:`當收到訊息 <i class="d">${h}</i>`}</div></div>`;
+function html(n,mode){ // mode: ws 可編輯、pal 積木盒、still 只展示
+  const b=BL[n.k],p=x=>{const O=b.op[x];if(mode==='pal')return'<i class="q">？</i>';if(mode==='still'){const[a,q]=O[n.p[x]];return`<i class="${({$:'v','?':'s','#':'l','@':'l'})[q[0]]||(BL[n.k].op[x].some(z=>z[1]===z[0]&&LISTN.includes(z[0]))?'d':'t')}">${esc(a)}</i>`;}
+    return`<select data-p="${x}" id="s${n.i}${x}" aria-label="選擇" class="${n.p[x]==null?'no':''}"><option value="">？</option>${O.map((q,j)=>`<option value="${j}"${n.p[x]===j?' selected':''}>${esc(q[0])}</option>`).join('')}</select>`;};
+  const inner=(s)=>`<div class="seq"${mode==='ws'?` data-c="${n.i+s}"`:''}>${mode==='pal'?'':seq(n[s]||[],mode,n.i+s)}</div>`;
+  const c=b.c==='evt2'?'evt':b.c;
+  return`<div class="k ${c}${mode==='ws'&&sel===n.i?' sel':''}" ${c==='evt'?'style="border-radius:6px;cursor:inherit"':''} ${mode==='ws'?`data-i="${n.i}" tabindex="0"`:mode==='pal'?`data-new="${n.k}" tabindex="0" role="button"`:''}><div class="h">${b.h(p)}</div>${b.one||b.two?inner('b'):''}${b.two?'<div class="h">否則</div>'+inner('e'):''}${b.one||b.two?'<div class="f"></div>':''}${mode==='ws'?'<button class="x" aria-label="拿掉這個積木">✕</button>':''}</div>`;
+}
+const CAR='<div class="car">放這裡</div>';
+function seq(L,mode,c){let h='';L.forEach((n,i)=>{if(mode==='ws'&&caret&&caret.c===c&&caret.i===i)h+=CAR;h+=html(n,mode);});if(mode==='ws'&&caret&&caret.c===c&&caret.i>=L.length)h+=CAR;return h;}
+function drawWs(){
+  const f=document.activeElement&&document.activeElement.id;
+  if(!seqOf(caret.c))caret={c:'root',i:prog.length};
+  $('ws').innerHTML=hat(cur().hat)+`<div class="seq" data-c="root" style="margin-top:2px">${seq(prog,'ws','root')}</div>`;
+  $('undo').disabled=!hist.length;coach();if(f&&/^s\d/.test(f)&&$(f))$(f).focus();
+}
+const snap=()=>{hist.push(JSON.stringify(prog));if(hist.length>60)hist.shift();};
+const saveDraft=()=>{if(LV<0)return;P.draft=P.draft||{};P.draft[LV]=strip(prog);keep();};
+const change=f=>{snap();f();saveDraft();if(phase!=='edit')phase='edit';tutStep();drawWs();};
+function insert(nodes,c,i){const L=seqOf(c);L.splice(i,0,...nodes);const n=nodes[nodes.length-1];caret=nodes.length===1&&n.b&&!n.b.length?{c:n.i+'b',i:0}:{c,i:i+nodes.length};}
+function remove(id){change(()=>{const f=find(id);f.L.splice(f.i,1,...(f.n.b||[]),...(f.n.e||[]));caret={c:f.c,i:f.i};sel=null;});}
+$('undo').onclick=()=>{if(!hist.length)return;prog=copy(JSON.parse(hist.pop()));sel=null;caret={c:'root',i:prog.length};saveDraft();phase='edit';drawWs();};
+$('reset').onclick=()=>LV<0?go(-1,true):change(()=>{prog=begin(LV);sel=null;caret={c:'root',i:prog.length};});
+$('ws').addEventListener('change',e=>{const s=e.target.closest('select');if(!s)return;const id=+s.closest('[data-i]').dataset.i;change(()=>{find(id).n.p[s.dataset.p]=s.value===''?null:+s.value;});});
+
+/* 點一下 */
+function tapNew(k){change(()=>insert([mk(k)],caret.c,caret.i));sel=null;drawWs();}
+function tapOld(id){const f=find(id);if(sel===id){sel=null;}else{sel=id;caret=f.n.b&&!f.n.b.length?{c:id+'b',i:0}:{c:f.c,i:f.i+1};}drawWs();}
+document.addEventListener('keydown',e=>{const k=e.target.closest&&e.target.closest('.k');if(!k||e.target!==k||busy)return;
+  if(e.key==='Enter'||e.key===' '){e.preventDefault();if(k.dataset.new)tapNew(k.dataset.new);else if(k.dataset.i){const id=k.dataset.i;tapOld(+id);const q=document.querySelector(`[data-i="${id}"]`);q&&q.focus();}}
+  if((e.key==='Delete'||e.key==='Backspace')&&k.dataset.i){e.preventDefault();remove(+k.dataset.i);}});
+$('ws').addEventListener('click',e=>{if(busy)return;const x=e.target.closest('.x');if(x)return remove(+x.parentNode.dataset.i);
+  const s=e.target.closest('.seq');if(s&&e.target===s&&s.dataset.c!=='root'){caret={c:s.dataset.c,i:seqOf(s.dataset.c).length};sel=null;drawWs();}});
+
+/* 拖曳：跟 Scratch 一樣，下面接著的積木會一起走 */
+let drag=null;
+$('bench').addEventListener('pointerdown',e=>{
+  if(busy||e.button||e.target.closest('select,button'))return;const k=e.target.closest('[data-new],[data-i]');if(!k)return;
+  drag={k,x:e.clientX,y:e.clientY,on:false,id:e.pointerId};
+});
+addEventListener('pointermove',e=>{
+  if(!drag||e.pointerId!==drag.id)return;
+  if(!drag.on){if(Math.hypot(e.clientX-drag.x,e.clientY-drag.y)<7)return;drag.on=true;
+    const r=drag.k.getBoundingClientRect(),g=document.createElement('div');g.className='ghost still';drag.dx=drag.x-r.left;drag.dy=drag.y-r.top;
+    let els=[drag.k];if(drag.k.dataset.i)for(let s=drag.k.nextElementSibling;s;s=s.nextElementSibling)if(s.dataset.i)els.push(s);
+    els.forEach(x=>{const c=x.cloneNode(true),a=x.querySelectorAll('select');c.classList.remove('sel');c.querySelectorAll('select').forEach((s,i)=>s.value=a[i].value);g.append(c);if(drag.k.dataset.i)x.classList.add('lift');});
+    document.body.append(g);drag.g=g;document.querySelectorAll('.car').forEach(x=>x.style.visibility='hidden');}
+  e.preventDefault();drag.g.style.transform=`translate(${e.clientX-drag.dx}px,${e.clientY-drag.dy}px)`;
+  document.querySelectorAll('.mark').forEach(x=>x.remove());drag.to=null;
+  const w=$('ws').parentNode.getBoundingClientRect();if(e.clientX<w.left-20||e.clientX>w.right+20||e.clientY<w.top-20||e.clientY>w.bottom+30){return;}
+  const top=e.clientY-drag.dy,left=e.clientX-drag.dx;let best=1e9;
+  $('ws').querySelectorAll('.seq').forEach(s=>{if(s.closest('.lift'))return;const r=s.getBoundingClientRect(),ch=[...s.children].filter(x=>x.dataset.i&&!x.classList.contains('lift'));
+    for(let i=0;i<=ch.length;i++){const y=i<ch.length?ch[i].getBoundingClientRect().top:ch.length?ch[i-1].getBoundingClientRect().bottom:r.top+4,q=Math.abs(top-y)+Math.abs(left-r.left)*.35;if(q<best){best=q;drag.to={c:s.dataset.c,i,s,ref:ch[i]};}}});
+  if(drag.to){const m=document.createElement('div');m.className='mark';drag.to.s.insertBefore(m,drag.to.ref||null);}
+});
+function endDrag(e,cancel){
+  if(!drag||e.pointerId!==drag.id)return;const D=drag;drag=null;
+  if(!D.on){if(!cancel){if(D.k.dataset.new)tapNew(D.k.dataset.new);else tapOld(+D.k.dataset.i);}return;}
+  D.g.remove();if(cancel)return drawWs();
+  const old=D.k.dataset.i;if(!D.to&&!old)return drawWs();
+  sel=null;change(()=>{let nodes;if(old){const f=find(+old);nodes=f.L.splice(f.i);}else nodes=[mk(D.k.dataset.new)];if(D.to)insert(nodes,D.to.c,D.to.i);else caret={c:'root',i:prog.length};});
+}
+addEventListener('pointerup',e=>endDrag(e));addEventListener('pointercancel',e=>endDrag(e,true));
+
+function drawPal(){const l=cur(),K=l.tut?TUT.steps[step].pal:l.pal;$('pal').innerHTML=K.map(k=>`<div class="pi">${html(mk(k),'pal')}<p>${WHAT[k]}</p></div>`).join('')||'<p class="small">這一步不用拿新的積木</p>';
+  $('palT').textContent=l.tut?'要用的積木會放在這裡':K.length>2?'點一下或拖曳就能放進程式。順序是打亂的，也不一定每個都要用':'點一下或拖曳就能放進程式';}
+
+/* ---- 提示 ---- */
+function drawHint(){
+  const h=cur().h||[],box=$('hints'),b=$('hint');box.hidden=!shown;
+  const can=shown<h.length||(shown===h.length&&fails>=2);b.disabled=shown>h.length;b.textContent=shown<h.length?`提示（${shown+1} / ${h.length}）`:'看解答';if(shown===h.length&&!can)b.disabled=true;
+  box.innerHTML=`<ol>${h.slice(0,shown).map(x=>`<li>${x}</li>`).join('')}</ol>`+(shown===h.length&&!can?'<p class="small">自己執行 2 次還沒過，就可以看解答。</p>':'')+(shown>h.length?`<div class="still">${hat(cur().hat)}<div class="seq">${seq(cur().sol(),'still')}</div></div>`:'');
+}
+$('hint').onclick=()=>{shown++;drawHint();};
+
+/* ---- 機器 ---- */
+function drawRig(){
+  document.querySelectorAll('#sys button').forEach(b=>b.setAttribute('aria-pressed',b.dataset.s===S.sys));
+  $('bays').innerHTML=G.levels.map((l,i)=>{const lock=!P.all&&i>0&&!P.done[i-1]&&!P.done[i];
+    return`<button class="bay${P.done[i]?' done':''}${i===LV?' cur':''}${i===fresh?' fresh':''}${l.lid?' lidb':''}" data-l="${i}" data-lock="${lock?1:0}" ${lock?'disabled':''} ${i===LV?'aria-current="step"':''} aria-label="第 ${i+1} 關 ${l.n}${P.done[i]?'，已完成':lock?'，還沒開放':''}"><b>${i+1}</b>${l.n}</button>`;}).join('');
+  $('lidT').textContent=G.name+' 完成';$('rig').classList.toggle('shut',shut);$('open').tabIndex=shut?0:-1;
+}
+$('bays').addEventListener('click',e=>{const b=e.target.closest('[data-l]');if(b&&!shut)go(+b.dataset.l);});
+$('open').onclick=()=>{shut=false;drawRig();};
+$('sys').addEventListener('click',e=>{const b=e.target.closest('[data-s]');if(b&&b.dataset.s!==S.sys){S.sys=b.dataset.s;load();}});
+const begin=i=>{const l=G.levels[i];return l.from!=null?solved(G,l.from):l.prev?solved(G,i-1):[];};
+function go(i,quiet){
+  if(env)halt();LV=i;if(i>=0)P.lv=i;keep();const l=cur();phase='edit';step=0;seen=false;busy=false;$('tagd').hidden=true;fails=0;shown=0;sel=null;hist=[];pickKey=null;$('msg').innerHTML='';
+  shut=!!(l.lid&&P.done[i]);['demo','gR','hint','undo'].forEach(x=>$(x).hidden=!!l.tut);if(l.lid)$('demo').hidden=true;
+  $('gP').hidden=!(l.prev||l.from!=null);$('gL').innerHTML=(l.todo||[]).map(x=>`<li><span>${x}</span></li>`).join('');$('gL').hidden=$('gL').previousElementSibling.hidden=!l.todo;$('how').hidden=!!l.tut;
+  $('gT').textContent=l.tut?l.n:`第 ${i+1} 關　${l.n}`;$('gG').textContent=l.g;$('gK').textContent=l.k||'';$('gK').hidden=false;
+  $('stage').dataset.s=S.sys;env=makeEnv({...(l.init?l.init():{}),V:l.V});drawStage();bubble();
+  document.querySelectorAll('.keys').forEach(k=>k.hidden=!(l.lid&&P.done[i]));
+  $('bench').hidden=!!l.lid;$('final').hidden=!l.lid;$('cols').classList.toggle('solo',!!l.lid);$('cols').hidden=!!l.lid&&!P.done[i];
+  if(l.lid)drawFinal();
+  else{start=JSON.stringify(strip(l.tut?[]:begin(i)));prog=l.tut?[]:P.draft&&P.draft[i]?copy(P.draft[i]):P.prog[i]?copy(P.prog[i]):begin(i);caret={c:'root',i:prog.length};
+    $('where').textContent=l.tut?'積木會從黃色積木開始，由上往下執行':l.hat==='flag'?`在「${G.who}」身上。按下綠旗後，由上往下執行`:`在「${G.who}」身上。收到「${l.hat}」這個訊息後，由上往下執行`;drawPal();drawWs();if(!l.tut)drawHint();}
+  drawRig();setBusy(false);phase='edit';coach();if(!quiet)show($('rig').nextElementSibling||$('gT'));if(!quiet)$('gT').scrollIntoView({behavior:'smooth',block:'start'});
+}
+
+/* ---- 最後一關：接線、蓋上蓋子 ---- */
+const portHtml=p=>`<span class="still">${seq(p[1],'still')}</span>`.replace(/<i class="t">1<\/i>/,p[2]?`<i class="t">${p[2]}</i>`:'<i class="t">1</i>');
+function scripts(){return Object.fromEntries(G.scripts.map(([h,i])=>[h,solved(G,i)]));}
+function drawFinal(){
+  const l=cur(),F=$('final');
+  if(P.done[LV]){
+    $('gT').textContent=G.name+' 完成了！';$('gG').textContent='按舞臺上的按鈕試試看，現在執行的就是你一關一關拼出來的程式。';$('gK').hidden=true;
+    const other=S.sys==='lot'?'book':'lot',ls=Object.keys(G.lists()).map(x=>`「${x}」`).join('、'),vs=G.vars.map(x=>`「${x}」`).join('、');
+    F.innerHTML=`<h2 style="margin-top:28px">換你在 Scratch 做出來</h2>
+      <ol class="steps"><li>打開 Scratch 的起始檔。沒有檔案的話開新專案，準備一個「${G.who}」角色，和 ${l.keys.map(k=>`「${k}」`).join('')} 4 個按鈕角色。</li><li>在「變數」分類建立清單 ${ls}，再建立變數 ${vs}。起始檔裡已經有了，就不用再建。</li><li>點「${G.who}」角色，拼出下面標著「${G.who}」的 ${G.scripts.length} 段程式。積木的顏色就是它在 Scratch 的分類。</li><li>點每一個按鈕角色，拼出各自的程式。</li><li>先按綠旗，再按每個按鈕，看看和這裡的結果一不一樣。</li></ol>
+      <div class="all still">${G.scripts.map(([h,i])=>`<div class="box"><p class="small">角色「${G.who}」</p>${hat(h)}<div class="seq" style="margin-top:2px">${seq(solved(G,i),'still')}</div></div>`).join('')}
+      ${l.keys.map(k=>{const p=l.ports.find(x=>x[0]===k);return`<div class="box"><p class="small">按鈕角色「${k}」</p><div class="k evt"><div class="h">當角色被點擊</div></div>${S.sys==='lot'?portHtml(p):`<div class="k evt" style="border-radius:6px;margin-top:2px"><div class="h">廣播訊息 <i class="d">${k}</i></div></div>`}</div>`;}).join('')}</div>
+      <div class="msg" style="margin-top:16px"><h3>延伸挑戰</h3><p>${G.more}</p><button class="btn pri" id="oth">${S[other].done[7]?'看看':'去組裝'}「${GAMES[other].name}」</button></div>`;
+    $('oth').onclick=()=>{S.sys=other;load();scrollTo({top:0,behavior:'smooth'});};
+    document.querySelectorAll('.keys button').forEach(b=>b.disabled=false);env=null;env=live(makeEnv({M:scripts()}));drawStage();return;
+  }
+  const W=P.wire;setTimeout(coach);
+  F.innerHTML=`<div class="box"><div class="wire" id="wire"><svg aria-hidden="true"></svg>${l.keys.map((k,i)=>`<button class="a" id="wa${i}" data-a="${k}" aria-pressed="${pickKey===k}">${k}</button><button id="wp${i}" data-b="${i}" aria-label="程式 ${i+1}${Object.keys(W).filter(x=>W[x]===i).map(x=>'，已接 '+x)}">${portHtml(l.ports[i])}</button>`).join('')}</div></div>
+   <div class="tools" style="margin-top:14px"><button class="btn go" id="shut" ${l.keys.every(k=>W[k]!=null)?'':'disabled'}>蓋上蓋子</button><button class="btn" id="unw">拆掉全部的線</button></div><div id="fmsg" aria-live="polite"></div>`;
+  lines();
+  $('wire').onclick=e=>{const b=e.target.closest('button');if(!b)return;
+    if(b.dataset.a){pickKey=pickKey===b.dataset.a?null:b.dataset.a;}
+    else if(pickKey){const i=+b.dataset.b;for(const x in W)if(W[x]===i)delete W[x];W[pickKey]=i;pickKey=null;}
+    else{drawFinal();$('fmsg').innerHTML='<p class="small" style="margin-top:8px">先點左邊的按鈕，再點右邊的程式。</p>';return;}
+    keep();const id=b.id;drawFinal();$(id).focus({preventScroll:true});};
+  $('unw').onclick=()=>{P.wire={};pickKey=null;keep();drawFinal();};
+  $('shut').onclick=async()=>{
+    const bad=l.keys.filter(k=>l.ports[W[k]][0]!==k);
+    if(bad.length){bad.forEach(k=>delete W[k]);keep();drawFinal();$('fmsg').innerHTML=`<div class="msg bad"><h3>蓋子蓋不上</h3><p>「${bad.join('」「')}」接錯了，已經幫你拆掉。看清楚每段程式會做什麼，再接一次。</p></div>`;return;}
+    $('shut').disabled=true;P.done[LV]=true;keep();shut=true;$('rig').scrollIntoView({behavior:'smooth',block:'center'});await wait(500);drawRig();await wait(1700);if(P.lv===LV&&cur().lid)go(LV,true);};
+}
+function lines(){
+  const w=$('wire');if(!w)return;const R=w.getBoundingClientRect(),C=['#d9482a','#0e8c8c','#7a4fd8','#d08a00'],l=cur();
+  w.querySelector('svg').innerHTML=l.keys.map((k,i)=>{const a=$('wa'+i).getBoundingClientRect(),x=a.right-R.left,y=a.top+a.height/2-R.top;let h=`<circle cx="${x}" cy="${y}" r="7" fill="${C[i]}"/>`;
+    const j=P.wire[k];if(j!=null){const b=$('wp'+j).getBoundingClientRect(),X=b.left-R.left,Y=b.top+b.height/2-R.top,m=(X-x)*.55;h+=`<path d="M${x} ${y}C${x+m} ${y} ${X-m} ${Y} ${X} ${Y}" fill="none" stroke="${C[i]}" stroke-width="6" stroke-linecap="round"/><circle cx="${X}" cy="${Y}" r="7" fill="${C[i]}"/>`;}return h;}).join('');
+}
+const ro=new ResizeObserver(lines);ro.observe($('final'));
+document.querySelectorAll('.keys').forEach(k=>{k.innerHTML=k.dataset.w.split(',').map(x=>`<button data-b="${x}">${x}</button>`).join('');
+  k.onclick=async e=>{const b=e.target.closest('button');if(!b||busy)return;$('msg').innerHTML='';env.n=0;env.halt=false;const m=G.press(b.dataset.b,env);
+    const err=await perform(env.M[m]);if(err==='loop')note('bad','程式停不下來','這個輸入讓迴圈永遠等不到結束的條件。真正的 Scratch 也會這樣，要怎麼擋住它？');};});
+
+/* ---- 老師專用 ---- */
+$('tch').addEventListener('submit',e=>{e.preventDefault();if($('code').value.trim()==='list32'){S.lot.all=S.book.all=true;keep();drawRig();$('tmsg').textContent='兩台機器的關卡都開放了。';}else $('tmsg').textContent='密碼不對。';$('code').value='';});
+let sure=false;$('wipe').onclick=()=>{if(!sure){sure=true;$('wipe').textContent='再按一次確定清除';setTimeout(()=>{sure=false;$('wipe').textContent='清除這台機器的進度';},4000);return;}S[S.sys]={lv:0,done:[],prog:{},wire:{}};keep();load();$('tmsg').textContent='已清除。';};
+
+function load(){if(env&&busy)halt();G=GAMES[S.sys];P=S[S.sys];if(!S.tut&&(S.lot.done.length||S.book.done.length))S.tut=true;keep();go(S.tut?P.lv||0:-1,true);}
+load();
+}
+</script>
+</body>
+</html>
