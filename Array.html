@@ -91,6 +91,11 @@ p{margin:0}button,input,select{font:inherit;color:inherit}button{cursor:pointer}
 .half2 svg{width:104px}
 .party .bob{animation-duration:.7s}@keyframes bob{to{transform:translateY(-4px)}}
 .party .fw{animation:fw 1.9s ease-out infinite}@keyframes fw{0%{transform:scale(.1);opacity:0}25%{opacity:1}70%{transform:scale(1);opacity:1}100%{transform:scale(1.15);opacity:0}}
+/* 答錯時的引導 */
+.prog{display:grid;grid-template-columns:auto minmax(0,1fr);gap:12px;align-items:center;margin-top:10px;font-weight:700;font-size:15px}.prog i{height:12px;border-radius:6px;background:var(--line);overflow:hidden}.prog b{display:block;height:100%;background:var(--ok);border-radius:6px}
+.think{background:var(--soft);border-radius:10px;padding:10px 14px;margin-top:10px}.think>b{font:400 18px Huninn,"Noto Sans TC",sans-serif}.pic{margin-top:8px}.msg .tools .btn{margin-top:12px}
+.k.look{outline:4px solid var(--tag);outline-offset:2px;animation:ping 1.1s ease-in-out infinite alternate}
+#fmsg ul{margin:8px 0;padding-left:1.3em}
 </style>
 <header class="night"><div class="wrap">
   <div class="top"><div><h1>聖誕樹不亮了！</h1><p class="small" style="margin-top:6px">Scratch 清單聖誕闖關</p></div><button class="btn" id="snd"></button></div>
@@ -484,7 +489,8 @@ function coach(){
       else if(left.length){x=`點左邊的按鈕「${left[0]}」。還有 ${left.length} 條線沒接。`;at='#wa'+l.keys.indexOf(left[0]);}
       else{x='線都接好了，按「蓋上蓋子」。';at='#shut';}}}
   else if(S.sys==='duo'&&P.done[0]&&!redo){s='全部完成';x='大家都入座了！在證明上寫下你的班級、座號和姓名。';at='#cname';}
-  else if(phase==='fail'){x='看舞臺下面的紅框，它會說哪裡不對。改好積木，再按「執行」。'+(fails>1?'卡住的話，按「提示」。':'');if(fails>1)at='#hint';}
+  else if(guided)[s,x,at]=guideCoach();
+  else if(phase==='fail'){x=fails>1?'紅框裡有更多說明。還是卡住的話，按「一步一步帶我修」。':'看舞臺下面的紅框，它會帶你想哪裡不對。改好積木，再按「執行」。';if(fails>1)at='#gd';}
   else if(blank(prog)){x='還有黃色的「？」沒選。點開它，選一個你覺得對的。';at='#ws select.no';}
   else if(JSON.stringify(strip(prog))===start){x='先按「看示範」，了解要做出什麼。再從積木盒挑積木，放進你的程式。';at=seen?'#pal':'#demo';if(seen)x='從積木盒挑積木，照「這一關要做到」的順序放進你的程式。';}
   else{x='拼好了就按「執行」。拼錯沒關係，會告訴你哪裡不對。';at='#run';}
@@ -556,7 +562,7 @@ const note=(c,h,p,b='')=>{$('msg').innerHTML=`<div class="msg ${c}"><h3>${h}</h3
 const token=()=>S.sys+LV;
 $('run').onclick=async()=>{
   if(busy)return;
-  const fail=(h,x)=>{phase='fail';beep('bad');note('bad',h,x);coach();show($('msg'));};
+  const fail=(h,x,b='')=>{phase='fail';beep('bad');note('bad',h,x,b);if(b)drawWs();coach();show($('msg'));};
   if(LV<0){show($('stage'));env=live(makeEnv());const err=await perform(prog);if(LV>=0)return;if(err){phase='edit';return coach();}phase='pass';S.tut=true;keep();note('good','操作教學完成','老師連說了 3 次「大家好」，因為積木放在「重複」裡面。');return coach();}
   if(!prog.length)return fail('還沒有積木','點一下積木盒裡的積木，把它放進你的程式。');
   if(blank(prog))return fail('還有「？」沒選','黃色的「？」是要你決定的地方。點開它，每個都要選好。');
@@ -565,8 +571,8 @@ $('run').onclick=async()=>{
   const err=await perform(prog);if(me!==token())return;
   if(err==='stop'){phase='edit';note('','已停止','改好積木後，再按一次「執行」。');return coach();}
   const bad=await lv.check(prog,sim);
-  if(bad){fails++;drawHint();laugh();return fail(`還差一點，${BUGS[S.sys][LV][0]}還在搗蛋`,bad);}
-  const first=!P.done[LV],was=!!P.gold[LV];P.done[LV]=true;if(!P.hint[LV])P.gold[LV]=true;const nw=P.gold[LV]&&!was;if(S.sys==='duo'){P.guests=env.L['訂位名單'].slice();redo=true;}P.prog[LV]=strip(prog);if(first||nw)fresh=LV;keep();drawRig();fresh=-1;$('bugS').classList.add('gone');beep('good');confetti(first?46:18);const rest=left();$('crime').querySelector('b').textContent='已經抓回'+BUGS[S.sys][LV][0];
+  if(bad){fails++;drawHint();laugh();return fail(`還差一點，${BUGS[S.sys][LV][0]}還在搗蛋`,bad,help());}
+  const first=!P.done[LV],was=!!P.gold[LV];P.done[LV]=true;if(!P.hint[LV])P.gold[LV]=true;const nw=P.gold[LV]&&!was;if(S.sys==='duo'){P.guests=env.L['訂位名單'].slice();redo=true;}P.prog[LV]=strip(prog);guided=false;look=0;if(first||nw)fresh=LV;keep();drawRig();fresh=-1;$('bugS').classList.add('gone');beep('good');confetti(first?46:18);const rest=left();$('crime').querySelector('b').textContent='已經抓回'+BUGS[S.sys][LV][0];
   note('good',`抓回${nw?'金色的':''}${BUGS[S.sys][LV][0]}了！`,lv.ok+(P.gold[LV]?'':'<br>按「這關重排」，不看提示再拼一次，它會變成金色。')+(S.sys==='duo'?'':`<br><span class="small">${rest?`聖誕樹還缺：左邊 ${8-got('lot')} 個，右邊 ${8-got('book')} 個。`:'16 個吊飾都回來了！'}</span>`));phase='pass';coach();show($('msg'));
 };
 $('next').onclick=()=>{if(S.sys!=='duo'||LV<0)return go(LV+1);redo=false;go(0);confetti(130);beep('party');};$('skip').onclick=()=>{S.tut=true;keep();go(P.lv||0);};$('tut').onclick=()=>enter('lot',-1);
@@ -601,17 +607,18 @@ const CAR='<div class="car">放這裡</div>';
 function seq(L,mode,c){let h='';L.forEach((n,i)=>{if(mode==='ws'&&caret&&caret.c===c&&caret.i===i)h+='<div class="car mid"></div>';h+=html(n,mode);});if(mode==='ws'&&caret&&caret.c===c&&caret.i>=L.length)h+=CAR;return h;}
 function drawWs(){
   const f=document.activeElement&&document.activeElement.id;
+  if(guided){gs=nextFix();if(gs&&gs.to)caret={c:gs.to.c,i:gs.to.i};}
   if(!seqOf(caret.c))caret={c:'root',i:prog.length};
   $('ws').innerHTML=hat(cur().hat)+`<div class="seq" data-c="root" style="margin-top:2px">${seq(prog,'ws','root')}</div>`;
-  if(land){const q=$('ws').querySelector(`[data-i="${land}"]`);land=0;if(q)q.classList.add('land');}$('undo').disabled=!hist.length;coach();if(f&&/^s\d/.test(f)&&$(f))$(f).focus();
+  if(land){const q=$('ws').querySelector(`[data-i="${land}"]`);land=0;if(q)q.classList.add('land');}if(look){const q=$('ws').querySelector(`[data-i="${look}"]`);if(q)q.classList.add('look');}if(LV>=0&&!cur().lid)drawPal();$('undo').disabled=!hist.length;coach();if(f&&/^s\d/.test(f)&&$(f))$(f).focus();
 }
 const snap=()=>{hist.push(JSON.stringify(prog));if(hist.length>60)hist.shift();};
 const saveDraft=()=>{if(LV<0)return;P.draft=P.draft||{};P.draft[LV]=strip(prog);keep();};
-const change=f=>{snap();f();saveDraft();if(phase!=='edit')phase='edit';tutStep();drawWs();};
+const change=f=>{snap();look=0;f();saveDraft();if(phase!=='edit')phase='edit';tutStep();drawWs();};
 function insert(nodes,c,i){const L=seqOf(c);L.splice(i,0,...nodes);const n=nodes[nodes.length-1];caret=nodes.length===1&&n.b&&!n.b.length?{c:n.i+'b',i:0}:{c,i:i+nodes.length};}
 function remove(id){change(()=>{const f=find(id);f.L.splice(f.i,1,...(f.n.b||[]),...(f.n.e||[]));caret={c:f.c,i:f.i};sel=null;});}
 $('undo').onclick=()=>{if(!hist.length)return;prog=copy(JSON.parse(hist.pop()));sel=null;caret={c:'root',i:prog.length};saveDraft();phase='edit';drawWs();};
-$('reset').onclick=()=>LV<0?go(-1,true):change(()=>{prog=begin(LV);sel=null;caret={c:'root',i:prog.length};delete P.hint[LV];shown=0;fails=0;drawHint();$('msg').innerHTML='';});
+$('reset').onclick=()=>LV<0?go(-1,true):change(()=>{prog=begin(LV);sel=null;caret={c:'root',i:prog.length};delete P.hint[LV];shown=0;fails=0;guided=false;drawHint();$('msg').innerHTML='';});
 $('ws').addEventListener('change',e=>{const s=e.target.closest('select');if(!s)return;const id=+s.closest('[data-i]').dataset.i;change(()=>{find(id).n.p[s.dataset.p]=s.value===''?null:+s.value;});});
 
 /* 點一下 */
@@ -653,8 +660,64 @@ function endDrag(e,cancel){
 }
 addEventListener('pointerup',e=>endDrag(e));addEventListener('pointercancel',e=>endDrag(e,true));
 
-function drawPal(){const l=cur(),K=l.tut?TUT.steps[step].pal:l.pal;$('pal').innerHTML=K.map(k=>`<div class="pi">${html(mk(k),'pal')}<p>${WHAT[k]}</p></div>`).join('')||'<p class="small">這一步不用拿新的積木</p>';
+function drawPal(){const l=cur(),K=l.tut?TUT.steps[step].pal:[...l.pal,...walk(begin(LV)).map(w=>w.k).filter(k=>!l.pal.includes(k)&&!has(k)&&walk(l.sol()).some(w=>w.k===k))];$('pal').innerHTML=K.map(k=>`<div class="pi">${html(mk(k),'pal')}<p>${WHAT[k]}</p></div>`).join('')||'<p class="small">這一步不用拿新的積木</p>';
   $('palT').textContent=l.tut?'要用的積木會放在這裡':K.length>2?'點一下或拖曳就能放進程式。順序是打亂的，也不一定每個都要用':'點一下或拖曳就能放進程式';}
+
+/* ---- 答錯時的引導：把學生的程式和解答比一比，找出「下一個要修的地方」 ---- */
+let guided=false,look=0,gs=null;
+const plain=h=>{const e=document.createElement('div');e.innerHTML=h;return e.textContent.replace(/（15 個添加積木）/,'').replace(/\s+/g,' ').trim();};
+const nm=k=>'「'+plain(BL[k].h(()=>'？'))+'」';
+const pic=k=>`<div class="still pic">${html(mk(k),'pal').replace(/ (data-new|tabindex|role)="[^"]*"/g,'')}</div>`;
+function walk(L,par='root',s='',out=[]){L.forEach((n,i)=>{out.push({k:n.k,n,par,s,i,prev:i?L[i-1].k:null});if(n.b)walk(n.b,n.k,'b',out);if(n.e)walk(n.e,n.k,'e',out);});return out;}
+const optsOk=(a,b)=>Object.keys(BL[a.k].op||{}).find(x=>a.n.p[x]!==b.n.p[x]);
+function nextFix(){
+  const W=walk(cur().sol()),M=walk(prog),by=k=>M.find(m=>m.k===k);
+  const need=w=>{const p=w.par==='root'?null:by(w.par),c=p?p.n.i+w.s:'root',q=w.prev&&by(w.prev),same=q&&q.par===w.par&&q.s===w.s;return{c,i:same?q.i+1:0,
+    t:same?`${nm(w.prev)}的下面`:p?`${nm(w.par)}${w.s==='e'?'「否則」下面':BL[w.par].two?'「那麼」下面':'裡面'}的白色空格`:'最上面，緊接黃色積木'};};
+  let m=[...M].reverse().find(m=>!W.some(w=>w.k===m.k)||by(m.k)!==m);if(m)return{t:'del',k:m.k,id:m.n.i,dup:W.some(w=>w.k===m.k)};
+  for(const w of W){const m=by(w.k),x=m&&optsOk(m,w);if(x)return{t:'opt',k:w.k,id:m.n.i,x,v:BL[w.k].op[x][w.n.p[x]][0]};}
+  for(const w of W)if(!by(w.k))return{t:'add',k:w.k,to:need(w)};
+  for(const w of W){const m=by(w.k);if(m.par!==w.par||m.s!==w.s){const to=need(w),f=find(m.n.i);
+    /* 目的地就在它下面、會被一起拖走：先把那塊搬到它上面 */
+    const g=f.L.slice(f.i+1).find(n=>n.k===w.par||flat(kids(n)).some(q=>q.k===w.par));
+    return g?{t:'in',k:g.k,id:g.i,to:{c:f.c,i:f.i,t:`${nm(w.k)}的上面`}}:{t:'in',k:w.k,id:m.n.i,to};}}
+  for(const w of W){const m=by(w.k);if(m.i!==w.i)return{t:'ord',k:w.k,id:m.n.i,to:need(w)};}
+  return null;
+}
+function rightCount(){const W=walk(cur().sol()),M=walk(prog);return[W.filter(w=>{const m=M.find(m=>m.k===w.k);return m&&m.par===w.par&&m.s===w.s&&!optsOk(m,w);}).length,W.length];}
+const THINK={del:'指著每一塊積木問自己：「這一關要做到」的事，哪一件需要它？有沒有一塊用不到，或是放了兩次？',
+ add:'對照右上角「這一關要做到」，一件一件找。有哪一件事，還沒有積木幫你做？',
+ opt:'打開每個下拉選單看一看。那一格需要的是固定不變的值，還是會跟著改變的值？',
+ in:'哪些事要做很多次，或是符合條件才做？哪些事只做一次？看看積木放在裡面還是外面。',
+ ord:'程式由上往下執行。從第一塊開始，用手指著一塊一塊唸，做事的順序合理嗎？'};
+function help(){
+  const s=nextFix(),[a,b]=rightCount();let h='想一想',x='',p='';look=0;
+  if(!s)x='積木都放對了，再按一次「執行」。';
+  else if(fails<2)x=THINK[s.t];
+  else if(fails<3){h='看這裡';look=s.id||0;
+    x={del:s.dup?'程式裡閃黃框的這塊，已經有一塊一樣的了。':'程式裡閃黃框的這塊，這一關用得到嗎？',add:`還少一塊積木，它的工作是「${WHAT[s.k]}」。到積木盒找找看。`,opt:'程式裡閃黃框的這塊用得到，但是下拉選單要再想一想。',in:'程式裡閃黃框的這塊，應該放在別的積木裡面，還是外面？',ord:'程式裡閃黃框的這塊，做的時間不對。它應該更早做，還是更晚做？'}[s.t];}
+  else{h='下一步這樣做';look=s.id||0;p=pic(s.k);
+    x={del:'拿掉這一塊：點它一下，再按右上角的 ✕。',add:`加上這一塊，放到${s.to?s.to.t:''}。`,opt:`把這一塊的選單改成「${s.v}」。`,in:`把這一塊搬到${s.to?s.to.t:''}。`,ord:`把這一塊搬到${s.to?s.to.t:''}。`}[s.t];}
+  return`<div class="prog"><span>已經放對 ${a} / ${b} 塊</span><i><b style="width:${100*a/b}%"></b></i></div><div class="think"><b>${h}</b><p>${x}</p>${p}</div><div class="tools"><button class="btn" id="cmp">看示範，比一比</button><button class="btn" id="slow">慢慢跑一次給我看</button>${fails>1?'<button class="btn pri" id="gd">一步一步帶我修</button>':''}</div>`;
+}
+/* 一步一步：跟操作教學一樣，做對了自動換下一步 */
+function guideCoach(){
+  const s=gs;if(!s)return['一步一步帶你修','全部放對了！按「執行」，看看結果有什麼不同。','#run'];
+  const el=s.id&&`#ws [data-i="${s.id}"]`;
+  if(s.t==='del')return['一步一步帶你修',sel===s.id?'按右上角的黑色 ✕，把它拿掉。':`這一關用不到這塊${s.dup?'（重複了）':''}：${nm(s.k)}。點它一下。`,sel===s.id?'#ws .sel>.x':el];
+  if(s.t==='opt')return['一步一步帶你修',`點開發亮的選單，選「${s.v}」。`,`#s${s.id}${s.x}`];
+  if(s.t==='add')return['一步一步帶你修',`點一下積木盒裡發亮的積木，它會放到${s.to.t}。它的工作是：${WHAT[s.k]}。`,`#pal [data-new="${s.k}"]`];
+  return['一步一步帶你修',`按住發亮的積木，拖到${s.to.t}，也就是藍綠色標記的位置。下面接著的積木會一起走，沒關係。`,el];
+}
+async function slowRun(){
+  if(busy||LV<0||!prog.length||blank(prog))return;const l=cur(),me=token();show($('stage'));
+  env=live(makeEnv({...(l.init?l.init():{}),V:l.V,M:l.msgs?l.msgs(GET):{}}));env.slow=1300;drawStage();
+  const on=env.on;env.on=n=>{$('cS').textContent='慢慢跑';$('cT').textContent='現在做：'+WHAT[n.k]+'。';return on(n);};
+  await perform(prog);if(me!==token())return;phase='fail';coach();show($('msg'));
+}
+$('msg').addEventListener('click',e=>{const b=e.target.closest('button');if(!b||busy)return;
+  if(b.id==='cmp')$('demo').click();if(b.id==='slow')slowRun();
+  if(b.id==='gd'){guided=true;look=0;P.hint[LV]=1;keep();sel=null;$('msg').innerHTML='';phase='edit';drawWs();show($('bench'));}});
 
 /* ---- 提示 ---- */
 function drawHint(){
@@ -726,7 +789,7 @@ function party(){
 let redo=false;
 const begin=i=>{const l=G.levels[i];return l.from!=null?solved(G,l.from):l.prev?solved(G,i-1):[];};
 function go(i,quiet){
-  if(env)halt();if(S.sys!=='duo')redo=false;LV=i;if(i>=0)P.lv=i;opened=i>=0&&i<7?{[S.sys]:true}:{};keep();const l=cur();phase='edit';step=0;seen=false;busy=false;$('tagd').hidden=true;fails=0;shown=0;sel=null;hist=[];pickKey=null;$('msg').innerHTML='';
+  if(env)halt();if(S.sys!=='duo')redo=false;LV=i;guided=false;look=0;if(i>=0)P.lv=i;opened=i>=0&&i<7?{[S.sys]:true}:{};keep();const l=cur();phase='edit';step=0;seen=false;busy=false;$('tagd').hidden=true;fails=0;shown=0;sel=null;hist=[];pickKey=null;$('msg').innerHTML='';
   const end=S.sys==='duo'&&P.done[0]&&!redo;['demo','gR','hint','undo'].forEach(x=>$(x).hidden=!!l.tut);if(l.lid||end)$('demo').hidden=true;
   $('gP').hidden=!(l.prev||l.from!=null);$('gL').innerHTML=(l.todo||[]).map(x=>`<li><span>${x}</span></li>`).join('');$('gL').hidden=$('gL').previousElementSibling.hidden=!l.todo;$('how').hidden=!!l.tut;
   $('gT').textContent=l.tut?l.n:S.sys==='duo'?end?'聖誕樹亮了！':'最後一關　兩台機器合體':`${G.mach} 第 ${i+1} 關　${l.n}`;$('gG').textContent=end?`${J(P.guests||[])}都拿到了座位。聖誕快樂，新年快樂！`:l.g;$('gK').textContent=l.k||'';$('gK').hidden=!l.k;$('gR').hidden=!!l.tut||end;
@@ -767,7 +830,7 @@ function drawFinal(){
   $('unw').onclick=()=>{P.wire={};pickKey=null;keep();drawFinal();};
   $('shut').onclick=async()=>{
     const bad=l.keys.filter(k=>l.ports[W[k]][0]!==k);
-    if(bad.length){bad.forEach(k=>delete W[k]);keep();drawFinal();$('fmsg').innerHTML=`<div class="msg bad"><h3>蓋子蓋不上</h3><p>「${bad.join('」「')}」接錯了，已經幫你拆掉。看清楚每段程式會做什麼，再接一次。</p></div>`;return;}
+    if(bad.length){const why=bad.map(k=>{const p=l.ports[W[k]];return`<li>「${k}」接到的程式會${S.sys==='lot'?p[2]?`把人數設成 ${p[2]}`:'先問要抽幾個人':'先'+plain(BL[p[1][0].k].h(()=>''))}。按下「${k}」的時候，應該這樣嗎？</li>`;}).join('');bad.forEach(k=>delete W[k]);keep();drawFinal();$('fmsg').innerHTML=`<div class="msg bad"><h3>蓋子蓋不上</h3><p>「${bad.join('」「')}」接錯了，已經幫你拆掉，接對的線都還在。</p><ul>${why}</ul><p>從第一塊積木看起，想想按鈕的名字和哪一段程式要做的事一樣。</p></div>`;return;}
     $('shut').disabled=true;const me=token();P.done[LV]=true;keep();$('rig').scrollIntoView({behavior:'smooth',block:'center'});await wait(500);if(me!==token())return;drawRig();beep('shut');confetti(60);await wait(1900);if(me===token())go(LV);};
 }
 function lines(){
