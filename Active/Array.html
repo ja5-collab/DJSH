@@ -4,7 +4,7 @@
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>星燈魔法公會</title>
-<meta name="claude:search" content="國中資訊科技陣列單元的魔法公會闖關遊戲，以 Scratch 清單為主，一節課可以完成。玩家是騎掃帚的魔法學徒，在冒險地圖上沿路接下 D 到 A 級共 16 張委託，回答二維陣列的維度、位置和大小，再比對水晶架清單前後的變化，猜出讀取、寫入、添加、插入或刪除，最後挑戰 S 級委託。有連擊、金幣、造型、魔法重播、目前戰績和魔導士證書。答錯有分層提示。">
+<meta name="claude:search" content="國中資訊科技陣列單元的魔法公會闖關遊戲，以 Scratch 清單為主，一節課可以完成。玩家是騎掃帚的魔法學徒，在冒險地圖上沿路接下 D 到 A 級共 16 張委託，回答二維陣列的維度、位置和大小，再比對水晶架清單前後的變化，猜出讀取、寫入、添加、插入或刪除，最後挑戰 S 級委託。有積分、金幣、造型、魔法重播、目前戰績和魔導士證書。答錯有分層提示。">
 <link href="https://fonts.googleapis.com/css2?family=Huninn&family=Noto+Sans+TC:wght@400;500;700&display=swap" rel="stylesheet">
 <style>
 /* 星燈魔法公會：主題顏色在後面的樣式區 */
@@ -106,7 +106,7 @@ table.gr{border-collapse:collapse;margin:auto}table.gr th{color:var(--y);font-si
 /* 小燈說話 */
 .talk{display:grid;grid-template-columns:84px minmax(0,1fr);gap:14px;align-items:end;margin-top:18px}.talk svg{width:84px}.say{border:3px solid var(--line);border-radius:14px;padding:12px 16px;background:var(--bg);min-height:64px}.say .btn{margin-top:10px}.say.g{border-color:var(--ok)}.say.b{border-color:var(--bad)}.say h3{margin-bottom:2px}.say.g h3{color:var(--ok)}.say.b h3{color:var(--bad)}.say p+p{margin-top:6px}
 .talk.hop svg{animation:hop .3s 4 alternate}@keyframes hop{to{transform:translateY(-14px)}}.talk.no svg{animation:shake .1s 5 alternate}
-.res{text-align:center;display:grid;gap:14px;justify-items:center;padding-top:20px}.res .big{width:min(340px,80%)}.res .big svg{animation:drive 1.2s cubic-bezier(.2,.8,.3,1)}@keyframes drive{from{transform:translateX(-100vw)}}.stars{font-size:54px;line-height:1;color:#e0a800;letter-spacing:8px}.res .ch{justify-content:center}
+.res{text-align:center;display:grid;gap:14px;justify-items:center;padding-top:20px}.res .big{width:min(340px,80%)}.res .big svg{animation:drive 1.2s cubic-bezier(.2,.8,.3,1)}@keyframes drive{from{transform:translateX(-100vw)}}.stars{font-size:54px;line-height:1;color:var(--y);font-family:Huninn,"Noto Sans TC",sans-serif}.lic .stars{color:#8a4a00}.res .ch{justify-content:center}
 .lic{background:#fff;color:#1b1f26;border:8px solid var(--blue);border-radius:16px;padding:22px;width:min(100%,600px);display:grid;gap:10px;justify-items:center;color-scheme:light}.lic input{width:min(100%,340px);min-height:48px;border:0;border-bottom:3px solid #1b1f26;font-size:20px;text-align:center;background:none}
 .conf{position:fixed;top:-20px;width:11px;height:16px;z-index:60;pointer-events:none;animation:fall 2.6s linear forwards}@keyframes fall{to{transform:translate(var(--x),108vh) rotate(900deg)}}
 .cars{display:flex;gap:5px;flex-wrap:wrap;margin-bottom:12px}.cars svg{width:44px}.cars .x{opacity:.2}
@@ -199,7 +199,7 @@ body{background:#150d2b}.lead{color:#fff}.lead .btn{color:#2a1254;background:#ff
 .shop button{background:var(--soft)}.catch>svg:nth-child(2){width:min(130px,28vw)}
 @media(max-width:480px){.hud .me{width:66px;bottom:8px}.hud .th{width:58px;bottom:10px;left:calc(100% - 66px)}.hud .th .rc{left:8px;top:-24px;width:40px}.slot svg{width:52px}.roof .crest{width:60px}}
 </style>
-<aside id="rec" aria-label="目前戰績"><dl><h2>目前戰績<small id="r_k"></small></h2><div><dt>搶回水晶</dt><dd id="r_c"></dd></div><div><dt>星星</dt><dd id="r_s"></dd></div><div><dt>一次答對</dt><dd id="r_o"></dd></div><div><dt>最長連續</dt><dd id="r_b"></dd></div><div><dt>金幣</dt><dd id="r_g"></dd></div></dl></aside>
+<aside id="rec" aria-label="目前戰績"><dl><h2>目前戰績<small id="r_k"></small></h2><div><dt>搶回水晶</dt><dd id="r_c"></dd></div><div><dt>積分</dt><dd id="r_s"></dd></div><div><dt>一次答對</dt><dd id="r_o"></dd></div><div><dt>最長連續</dt><dd id="r_b"></dd></div><div><dt>金幣</dt><dd id="r_g"></dd></div></dl></aside>
 <script>
 /* ===== 小工具與圖 ===== */
 const R=n=>Math.floor(Math.random()*n),pick=a=>a[R(a.length)],shuf=a=>{a=a.slice();for(let i=a.length;i>1;){const j=R(i--);[a[i],a[j]]=[a[j],a[i]];}return a;},seq=(a,b)=>Array.from({length:b-a+1},(_,i)=>a+i),J=a=>a.join('、');
@@ -218,8 +218,8 @@ const patrol=k=>{const[a,b]=SKIN[k][2],g='g'+(++gid);return`<svg viewBox="0 0 12
 const nv='<svg viewBox="0 0 100 60" aria-hidden="true"><path d="M20 4h60l18 26-18 26H20L2 30z" fill="#6a3fc4"/><path d="M20 4h60l-10 9H30z" fill="#d9c4ff"/><path d="M20 4l10 9v34l-10 9L2 30z" fill="#a582ee"/><path d="M80 4l18 26-18 26-10-9V13z" fill="#4a2a96"/><path d="M30 13h40v34H30z" fill="#8a62dc"/></svg>';
 /* 五種操作對應的魔法 */
 const SP={say:['透視術','#7cc8ff'],set:['變身術','#ff9d3c'],add:['召喚術','#6fe0a0'],ins:['空間術','#ffcf4a'],del:['消除術','#ff6b7a']};
-/* 魔導士等級：看星星數 */
-const RANK=[[0,'魔法學徒'],[10,'初級魔導士'],[22,'中級魔導士'],[34,'高級魔導士'],[46,'大魔導士']],rank=n=>RANK.filter(r=>n>=r[0]).pop()[1];
+/* 魔導士等級：看積分 */
+const RANK=[[0,'魔法學徒'],[20,'初級魔導士'],[45,'中級魔導士'],[70,'高級魔導士'],[90,'大魔導士']],rank=n=>RANK.filter(r=>n>=r[0]).pop()[1];
 const tok=x=>`<span class="tk">${nv}<b><span>${x}</span></b></span>`,cam=(l,a)=>`<figure class="cam"><figcaption><i></i>${l}</figcaption>${mon(LN,a,6)}</figure>`;
 const plate=()=>{const L='ABCDEFGHJKLMNPQRSTUVWXYZ';return Array.from({length:3},()=>pick(L)).join('')+'-'+(100+R(900));};
 const plates=n=>{const s=new Set();while(s.size<n)s.add(plate());return[...s];},nums=(n,no=[])=>{const s=new Set();while(s.size<n){const x=10+R(89);if(!no.includes(x))s.add(x);}return[...s];};
@@ -426,12 +426,14 @@ function world(st,nx,open,boss){
   ${wave(985,'#5fae55')}${wave(1020,'#76c462',6)}${house(250,1078,.95,'#d9503f')}${house(505,1064,1.05,'#5a78d8')}${house(748,1086,.9,'#e08a2c')}${tree(40,1052,.7,'#3f9a5a','#2f7d48')}${tree(960,1040,.75,'#3f9a5a','#2f7d48')}${[[70,1180],[260,1170],[430,1186],[520,1160],[720,1178],[900,1184],[790,1160]].map(([x,y],i)=>`<circle cx="${x}" cy="${y}" r="6" fill="${['#ffd24a','#ff9fc0','#fff'][i%3]}"/><circle cx="${x+16}" cy="${y+6}" r="5" fill="${['#fff','#ffd24a','#ff9fc0'][i%3]}"/>`).join('')}
   ${pads}${S2.map((d,i)=>`<path d="${d}" fill="none" stroke="#3a2412" stroke-width="20" stroke-linecap="round" opacity=".45"/>`).join('')}${S2.map((d,i)=>`<path d="${d}" fill="none" stroke="${st[i]?'#ffcf4a':'#f3e3b8'}" stroke-width="${st[i]?11:9}" stroke-linecap="round" stroke-dasharray="${st[i]?'none':'2 22'}"/>`).join('')}</svg>
   ${LAND.map(([n,x,y],k)=>`<div class="flag${x?'':' rt'}" style="top:${y}%"><b>${'DCBA'[k]}</b>${n}・${FL[k][0]}</div>`).join('')}
-  <button id="boss" class="${boss&&!st.boss?'now':''}" style="left:50%;top:${PB[1]/12}%" ${boss?'':'disabled'}>${st.boss?`封印墨影 ${'★'.repeat(st.boss)+'☆'.repeat(3-st.boss)}`:boss?'S 級委託：封印墨影':'S 級：搶回 16 顆水晶才開放'}</button>
-  ${PT.flat().map(([x,y],i)=>{const s=st[i],o=open(i),l=FL[i>>2][1][i%4];return`<button class="nd${s?' done':''}${i===nx?' now':''}${i===fresh?' new':''}" data-l="${i}" style="left:${x/10}%;top:${y/12}%" ${o?'':'disabled'} aria-label="${'DCBA'[i>>2]} 級委託 ${i%4+1} ${l.n}，${l.m} 題${s?`，${s} 顆星`:o?'':'，還沒開放'}"><span class="o">${s?side(CN[(i*3+(i>>2))%8]):`<b>${i%4+1}</b>`}</span><span class="st">${s?'★'.repeat(s)+'☆'.repeat(3-s):l.m+' 題'}</span><span class="nm">${l.n}</span></button>`;}).join('')}
+  <button id="boss" class="${boss&&!st.boss?'now':''}" style="left:50%;top:${PB[1]/12}%" ${boss?'':'disabled'}>${st.boss?`封印墨影 ${S_().pt.boss} / ${full('boss')} 分`:boss?'S 級委託：封印墨影':'S 級：搶回 16 顆水晶才開放'}</button>
+  ${PT.flat().map(([x,y],i)=>{const s=st[i],o=open(i),l=FL[i>>2][1][i%4];return`<button class="nd${s?' done':''}${i===nx?' now':''}${i===fresh?' new':''}" data-l="${i}" style="left:${x/10}%;top:${y/12}%" ${o?'':'disabled'} aria-label="${'DCBA'[i>>2]} 級委託 ${i%4+1} ${l.n}，${l.m} 題${s?`，得 ${S_().pt[i]} 分，滿分 ${full(i)} 分`:o?'':'，還沒開放'}"><span class="o">${s?side(CN[(i*3+(i>>2))%8]):`<b>${i%4+1}</b>`}</span><span class="st">${s?`${S_().pt[i]} / ${full(i)} 分`:l.m+' 題'}</span><span class="nm">${l.n}</span></button>`;}).join('')}
   ${nx>=0?`<div class="hero" style="left:${(nx<16?PT.flat()[nx][0]:500)/10}%;top:${(nx<16?PT.flat()[nx][1]:110)/12}%">${patrol(S_().skin)}</div>`:''}`;
 }
-let fresh=-1,S_=()=>({skin:0});
+let fresh=-1,S_=()=>({skin:0,pt:{}});
 const CNT=FL.map(f=>f[1].map(l=>l.m)),TOP=5;
+/* 積分：每題幾分，依序是 D、C、B、A 級和 S 級。16×1＋13×2＋12×2＋7×2＋5×4＝100。答錯過才答對，那一題得一半 */
+const WT=[1,2,2,2,4],full=i=>i>15||i==='boss'?TOP*WT[4]:CNT[i>>2][i%4]*WT[i>>2];
 /* S 級委託：猜操作抽 3 題、陣列抽 2 題，每次都不同 */
 const BOSS=()=>shuf([...shuf([...POOL[1][1],POOL[2][1][0],POOL[2][1][1],WHO,TREE]).slice(0,3),...shuf([TELL2,BIG2,BIG3]).slice(0,2)]);
 </script>
@@ -441,13 +443,15 @@ const $=i=>document.getElementById(i),KEY='array-parking-v4',N=16;
 let S={st:{},ok:0,ans:0,top:0,coin:0,own:[0],skin:0};/* 舊版的金幣和車子留著 */
 try{const g=k=>JSON.parse(localStorage.getItem(k)||'null'),o=g('array-parking-v3')||g('array-parking-v2');if(o)S={...S,coin:o.coin||0,own:o.own||[0],skin:o.skin||0};}catch(e){}
 try{S={...S,...JSON.parse(localStorage.getItem(KEY)||'{}')};}catch(e){}
+/* 舊紀錄只有星星：三顆換滿分、兩顆約 75%、一顆一半 */
+if(!S.pt){S.pt={};for(const k in S.st)S.pt[k]=Math.floor(full(k==='boss'?k:+k)*[0,.5,.75,1][S.st[k]]*2)/2;}
 const keep=()=>{try{localStorage.setItem(KEY,JSON.stringify(S));}catch(e){}};
 const lv=i=>FL[Math.floor(i/4)][1][i%4],cnt=i=>CNT[Math.floor(i/4)][i%4],step=(l,t,k)=>{const m=l.m||6;if(t===m)return k;return t<=m?Math.round(k*(m-1)/(t-1)):Math.floor(k*m/t);},open=i=>i===0||S.st[i]||S.st[i-1],bossOpen=()=>seq(0,N-1).every(i=>S.st[i]);
 const hud=(t,c='')=>{$('hB').textContent=streak>1?`連續 ${streak} 題！`:'';const p=Math.max(0,(rd+(ended?1:0))/tot-Math.min(.12,wrong*.04*(ended?0:1)));$('me').style.left=`calc(${(3+p*64).toFixed(1)}% )`;$('hT').hidden=!t;$('hT').textContent=t||'';$('hT').style.animation='none';void $('hT').offsetWidth;$('hT').style.animation='';$('hud').classList.toggle('hit',c==='hit');},pop=t=>{const e=document.createElement('span');e.className='pop';e.textContent=t;e.style.left=$('me').style.left;$('hud').append(e);setTimeout(()=>e.remove(),1200);},banner=t=>{$('ban').innerHTML=`<div class="ban">${t}</div>`;setTimeout(()=>$('ban').innerHTML='',1800);};
-let streak=0,gain=0,best=0;
+let streak=0,gain=0,best=0,pts=0;
 /* 目前戰績：ok 一次就答對的題數、ans 答完的題數、top 最長連續 */
-const rec=()=>{const v={r_c:`${seq(0,N-1).filter(i=>S.st[i]).length} / ${N}`,r_s:`${Object.values(S.st).reduce((a,b)=>a+b,0)} / ${3*N+3}`,r_o:`${S.ok} / ${S.ans} 題`,r_b:`${S.top} 題`,r_g:''+S.coin,r_k:rank(Object.values(S.st).reduce((a,b)=>a+b,0))};for(const k in v){const e=$(k);if(e.textContent&&e.textContent!==v[k]){e.classList.remove('up');void e.offsetWidth;e.classList.add('up');}e.textContent=v[k];}};
-const star=n=>'★'.repeat(n)+'☆'.repeat(3-n);
+const total=()=>Object.values(S.pt).reduce((a,b)=>a+b,0);
+const rec=()=>{const v={r_c:`${seq(0,N-1).filter(i=>S.st[i]).length} / ${N}`,r_s:`${total()} / 100`,r_o:`${S.ok} / ${S.ans} 題`,r_b:`${S.top} 題`,r_g:''+S.coin,r_k:rank(total())};for(const k in v){const e=$(k);if(e.textContent&&e.textContent!==v[k]){e.classList.remove('up');void e.offsetWidth;e.classList.add('up');}e.textContent=v[k];}};
 const confetti=n=>{if(matchMedia('(prefers-reduced-motion:reduce)').matches)return;for(let i=0;i<n;i++){const c=document.createElement('i');c.className='conf';c.style.cssText=`left:${R(100)}vw;background:${pick(['#5a2ea6','#ffcf4a','#e04536','#3aa655','#ff7a22'])};animation-delay:${Math.random()*.8}s;--x:${R(160)-80}px`;document.body.append(c);setTimeout(()=>c.remove(),3600);}};
 
 /* 地圖 */
@@ -469,7 +473,7 @@ const toNow=()=>{const e=document.querySelector('.nd.now');if(e)e.scrollIntoView
 let cur=0,rd=0,tot=3,Q=null,wrong=0,miss=0,ended=false,list=[];const seen=new Set();
 function show(){requestAnimationFrame(()=>document.documentElement.style.setProperty('--bh',document.querySelector('.bar').offsetHeight+'px'));$('map').hidden=true;$('play').hidden=false;$('res').hidden=true;$('game').hidden=false;}
 function start(i){
-  cur=i;rd=0;miss=0;streak=0;gain=0;best=0;show();$('hud').hidden=false;$('me').innerHTML=patrol(S.skin);$('th').innerHTML=side(i===N?'黃':CN[(i*3+Math.floor(i/4))%8])+coon();document.querySelectorAll('.conf').forEach(c=>c.remove());const B=i===N;tot=B?TOP:cnt(i);seen.clear();list=B?BOSS():[];
+  cur=i;rd=0;miss=0;streak=0;gain=0;best=0;pts=0;show();$('hud').hidden=false;$('me').innerHTML=patrol(S.skin);$('th').innerHTML=side(i===N?'黃':CN[(i*3+Math.floor(i/4))%8])+coon();document.querySelectorAll('.conf').forEach(c=>c.remove());const B=i===N;tot=B?TOP:cnt(i);seen.clear();list=B?BOSS():[];
   $('pT').textContent=B?'S 級委託　封印墨影':`${"DCBA"[i>>2]} 級委託 ${i%4+1}　${lv(i).n}`;
   $('know').innerHTML=B?'<b>最後挑戰</b><span>墨影吸收了水晶的力量！5 題各種題型都有，每猜對一題就追近一步。</span>':`<b>魔法筆記</b><span>${lv(i).k}</span>`;
   ask();banner(B?'S 級委託！封印墨影！':`${CN[(i*3+Math.floor(i/4))%8]}色水晶被偷了，快追！`);scrollTo(0,0);$('pT').focus({preventScroll:true});
@@ -490,7 +494,7 @@ function talk(c,h,p,btn=''){$('cone1').innerHTML=cone(c);$('say').className='say
 const see=e=>{const r=e.getBoundingClientRect();if(r.bottom>innerHeight-$('rec').offsetHeight||r.top<$('hud').getBoundingClientRect().bottom)e.scrollIntoView({block:r.height>innerHeight-80?'start':'end',behavior:'smooth'});};
 $('scene').addEventListener('click',e=>{
   const b=e.target.closest('[data-a]');if(!b||ended)return;const before=Q._q,r=Q.tap(b.dataset.a);
-  if(r===true){ended=true;streak=wrong?0:streak+1;best=Math.max(best,streak);S.ans++;if(!wrong)S.ok++;S.top=Math.max(S.top,streak);const co=wrong?4:10+Math.min(streak-1,5)*2;gain+=co;S.coin+=co;keep();rec();draw();hud(rd===tot-1?'不可能！被看穿了！':'可惡！','hit');pop(`+${co}`);talk('g',wrong?'做到了！':streak>2?`連續 ${streak} 題猜對！`:pick(['一眼看穿！','漂亮！','追近一步！']),Q.end,`<button class="btn go" id="nx">${rd<tot-1?'繼續追':'完成委託！'}</button>`);$('nx').onclick=next;$('nx').focus({preventScroll:true});replay(Q.rep);see($('talk'));return;}
+  if(r===true){ended=true;streak=wrong?0:streak+1;best=Math.max(best,streak);S.ans++;if(!wrong)S.ok++;S.top=Math.max(S.top,streak);const co=wrong?4:10+Math.min(streak-1,5)*2;gain+=co;S.coin+=co;const pw=WT[cur===N?4:cur>>2]*(wrong?.5:1);pts+=pw;keep();rec();draw();hud(rd===tot-1?'不可能！被看穿了！':'可惡！','hit');pop(`+${pw} 分`);talk('g',wrong?'做到了！':streak>2?`連續 ${streak} 題猜對！`:pick(['一眼看穿！','漂亮！','追近一步！']),Q.end,`<button class="btn go" id="nx">${rd<tot-1?'繼續追':'完成委託！'}</button>`);$('nx').onclick=next;$('nx').focus({preventScroll:true});replay(Q.rep);see($('talk'));return;}
   if(typeof r==='string'){wrong++;miss++;streak=0;draw();hud(pick(['嘿嘿，猜錯了！','差得遠呢！','再見啦！','你追不到我！']));$('hud').classList.remove('oops');void $('hud').offsetWidth;$('hud').classList.add('oops');talk('b','再想一下',r+(wrong>1?`</p><p><b>訣竅：</b>${Q.tip}`:'')+(wrong>2?'</p><p>發黃光的地方就是下一步，點下去，再想想為什麼。':''));see($('talk'));return;}
   if(wrong||Q._q!==before)if($('say').classList.contains('b')||Q._q!==before)talk('','繼續',Q._q&&Q._q!==before?'很好，看看上面的下一步。':'這樣對了，繼續下去。');
   draw();
@@ -513,15 +517,15 @@ async function replay(rep){
 }
 function next(){rpN++;if(++rd<tot){ask();see($('q'));return;}finish();}
 function finish(){
-  const n=cur===N?(miss<2?3:miss<6?2:1):miss<=Math.floor(tot/4)?3:miss<=tot?2:1,k=cur===N?'boss':cur,first=!S.st[k];S.st[k]=Math.max(n,S.st[k]||0);const bonus=cur===N?150:n*10;gain+=bonus;S.coin+=bonus;keep();rec();confetti(cur===N?140:50);
+  const mx=full(cur),k=cur===N?'boss':cur,first=!S.st[k];const old=S.pt[k]||0;S.st[k]=1;S.pt[k]=Math.max(pts,old);const bonus=cur===N?150:Math.round(30*pts/mx);gain+=bonus;S.coin+=bonus;keep();rec();confetti(cur===N?140:50);
   if(cur===N)return licence();
   fresh=first?cur:-1;$('game').hidden=true;$('res').hidden=false;const up=cur%4===3,last=cur===N-1;
-  $('hud').hidden=true;$('res').innerHTML=`<div class="catch">${patrol(S.skin)}${side(CN[(cur*3+Math.floor(cur/4))%8])}${coon('sad')}</div><h2>${up?`${"DCBA"[cur>>2]} 級委託全部完成！`:`搶回${CN[(cur*3+Math.floor(cur/4))%8]}色水晶！`}</h2><p>墨影丟下水晶逃走了……下一張委託再追！</p><div class="stars" role="img" aria-label="${n} 顆星">${star(n)}</div><p>${miss===0?`${tot} 題完全沒有出錯，滿分！`:n===3?`${tot} 題只答錯 ${miss} 次，三顆星！`:`${tot} 題中答錯 ${miss} 次。再玩一次，題目會換新的，${tot>3?`最多錯 ${Math.floor(tot/4)} 次`:'全部答對'}就有三顆星。`}</p><p><b>獲得 ${gain} 金幣</b>（過關獎勵 ${n*10}）　最長連續 ${best} 題</p><div class="ch"><button class="btn go" id="r1">${last?bossOpen()?'接下 S 級委託':'回公會':up?`挑戰 ${"DCBA"[(cur>>2)+1]} 級委託`:'下一關'}</button><button class="btn" id="r2">再玩一次</button><button class="btn" id="r3">看冒險地圖</button><button class="btn" id="r4">魔法衣櫥</button></div>`;$('r4').onclick=garage;
+  $('hud').hidden=true;$('res').innerHTML=`<div class="catch">${patrol(S.skin)}${side(CN[(cur*3+Math.floor(cur/4))%8])}${coon('sad')}</div><h2>${up?`${"DCBA"[cur>>2]} 級委託全部完成！`:`搶回${CN[(cur*3+Math.floor(cur/4))%8]}色水晶！`}</h2><p>墨影丟下水晶逃走了……下一張委託再追！</p><div class="stars">${pts} / ${mx} 分</div><p>${pts===mx?`${tot} 題全部一次答對，滿分！`:`有些題目答錯過才答對，只得一半的分數。再玩一次可以挑戰滿分，積分只保留最高的一次${first?'':`（目前最高 ${S.pt[k]} 分）`}。`}</p><p><b>獲得 ${gain} 金幣</b>（過關獎勵 ${bonus}）　最長連續 ${best} 題</p><div class="ch"><button class="btn go" id="r1">${last?bossOpen()?'接下 S 級委託':'回公會':up?`挑戰 ${"DCBA"[(cur>>2)+1]} 級委託`:'下一關'}</button><button class="btn" id="r2">再玩一次</button><button class="btn" id="r3">看冒險地圖</button><button class="btn" id="r4">魔法衣櫥</button></div>`;$('r4').onclick=garage;
   $('r1').onclick=()=>last&&!bossOpen()?(map(),toNow()):start(cur+1);$('r2').onclick=()=>start(cur);$('r3').onclick=()=>{map();toNow();};$('r1').focus({preventScroll:true});scrollTo(0,0);
 }
 function licence(){
-  cur=N;show();$('game').hidden=true;$('res').hidden=false;$('pT').textContent='魔導士證書';$('know').innerHTML='<b>恭喜</b><span>墨影被封印，16 顆水晶都回來了，星燈再次亮起！</span>';$('hud').hidden=true;$('dots').innerHTML='';const sum=Object.values(S.st).reduce((a,b)=>a+b,0);
-  $('res').innerHTML=`<div class="lic"><h2>星燈魔法公會　魔導士證書</h2><div class="catch"><div style="width:120px">${cone('')}</div><div class="jail">${coon('sad')}</div></div><input id="who" aria-label="班級、座號、姓名" placeholder="班級、座號、姓名" autocomplete="off"><p>通過二維陣列與 Scratch 清單試煉，封印墨影</p><div class="stars" style="font-size:40px">${star(S.st.boss||1)}</div><p>階級：<b>${rank(sum)}</b></p><p><b>${sum} / ${3*N+3}</b> 顆星　${new Date().toLocaleDateString('zh-TW')}</p></div><div class="ch"><button class="btn go" id="r3">看冒險地圖</button><button class="btn" id="r2">再挑戰一次</button></div>`;
+  cur=N;show();$('game').hidden=true;$('res').hidden=false;$('pT').textContent='魔導士證書';$('know').innerHTML='<b>恭喜</b><span>墨影被封印，16 顆水晶都回來了，星燈再次亮起！</span>';$('hud').hidden=true;$('dots').innerHTML='';const sum=total();
+  $('res').innerHTML=`<div class="lic"><h2>星燈魔法公會　魔導士證書</h2><div class="catch"><div style="width:120px">${cone('')}</div><div class="jail">${coon('sad')}</div></div><input id="who" aria-label="班級、座號、姓名" placeholder="班級、座號、姓名" autocomplete="off"><p>通過二維陣列與 Scratch 清單試煉，封印墨影</p><div class="stars">積分 ${sum}</div><p>滿分 100 分　階級：<b>${rank(sum)}</b></p><p>${new Date().toLocaleDateString('zh-TW')}</p></div><div class="ch"><button class="btn go" id="r3">看冒險地圖</button><button class="btn" id="r2">再挑戰一次</button></div>`;
   $('r3').onclick=()=>{map();scrollTo(0,0);};$('r2').onclick=()=>start(N);scrollTo(0,0);
 }
 /* 魔法衣櫥 */
