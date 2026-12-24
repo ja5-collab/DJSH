@@ -3,11 +3,11 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>清單機組裝闖關</title>
-<meta name="claude:search" content="國中資訊科技 Scratch 清單單元的闖關遊戲，把抽籤程式和訂位系統各拆成 8 關。學生每關用積木拼出一個功能，按執行就在舞臺上真的跑一次並得到回饋，過關的功能會裝進一台紅色機器，最後一關接線、蓋上蓋子，完成整個系統。附提示、完整積木對照，進度會自動記住。第一次打開有互動操作教學，畫面下方隨時提示下一步。">
+<title>聖誕樹不亮了</title>
+<meta name="claude:search" content="國中資訊科技 Scratch 清單單元的闖關遊戲。聖誕樹上的 16 個吊飾跑去搗蛋：左半邊抽籤機、右半邊訂位機各 8 關，學生用積木拼程式、真的在舞臺上執行，過關就抓回一個吊飾掛上樹，不看提示可拿金色版。左右兩邊都掛滿，才能進入把兩份名單接起來的合體關，點亮大星星，最後是聖誕跨年派對和修復證明。附操作教學、示範、提示與 Scratch 積木對照。">
 <link href="https://fonts.googleapis.com/css2?family=Huninn&family=Noto+Sans+TC:wght@400;500;700&display=swap" rel="stylesheet">
 <style>
-/* 一台打開蓋子的紅色機器：每過一關裝進一塊模組，最後蓋上蓋子。白底、番茄紅、黃、青綠，跟陣列置物櫃同一套 */
+/* 雪夜裡的紅色派對機器和聖誕樹：每過一關抓回一個吊飾。白底、番茄紅、黃、青綠，跟陣列置物櫃同一套 */
 :root{color-scheme:light dark;--bg:light-dark(#fff,#131519);--ink:light-dark(#1c1b1f,#ecebe7);--mute:light-dark(#5d5a55,#a7a49e);--soft:light-dark(#f6f3ee,#1b1e24);--line:light-dark(#d9d2c6,#363b45);--red:#d9482a;--red2:#a83218;--in:#2b2422;--tag:#ffc83a;--teal:light-dark(#0e6f70,#38b9b1);--ok:light-dark(#137a3a,#4cc77a);--bad:light-dark(#c42a2a,#ff8a8a)}
 :root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
 *{box-sizing:border-box;min-width:0}[hidden]{display:none!important}
@@ -26,38 +26,77 @@ p{margin:0}button,input,select{font:inherit;color:inherit}button{cursor:pointer}
 <body>
 
 <style>
-.top{display:flex;flex-wrap:wrap;gap:12px 20px;align-items:center;justify-content:space-between;padding-block:20px 6px}
-.sys{display:flex;gap:6px}.sys button[aria-pressed=true]{background:var(--ink);color:var(--bg);border-color:var(--ink)}
-.rig{position:relative;padding-top:74px;margin-bottom:26px;perspective:1100px}
-.case{position:relative;background:var(--red);border-radius:18px;padding:16px;box-shadow:inset 0 -9px 0 var(--red2),inset 0 3px 0 #ff8063}
-.bays{display:grid;grid-template-columns:repeat(8,minmax(0,1fr));gap:8px;background:var(--in);border-radius:10px;padding:12px;box-shadow:inset 0 6px 0 #15100f}
-.bay{position:relative;min-height:88px;border:2px dashed #7d6b65;border-radius:8px;background:none;color:#e9dcd6;padding:6px 4px;font-size:14px;line-height:1.3;opacity:1!important}
-.bay b{display:block;font:400 22px Huninn,sans-serif}
-.bay:disabled{color:#a8968f;border-color:#584a46}
+/* 一台機器分左右兩半，中間是聖誕樹：兩半都修好，樹才會亮 */
+.top{display:flex;flex-wrap:wrap;gap:8px 20px;align-items:center;justify-content:space-between;padding-block:20px 6px}
+.rig{display:grid;grid-template-columns:minmax(0,1fr) 200px minmax(0,1fr);gap:14px;align-items:end;margin-bottom:26px}
+.cw{padding-top:84px;perspective:1100px}
+.case{position:relative;background:var(--red);border-radius:18px;padding:12px 12px 18px;box-shadow:inset 0 -9px 0 var(--red2),inset 0 3px 0 #ff8063}
+.half[data-h=lot] .case{border-top-right-radius:6px;border-bottom-right-radius:6px}.half[data-h=book] .case{border-top-left-radius:6px;border-bottom-left-radius:6px}
+.bays{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:9px 8px;background:var(--in);border-radius:10px;padding:12px;box-shadow:inset 0 6px 0 #15100f}
+.bay{position:relative;min-height:88px;border:2px dashed #7d6b65;border-radius:8px;background:none;color:#e9dcd6;padding:4px;font-size:14px;line-height:1.3;opacity:1!important}
+.bay b{position:absolute;left:7px;top:3px;font:400 18px Huninn,sans-serif}.bay svg{display:block;width:54px;height:50px;margin:0 auto}
+.bay:disabled{color:#b8a8a0;border-color:#584a46}
+.bay:not(.done) svg{filter:brightness(0) opacity(.42)}.bay.cur:not(.done) svg{filter:none}
 .bay.done{border:0;background:#1d7f73;color:#fff;box-shadow:inset 0 -5px 0 #125a51,inset 0 3px 0 #46b3a4}
-.bay.done::before,.bay.done::after{content:"";position:absolute;left:12%;right:12%;height:5px;background:repeating-linear-gradient(90deg,#ffc83a 0 6px,transparent 6px 12px)}
-.bay.done::before{top:-5px}.bay.done::after{bottom:-5px}
+.bay.gold{background:#8a5c00;box-shadow:inset 0 -5px 0 #5f3f00,inset 0 3px 0 #ffc83a}
 .bay.cur{outline:4px solid var(--tag);outline-offset:1px}
 .bay.fresh{animation:drop .7s cubic-bezier(.3,1.5,.5,1)}@keyframes drop{from{transform:translateY(-90px) rotate(-7deg)}}
-.bay.lidb{border-color:var(--tag)}
-.lid{position:absolute;inset:0;transform-origin:50% 0;transform:rotateX(118deg);transition:transform 1.3s cubic-bezier(.5,0,.3,1.25);transform-style:preserve-3d;pointer-events:none;z-index:2}
-.lid>div{position:absolute;inset:0;border-radius:18px;backface-visibility:hidden}
+.tt{display:flex;justify-content:space-between;align-items:center;gap:8px;width:100%;min-height:44px;margin-top:8px;border:0;border-radius:8px;background:#fff;color:#1c1b1f;padding:4px 14px;text-align:start;font:400 19px/1.2 Huninn,"Noto Sans TC",sans-serif;opacity:1!important}
+.tt span{font:700 15px "Noto Sans TC",sans-serif;color:#a83218;white-space:nowrap}
+.half.on .tt{background:var(--tag)}.half.on .tt span{color:#5a2d00}
+.lid{position:absolute;inset:0;transform-origin:50% 0;transform:rotateX(102deg);transition:transform 1.3s cubic-bezier(.5,0,.3,1.25);transform-style:preserve-3d;pointer-events:none;z-index:2}
+.lid>div{position:absolute;inset:0;border-radius:inherit;backface-visibility:hidden}.lid{border-radius:18px}
 .lid .back{background:var(--red2);transform:rotateX(180deg);box-shadow:inset 0 0 0 10px #8c2811}
-.lid .front{background:linear-gradient(#e65a3b,#cf4224);box-shadow:inset 0 -9px 0 var(--red2),inset 0 3px 0 #ff9379;display:flex;flex-wrap:wrap;gap:6px 24px;align-items:center;justify-content:center;color:#fff;padding:14px 44px;text-align:center}
-.lid .front strong{font:400 clamp(24px,4.4vw,46px)/1.1 Huninn,sans-serif}
+.lid .front{background:linear-gradient(#e65a3b,#cf4224);box-shadow:inset 0 -9px 0 var(--red2),inset 0 3px 0 #ff9379;display:flex;flex-wrap:wrap;gap:6px 18px;align-items:center;align-content:center;justify-content:center;color:#fff;padding:10px 34px 16px;text-align:center}
+.lid .front strong{font:400 clamp(20px,2.4vw,30px)/1.1 Huninn,sans-serif}.lid .btn{color:#1c1b1f;background:#fff;border-color:#fff}
 .lid i{position:absolute;width:14px;height:14px;border-radius:50%;background:linear-gradient(135deg,#eee 42%,#777 42% 58%,#ccc 58%)}
 .lamp{width:20px;height:20px;border-radius:50%;background:#8dff9e;box-shadow:0 0 0 4px #2b2422,0 0 16px 6px #8dff9e88}
-.rig.shut .lid{transform:none;pointer-events:auto}
-@media(max-width:820px){.bays{grid-template-columns:repeat(4,minmax(0,1fr))}.bay{min-height:74px}.rig{padding-top:104px}}
+.half.shut .lid{transform:none;pointer-events:auto}
+#door{border:0;background:none;padding:0;text-align:center;font-weight:700;font-size:15px;line-height:1.35;opacity:1}
+#door svg{display:block;width:100%;margin-bottom:6px}#door.on{outline:4px solid var(--tag);outline-offset:4px;border-radius:12px}
+@media(max-width:900px){.rig{margin-top:14px;grid-template-columns:minmax(0,1fr);gap:10px}.half:not(.on) .bays{display:none}.half:not(.on) .tt{margin:0}.half:not(.on) .cw{padding-top:0;perspective:none}.half:not(.on):not(.shut) .lid{display:none}.half:not(.on) .lid .front{padding:4px 34px 12px;flex-wrap:nowrap}.half:not(.on) .lid i{display:none}
+ .half .case{border-radius:18px!important}#door{display:grid;grid-template-columns:104px minmax(0,1fr);gap:14px;align-items:center;text-align:start;background:#ffffff1c;border-radius:12px;padding:8px 14px}#door svg{margin:0}}
+@media(max-width:480px){.bays{gap:8px 5px;padding:8px}.bay{font-size:13px}.bay svg{width:46px}}
+/* 吊飾 */
+.crime{display:grid;grid-template-columns:92px minmax(0,1fr);gap:14px;align-items:center}.crime svg{width:92px}.crime b{font:400 20px/1.3 Huninn,"Noto Sans TC",sans-serif;display:block}
+.bugs{position:absolute;width:17cqw;left:28.5cqw;bottom:18.4cqw;transform-origin:50% 100%;animation:idle 1.6s ease-in-out infinite alternate;pointer-events:none}.bugs svg{display:block;width:100%}
+.stage[data-s=book] .bugs{left:39cqw;bottom:20.6cqw}.stage[data-s=duo] .bugs{left:49.5cqw;width:19cqw;bottom:7cqw}
+@keyframes idle{from{transform:scale(1.04,.95)}to{transform:scale(.97,1.05) rotate(3deg)}}
+.bugs.laugh{animation:laugh .28s ease-in-out 9 alternate}@keyframes laugh{from{transform:rotate(-13deg)}to{transform:translateY(-3cqw) rotate(13deg)}}
+.bugs.gone{opacity:0;animation:gone .9s ease-in}@keyframes gone{0%{opacity:1}25%{transform:scale(1.35,.6)}100%{opacity:1;transform:translateY(-52cqw) rotate(720deg) scale(.15)}}
+.conf{position:fixed;top:-20px;width:11px;height:16px;z-index:60;pointer-events:none;animation:fall 2.6s linear forwards}@keyframes fall{to{transform:translate(var(--x),108vh) rotate(900deg)}}
+.half2{display:grid;grid-template-columns:auto minmax(0,1fr) auto;gap:16px 20px;align-items:center;background:var(--tag);color:#26303b;border-radius:16px;padding:18px 22px;margin-bottom:22px}.half2 h2{margin-bottom:4px}.half2 svg{width:84px}.half2 .btn{background:#1c1b1f;border-color:#1c1b1f;color:#fff;min-height:52px;font-size:18px;padding-inline:22px}
+@media(max-width:700px){.half2{grid-template-columns:64px minmax(0,1fr)}.half2 svg{width:64px}.half2 .btn{grid-column:1/3}}
+/* 合體關與餐會 */
+.stage[data-s=lot] .book,.stage[data-s=book] .lot,.stage[data-s=duo] .bg.lot,.stage[data-s=duo] #l0{display:none}
+.stage[data-s=duo] #l1{top:1.2cqw;height:44cqw}.stage[data-s=duo] #l2{left:25.6cqw}.stage[data-s=duo] .bub{right:2cqw;top:8.5cqw;max-width:46cqw}
+.party{overflow-x:auto;border-radius:16px}.party svg.sc{display:block;width:100%;min-width:680px}
+.party .bob{animation:bob .55s ease-in-out infinite alternate}@keyframes bob{to{transform:translateY(-14px)}}
+.cert{background:#fffaf0;color:#26303b;color-scheme:light;border:8px double #b8842c;border-radius:12px;padding:26px 22px;margin:22px auto 0;max-width:760px;text-align:center;display:grid;gap:12px;justify-items:center}
+.cert input{font-size:20px;text-align:center;border:0;border-bottom:2px solid #26303b;background:none;width:min(100%,360px);min-height:46px}.cert .row{display:flex;flex-wrap:wrap;justify-content:center;gap:4px}.cert .row svg{width:44px}
+
+/* 插在中間的位置：細線，不推開積木 */
+.car.mid{position:relative;z-index:1;flex:none;width:170px;height:6px;margin-block:-4px;border:0;border-radius:3px;background:var(--teal)}
+.car.mid::before{content:"+";position:absolute;left:-9px;top:-8px;width:22px;height:22px;border-radius:50%;background:var(--teal);color:var(--bg);font:700 18px/21px sans-serif;text-align:center}
+.k.land{animation:land .9s ease-out}@keyframes land{0%,40%{box-shadow:0 0 0 5px var(--tag)}to{box-shadow:0 0 0 5px transparent}}
+/* 三個清單各有顏色，積木和舞臺一致 */
+.k .d[data-n=學生名單],.list h4[data-n=學生名單]{background:#ffe08a;color:#3a2a00}
+.k .d[data-n=抽中名單],.list h4[data-n=抽中名單]{background:#bfe6ff;color:#07304a}
+.k .d[data-n=訂位名單],.list h4[data-n=訂位名單]{background:#c9f0c4;color:#123f14}
+
+/* 雪夜 */
+.night{position:relative;background-color:#14304f;background-image:radial-gradient(#fff 2.2px,transparent 3px),radial-gradient(#ffffff90 1.6px,transparent 2.4px),radial-gradient(#ffffff60 3px,transparent 4px);background-size:170px 150px,110px 130px,260px 210px;background-position:20px 30px,70px 80px,140px 10px;color:#fff;padding-bottom:52px;overflow:hidden}
+.night::after{content:"";position:absolute;left:-5%;right:-5%;bottom:-34px;height:76px;background:radial-gradient(50% 100% at 22% 100%,var(--soft) 98%,transparent),radial-gradient(46% 78% at 74% 100%,var(--soft) 98%,transparent)}
+.night .rig{position:relative;z-index:1;margin-bottom:0}.night .small{color:#dbe8f5}.night #snd{color:var(--ink)}#door{color:#fff}.night p{background:#14304fcc}
+.half2 svg{width:104px}
+.party .bob{animation-duration:.7s}@keyframes bob{to{transform:translateY(-4px)}}
+.party .fw{animation:fw 1.9s ease-out infinite}@keyframes fw{0%{transform:scale(.1);opacity:0}25%{opacity:1}70%{transform:scale(1);opacity:1}100%{transform:scale(1.15);opacity:0}}
 </style>
-<header class="wrap">
-  <div class="top"><h1>清單機組裝闖關</h1>
-    <div class="sys" id="sys"><button class="btn" data-s="lot">抽籤程式</button><button class="btn" data-s="book">訂位系統</button></div></div>
-  <p class="small">每過一關，就把一個功能裝進機器，下一關也會打開。第 8 關蓋上蓋子，整個系統就完成了。</p>
-  <div class="rig" id="rig"><div class="case"><div class="bays" id="bays"></div>
-    <div class="lid" id="lid"><div class="back"></div><div class="front"><i style="left:14px;top:14px"></i><i style="right:14px;top:14px"></i><i style="left:14px;bottom:20px"></i><i style="right:14px;bottom:20px"></i><span class="lamp"></span><strong id="lidT"></strong><button class="btn" id="open" style="color:#1c1b1f;background:#fff;border-color:#fff">打開蓋子</button></div></div>
-  </div></div>
-</header>
+<header class="night"><div class="wrap">
+  <div class="top"><div><h1>聖誕樹不亮了！</h1><p class="small" style="margin-top:6px">Scratch 清單聖誕闖關</p></div><button class="btn" id="snd"></button></div>
+  <p style="max-width:64em;text-wrap:balance">班級的聖誕跨年派對快開始了，樹上的 16 個吊飾卻跑去搗蛋，把機器弄壞了！左半邊的抽籤機抽出誰能參加，右半邊的訂位機幫他們安排座位。<b>兩邊的吊飾都抓回來，聖誕樹才會亮。</b></p>
+  <div class="rig" id="rig"><div class="half" data-h="lot"></div><button id="door"></button><div class="half" data-h="book"></div></div>
+</div></header>
 
 <style>
 .play{background:var(--soft);padding-block:26px 40px}
@@ -81,7 +120,6 @@ body{padding-bottom:110px}html{scroll-padding-bottom:110px}
 /* 舞臺 */
 .stage{container-type:inline-size;position:relative;aspect-ratio:3/2;overflow:hidden;border-radius:12px;border:1.5px solid var(--line);color:#26303b;color-scheme:light;background:#fff}
 .stage svg.bg{position:absolute;inset:0;width:100%;height:100%}
-.stage[data-s=lot] .book,.stage[data-s=book] .lot{display:none}
 .list{position:absolute;left:1.2cqw;width:23cqw;display:flex;flex-direction:column;border:1px solid #aebccb;border-radius:4px;background:#e6f0ff;font-size:max(11px,2.5cqw);line-height:1.4;overflow:hidden}
 #l0{top:1.2cqw;height:35cqw}#l1{top:37.4cqw;height:28cqw}#l2{top:1.2cqw;height:44cqw}
 .list h4,.list footer{margin:0;background:#fff;text-align:center;font-size:inherit;font-weight:700}
@@ -134,7 +172,8 @@ body{padding-bottom:110px}html{scroll-padding-bottom:110px}
 .all{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,400px),1fr));gap:16px;margin-top:14px}
 </style>
 <main class="play"><div class="wrap">
-  <div class="goal"><div><h2 id="gT"></h2><p id="gG"></p><button class="btn" id="demo">看示範</button><p class="small" id="gP">上一關的程式已經幫你放好了，接著改就可以。</p></div><div id="gR"><h3>這一關要做到</h3><ol id="gL"></ol><p id="gK" class="know"></p></div></div>
+  <div class="goal"><div><h2 id="gT"></h2><p id="gG"></p><div class="crime" id="crime"></div><button class="btn" id="demo">看示範</button><p class="small" id="gP">上一關的程式已經幫你放好了，接著改就可以。</p></div><div id="gR"><h3>這一關要做到</h3><ol id="gL"></ol><p id="gK" class="know"></p></div></div>
+  <div id="hd"></div>
   <div class="cols" id="cols">
     <section aria-label="舞臺">
       <div class="stage" id="stage">
@@ -147,6 +186,7 @@ body{padding-bottom:110px}html{scroll-padding-bottom:110px}
     <rect x="862" y="262" width="62" height="50" fill="#ffd36b"/>
     <path fill="#a9713f" d="M250 470h190v20H250z"/><path fill="#8a5a34" d="M266 490h14v112h-14zM410 490h14v112h-14z"/>
     <rect x="290" y="448" width="76" height="12" fill="#d3584a"/><rect x="298" y="460" width="70" height="10" fill="#4a86c5"/>
+<path d="M236 0Q418 60 600 0" fill="none" stroke="#234" stroke-width="3"/><circle cx="296" cy="16" r="8" fill="#d9482a"/><circle cx="357" cy="26" r="8" fill="#58b073"/><circle cx="418" cy="30" r="8" fill="#ffc83a"/><circle cx="478" cy="26" r="8" fill="#d9482a"/><circle cx="539" cy="16" r="8" fill="#58b073"/><path d="M600 0Q780 60 960 0" fill="none" stroke="#234" stroke-width="3"/><circle cx="660" cy="16" r="8" fill="#d9482a"/><circle cx="720" cy="26" r="8" fill="#58b073"/><circle cx="780" cy="30" r="8" fill="#ffc83a"/><circle cx="840" cy="26" r="8" fill="#d9482a"/><circle cx="900" cy="16" r="8" fill="#58b073"/>
     <!-- 老師 -->
     <g transform="translate(650 0)">
       <ellipse cx="0" cy="612" rx="92" ry="12" fill="#0003"/>
@@ -160,7 +200,7 @@ body{padding-bottom:110px}html{scroll-padding-bottom:110px}
       <path d="M-64 252c4-50 30-62 64-62s60 12 64 62c-26-6-46-20-54-36-14 20-42 34-74 36z" fill="#38302f"/>
       <circle cx="-24" cy="264" r="6.5" fill="#2a2222"/><circle cx="24" cy="264" r="6.5" fill="#2a2222"/>
       <circle cx="-38" cy="284" r="9" fill="#f29a86" opacity=".55"/><circle cx="38" cy="284" r="9" fill="#f29a86" opacity=".55"/>
-      <path d="M-14 288q14 20 28 0z" fill="#b63c3c"/>
+      <path d="M-14 288q14 20 28 0z" fill="#b63c3c"/><g transform="translate(0 194) rotate(-6)"><path d="M-52 0Q-40-66 26-72q34 0 40 34-14-10-26-6 10 20 12 44z" fill="#d9382a"/><rect x="-60" y="-10" width="120" height="24" rx="12" fill="#fff"/><circle cx="68" cy="-32" r="12" fill="#fff"/></g>
     </g>
   </svg>
         <svg class="bg book" viewBox="0 0 960 640" aria-hidden="true">
@@ -170,6 +210,7 @@ body{padding-bottom:110px}html{scroll-padding-bottom:110px}
     <path d="M330 440h280l24 96q-20 14-40 0t-40 0-40 0-40 0-40 0-40 0-40 0-48 0z" fill="#fff"/><path d="M330 440h280l-140 58z" fill="#5b8f8a"/>
     <ellipse cx="400" cy="436" rx="38" ry="8" fill="#e8eef0"/><path d="M456 438v-34q0-10 6-14v-24h12v24q6 4 6 14v34z" fill="#2f5d50"/>
     <path d="M530 438h20M540 438v-24" stroke="#9fb4bd" stroke-width="4"/><path d="M526 384h28q0 30-14 30t-14-30z" fill="#b63c56"/>
+<path d="M236 0Q418 60 600 0" fill="none" stroke="#234" stroke-width="3"/><circle cx="296" cy="16" r="8" fill="#d9482a"/><circle cx="357" cy="26" r="8" fill="#58b073"/><circle cx="418" cy="30" r="8" fill="#ffc83a"/><circle cx="478" cy="26" r="8" fill="#d9482a"/><circle cx="539" cy="16" r="8" fill="#58b073"/><path d="M600 0Q780 60 960 0" fill="none" stroke="#234" stroke-width="3"/><circle cx="660" cy="16" r="8" fill="#d9482a"/><circle cx="720" cy="26" r="8" fill="#58b073"/><circle cx="780" cy="30" r="8" fill="#ffc83a"/><circle cx="840" cy="26" r="8" fill="#d9482a"/><circle cx="900" cy="16" r="8" fill="#58b073"/>
     <!-- 服務生 -->
     <g transform="translate(718 0)">
       <ellipse cx="0" cy="612" rx="92" ry="12" fill="#0003"/>
@@ -182,12 +223,12 @@ body{padding-bottom:110px}html{scroll-padding-bottom:110px}
       <ellipse cx="0" cy="256" rx="62" ry="62" fill="#eebf95"/>
       <path d="M-66 256c-8-60 24-84 70-82 44 0 68 30 62 82-10-10-14-22-16-34-34 6-70 2-92-12-8 14-12 34-24 46z" fill="#6b4425"/>
       <circle cx="-24" cy="262" r="6.5" fill="#2a2222"/><circle cx="24" cy="262" r="6.5" fill="#2a2222"/>
-      <path d="M-14 288q14 18 28 0z" fill="#b63c3c"/>
+      <path d="M-14 288q14 18 28 0z" fill="#b63c3c"/><g transform="translate(0 200) rotate(-6)"><path d="M-52 0Q-40-66 26-72q34 0 40 34-14-10-26-6 10 20 12 44z" fill="#d9382a"/><rect x="-60" y="-10" width="120" height="24" rx="12" fill="#fff"/><circle cx="68" cy="-32" r="12" fill="#fff"/></g>
     </g>
   </svg>
         <div class="list lot" id="l0"></div><div class="list lot" id="l1"></div><div class="list book" id="l2"></div>
         <span class="tagd" id="tagd" hidden>示範中</span><div class="keys lot" data-w="抽1人,抽2人,抽3人,抽n人"></div><div class="keys book" data-w="新增,修改,查詢,刪除"></div>
-        <p class="bub" id="bub" role="status" hidden></p>
+        <div class="bugs" id="bugS" hidden></div><p class="bub" id="bub" role="status" hidden></p>
         <form class="ask" id="ask" hidden autocomplete="off"><input id="ans" aria-label="輸入回答"><button>確定</button></form>
       </div>
       <p class="small" style="margin-top:8px">變數現在記住的內容</p><div class="vals" id="vals" style="margin-top:2px"></div>
@@ -198,13 +239,13 @@ body{padding-bottom:110px}html{scroll-padding-bottom:110px}
       <div class="box"><h3>你的程式</h3><p class="small" id="where"></p><div id="ws"></div></div>
       <div class="tools"><button class="btn" id="undo">復原上一步</button><button class="btn" id="reset">這關重排</button><button class="btn" id="hint">提示</button></div>
       <div class="box hint" id="hints" hidden></div>
-      <details class="box how" id="how"><summary>積木怎麼操作？</summary><ul><li>放積木：點一下積木盒裡的積木，它會放到虛線框的位置。也可以直接拖過去。</li><li>換位置：按住積木拖曳。下面接著的積木會一起走。</li><li>放進「重複」或「如果」：拖到它中間的白色空格裡。</li><li>選答案：點開黃色的「？」。</li><li>拿掉：點一下積木，再按右上角的 ✕。</li></ul><button class="btn" id="tut">再玩一次操作教學</button></details>
+      <details class="box how" id="how"><summary>積木怎麼操作？</summary><ul><li>放積木：點一下積木盒裡的積木，它會放到虛線框的位置。也可以直接拖過去。</li><li>插在中間：先點一下程式裡的積木，新積木就會接在它下面。藍綠色的線會標出位置。</li><li>換位置：按住積木拖曳。下面接著的積木會一起走。</li><li>放進「重複」或「如果」：拖到它中間的白色空格裡。</li><li>選答案：點開黃色的「？」。</li><li>拿掉：點一下積木，再按右上角的 ✕。</li></ul><button class="btn" id="tut">再玩一次操作教學</button></details>
     </section>
   </div>
   <section id="final" hidden></section>
 </div></main>
 <footer class="wrap" style="padding-block:20px 40px"><details><summary class="small">老師專用</summary>
-  <form id="tch" style="display:flex;flex-wrap:wrap;gap:8px;margin-top:8px"><input id="code" aria-label="老師密碼" placeholder="輸入密碼" style="min-height:44px;font-size:16px;padding:4px 10px;border:1.5px solid var(--line);border-radius:10px;background:var(--bg)"><button class="btn">開放所有關卡</button><button class="btn" type="button" id="wipe">清除這台機器的進度</button></form><p class="small" id="tmsg" role="status"></p></details></footer>
+  <form id="tch" style="display:flex;flex-wrap:wrap;gap:8px;margin-top:8px"><input id="code" aria-label="老師密碼" placeholder="輸入密碼" style="min-height:44px;font-size:16px;padding:4px 10px;border:1.5px solid var(--line);border-radius:10px;background:var(--bg)"><button class="btn">開放所有關卡</button><button class="btn" type="button" id="wipe">清除全部進度</button></form><p class="small" id="tmsg" role="status"></p></details></footer>
 
 <div class="coach" id="coach"><div class="wrap"><div role="status"><small id="cS">下一步</small><p id="cT"></p></div><div class="acts"><button class="btn" id="goto" hidden>帶我去</button><button class="btn" id="skip" hidden>跳過教學</button><button class="btn" id="stop" hidden>停止</button><button class="btn go" id="run">執行</button><button class="btn" id="next" hidden>下一關</button></div></div></div>
 
@@ -212,7 +253,7 @@ body{padding-bottom:110px}html{scroll-padding-bottom:110px}
 /* 積木定義與關卡內容。要改題目、提示、名單，改這一段就好 */
 const NAMES=['李白','杜甫','王維','蘇軾','李賀','杜牧','元稹','白居易','孟浩然','王昌齡','李商隱','劉禹錫','柳宗元','韓愈','岑參'];
 const SEATS=['王小姐3人','陳先生1人','張先生4人','李小姐2人','林小姐5人'];
-const t=s=>`<i class="t">${s}</i>`,v=s=>`<i class="v">${s}</i>`,d=s=>`<i class="d">${s}</i>`,o=s=>`<i class="o">${s}</i>`,l=s=>`<i class="l">${s}</i>`,A='<i class="s">詢問的答案</i>';
+const t=s=>`<i class="t">${s}</i>`,v=s=>`<i class="v">${s}</i>`,d=s=>`<i class="d" data-n="${s}">${s}</i>`,o=s=>`<i class="o">${s}</i>`,l=s=>`<i class="l">${s}</i>`,A='<i class="s">詢問的答案</i>';
 const N=(k,p,b,e)=>({k,p:p||{},b,e});
 /* 選項寫成 [畫面文字, 代號]：$變數、?詢問的答案、#清單長度、@答案在清單中的編號、其他為固定文字 */
 const ANS=['詢問的答案','?'],NM=['姓名','$姓名'],CNT=['人數','$人數'],NO=['編號','$編號'];
@@ -337,6 +378,72 @@ book:{name:'訂位系統',who:'服務生',vars:['編號'],lists:()=>({'訂位名
 /* 積木盒裡每個積木的白話說明 */
 const WHAT={clearS:'把學生名單清成空的',clearW:'把抽中名單清成空的',clearB:'把訂位名單整個清成空的',addAll:'把 15 位學生放進名單',pick:'隨機抽一位，記在「姓名」裡',sayName:'老師說出一句話',save:'放到清單的最後面',rep:'裡面的積木做很多次，次數固定',until:'裡面的積木一直做，做到條件成立才停',ifHas:'名單裡已經有這個人，才做裡面的積木',ifNot:'名單裡還沒有這個人，才做裡面的積木',askN:'問問題，等使用者回答',setN:'把一個值記在「人數」裡',cast:'發出訊息，叫收到訊息的程式開始做事',ifMany:'條件成立做上面，不成立做下面',lack:'老師說出「人數不足」',
 addB:'把原本的 5 筆資料放進名單',askNew:'問問題，等客人回答',askDel:'問問題，等使用者回答',askNo:'問第一題，等使用者回答',askCt:'問第二題，等使用者回答',askQ:'問問題，等使用者回答',addAns:'把回答放到名單的最後面',insAns:'把回答放到名單的最前面',sayNew:'告訴客人已經新增',del:'只刪掉其中一筆',sayDel:'告訴使用者刪好了',setNo:'把現在的回答記在「編號」裡',repl:'把其中一筆換成新的內容',sayMod:'告訴使用者改好了',sayNo:'說出「訂位編號為」加上你選的內容',ifFind:'名單裡有這筆資料做上面，沒有做下面',sayNone:'告訴使用者查不到',ifBig:'條件成立做上面，不成立做下面',sayBad:'告訴使用者沒有這個編號',tHi:'說出一句話',tRep:'裡面的積木會做 3 次',tBad:''};
+/* 合體關：把抽籤機的結果交給訂位機 */
+Object.assign(BL,{
+ repW:{c:'ctl',one:1,h:p=>`重複 ${p('n')} 次`,op:{n:[['1','1'],['清單 訂位名單 的長度','#訂位名單'],['清單 抽中名單 的長度','#抽中名單']]},r:async(e,x,n)=>{for(let i=0;i<(+x.n||0);i++)await e.seq(n.b);}},
+ mvAdd:{c:'data',h:p=>`添加 ${p('x')} 到 ${d('訂位名單')}`,op:{x:[NM,['清單 抽中名單 的第 1 項','&抽中名單']]},r:(e,x)=>{e.L['訂位名單'].push(x.x);}},
+ mvDel:{c:'data',h:p=>`刪除 ${d('抽中名單')} 的第 ${p('i')} 項`,op:{i:[['清單 抽中名單 的長度','#抽中名單'],['1','1']]},r:(e,x)=>{const L=e.L['抽中名單'],i=at(x.i,L);if(i>=0)L.splice(i,1);}}});
+Object.assign(WHAT,{repW:'裡面的積木做很多次，次數由你選',mvAdd:'把一個人放進訂位名單',mvDel:'從抽中名單拿掉一個人'});
+GAMES.duo={name:'合體',who:'服務生',vars:['姓名','人數'],lists:()=>({'學生名單':NAMES.slice(),'抽中名單':[],'訂位名單':SEATS.slice()}),levels:[
+ {n:'合體',hat:'開派對',V:{'人數':5},demo:[{V:{'人數':5},t:'抽出 5 位，全部入座'}],
+  todo:['清空昨天的「訂位名單」','廣播「抽籤」，叫左半邊的抽籤機工作','把「抽中名單」的第 1 位，加到「訂位名單」','從「抽中名單」拿掉已經入座的人','一直做，做到每一位都入座'],
+  g:'左半邊抽出 5 位幸運兒，右半邊要讓他們全部有座位。寫出「開派對」的程式，把兩台機器接起來。',
+  k:'就像叫號：請第 1 位入座，再把他從隊伍拿掉，後面的人就會往前補，又變成新的第 1 位。所以每次都處理第 1 項就好。',
+  pal:['mvDel','repW','clearB','mvAdd','cast'],msgs:g=>({'抽籤':g(6,GAMES.lot)}),
+  sol:()=>[N('clearB'),N('cast',{m:1}),N('repW',{n:2},[N('mvAdd',{x:1}),N('mvDel',{i:1})])],
+  h:['先清空訂位名單、再廣播「抽籤」。抽完之後，才有人可以入座。','「入座」和「從抽中名單拿掉」是一組，兩個都放進「重複」裡面，先入座再拿掉。','抽中幾個人，就要重複幾次，所以次數是「抽中名單」的長度。拿掉的永遠是第 1 項。'],
+  async check(p,sim){for(const n of[5,3]){const e=await sim(p,{V:{'人數':n},M:this.msgs(GET)}),L=e.L['訂位名單'],w=e.said.map(x=>x.slice(4));
+   if(e.err)return'程式一直停不下來，看看重複裡面放了什麼。';
+   if(!w.length)return'還沒有人被抽出來。要廣播「抽籤」，抽籤機才會工作。';if(w.length>n)return'抽籤機工作了好幾次。「廣播」只要做一次，放在重複外面。';
+   if(L.some(x=>SEATS.includes(x)))return'昨天的客人還佔著座位。一開始要先清空訂位名單。';
+   if(!L.length)return'抽出人了，訂位名單卻是空的。看看有沒有「添加」，清空是不是放太後面，還有重複的次數選了哪個清單。';
+   if(L.includes(''))return'有座位坐了空白的人。先拿掉再入座，那個人就不見了，順序要反過來。';
+   if(L.length===n&&L.every(x=>x===w[n-1]))return`每個座位坐的都是「${w[n-1]}」。變數「姓名」只記得最後抽到的人，要從抽中名單裡一個一個拿。`;
+   if(new Set(L).size<L.length)return`「${L.find((x,i)=>L.indexOf(x)!==i)}」一個人佔了好幾個座位。入座之後，要從抽中名單拿掉誰，下一位才會變成第 1 項？`;
+   if(L.length!==n)return`抽出 ${n} 人，只有 ${L.length} 人入座。重複的次數要跟著哪一個清單的長度？`;
+   if(J(L)!==J(w))return'入座的人和抽中的人對不起來。看看加到訂位名單的是誰。';
+   if(e.L['抽中名單'].length)return'大家都入座了，抽中名單卻還有人在排隊。';}},
+  ok:'抽籤機抽出誰，訂位機就幫誰留位子。兩台機器真的合體了！'}]};
+Object.assign(GAMES.lot,{id:'lot',side:'左半邊',mach:'抽籤機',job:'抽出誰能參加'});Object.assign(GAMES.book,{id:'book',side:'右半邊',mach:'訂位機',job:'幫客人安排座位'});GAMES.duo.id='duo';
+/* 16 個跑去搗蛋的聖誕吊飾，加上樹頂大星星：[名字, 它做的壞事, 顏色, 深色, 眼睛, 嘴巴, 造型] */
+const HI='<ellipse cx="42" cy="44" rx="8" ry="4" fill="#fff" opacity=".6" transform="rotate(-30 42 44)"/>';
+const star=(x,y,R,r)=>'M'+Array.from({length:10},(_,i)=>{const a=-Math.PI/2+i*Math.PI/5,q=i%2?r:R;return(x+q*Math.cos(a)).toFixed(1)+' '+(y+q*Math.sin(a)).toFixed(1);}).join('L')+'z';
+const BUGS={lot:[
+ ['倍增鈴鐺','每按一次綠旗，名單就多出 15 人。','#7fb4e6','#35699c','2','smile',(c,d)=>`<g fill="#b9d9f5"><path d="M22 46q-14 2-15 22l-5 10h40l-5-10q-1-20-15-22zM98 46q-14 2-15 22l-5 10h40l-5-10q-1-20-15-22z"/></g><circle cx="60" cy="96" r="8" fill="${d}" stroke="none"/><path d="M60 18q-32 4-34 46l-11 26h90L94 64q-2-42-34-46z" fill="${c}"/><circle cx="60" cy="13" r="6" fill="none"/>`],
+ ['偏心雪球','抽來抽去，都是名單最前面那幾個人。','#d5ecf9','#6a9fc0','side','smirk',(c)=>`<circle cx="60" cy="62" r="38" fill="${c}"/><path d="M12 98q12-14 24-4 8-8 16 4zM72 98q8-12 18-4 10-8 20 4z" fill="#fff"/>`],
+ ['健忘薑餅人','剛才抽到誰，一轉頭就忘了。','#d08f55','#85501f','2','o',(c)=>`<path d="M40 86L16 78a9 9 0 00-4 17l28 9h40l28-9a9 9 0 00-4-17l-24 8z" fill="${c}"/><circle cx="60" cy="58" r="33" fill="${c}"/><path d="M36 40q6-9 12-3t12-3 12 3 12 3" fill="none" stroke="#fff" stroke-width="4"/><path d="M96 26q0-11 10-11t9 9q0 6-9 9v5" fill="none" stroke-width="5"/><circle cx="106" cy="47" r="3" stroke="none" fill="#85501f"/>`],
+ ['偷懶襪子','只肯抽一次，就躺著不動了。','#58b073','#25683c','shut','o',(c)=>`<path d="M33 22h54v40q22 4 23 22 0 19-21 19H56q-23 0-23-24z" fill="${c}"/><path d="M83 103q22-1 26-14-12-8-26 0z" fill="#fff"/><rect x="27" y="10" width="66" height="22" rx="9" fill="#fff"/>`],
+ ['分身雪花','讓同一個人中好幾次獎。','#74c6ee','#22749f','2','smile',(c,d)=>`<g opacity=".4"><circle cx="26" cy="62" r="22" fill="${c}"/><circle cx="94" cy="62" r="22" fill="${c}"/></g><path d="M60 8v106M14 34l92 54M106 34L14 88M50 14l10 9 10-9M50 108l10-9 10 9M14 46l12-5-1-13M106 46l-12-5 1-13M14 76l12 5-1 13M106 76l-12 5 1 13" fill="none" stroke-width="6"/><circle cx="60" cy="64" r="30" fill="${c}"/>`],
+ ['敷衍糖果','不管你說要抽幾人，它都隨便抽。','#f6a5b8','#b34866','half','flat',(c)=>`<path d="M32 64L6 42q8 22 0 44zM88 64l26-22q-8 22 0 44z" fill="#fff"/><circle cx="60" cy="64" r="33" fill="${c}"/><path d="M38 40q22-14 44 0M40 90q20 12 40 0" fill="none" stroke="#fff" stroke-width="6"/>`],
+ ['暴衝麋鹿','要抽 20 人也硬抽，害程式停不下來。','#bd7f4e','#6f4320','angry','deer',(c)=>`<path d="M44 36Q34 28 32 8M35 22L20 16M76 36Q86 28 88 8M85 22l15-6" fill="none" stroke-width="6"/><path d="M30 50L8 42q4 20 24 20zM90 50l22-8q-4 20-24 20z" fill="${c}"/><ellipse cx="60" cy="66" rx="33" ry="37" fill="${c}"/><path d="M0 74h16M2 86h18" stroke="#ffc83a" stroke-width="5"/>`],
+ ['斷線燈泡','把按鈕的線全部咬斷了。','#ff9248','#a84c0c','angry','teeth',(c)=>`<path d="M48 12Q24 2 6 20M72 12q24-10 42 8" fill="none" stroke-width="4"/><rect x="45" y="8" width="30" height="20" rx="3" fill="#46515c"/><path d="M42 28h36q22 18 18 42-6 26-36 38-30-12-36-38-4-24 18-42z" fill="${c}"/>`]],
+book:[
+ ['囤積禮物袋','舊的訂位一筆都不肯丟，名單越來越長。','#c7694d','#7c3017','2','smile',(c)=>`<rect x="56" y="4" width="28" height="26" fill="#58b073"/><path d="M70 4v26" stroke="#fff" stroke-width="4"/><path d="M40 28h40q30 26 28 58-2 18-20 18H32q-18 0-20-18-2-32 28-58z" fill="${c}"/><path d="M38 30h44" stroke="#ffc83a" stroke-width="7"/>`],
+ ['插隊企鵝','讓新來的客人直接排到最前面。','#4d668f','#22324f','side','beak',(c)=>`<path d="M88 66l22-24q8 16-12 40zM32 66L14 88q2 6 20-4z" fill="${c}"/><path d="M42 104h14M64 104h14" stroke="#ff9248" stroke-width="8"/><ellipse cx="60" cy="62" rx="35" ry="42" fill="${c}"/><ellipse cx="60" cy="68" rx="27" ry="31" fill="#fff" stroke="none"/><path d="M0 60h16M4 72h10" stroke-width="5"/>`],
+ ['貪吃雪人','只要刪一筆，它卻想把整份名單吃光。','#f3f9fd','#6f95ac','2','huge',(c)=>`<path d="M22 108a38 26 0 0176 0z" fill="${c}"/><circle cx="60" cy="66" r="37" fill="${c}"/><path d="M34 32h52M42 30V8h36v22z" fill="#2b2f3a" stroke="#2b2f3a" stroke-width="5"/><path d="M42 25h36" stroke="#d9482a" stroke-width="6"/>`],
+ ['蓋掉禮物盒','第二個回答一來，就把第一個蓋掉。','#7ba2ee','#30539f','2','flat',(c)=>`<rect x="26" y="44" width="68" height="60" rx="4" fill="${c}"/><path d="M60 88v16" stroke="#ffc83a" stroke-width="10"/><rect x="18" y="30" width="84" height="20" rx="4" fill="#d9482a"/><path d="M60 30Q36 28 38 14q14-6 22 16 8-22 22-16 2 14-22 16z" fill="#ffc83a"/>`],
+ ['迷路聖誕帽','客人問訂位編號，它完全答不出來。','#e5553f','#8f2413','spiral','wave',(c)=>`<path d="M18 90Q22 18 74 14q30 2 32 34-8-10-18-8 12 22 14 50z" fill="${c}"/><rect x="10" y="84" width="100" height="20" rx="10" fill="#fff"/><circle cx="106" cy="54" r="10" fill="#fff"/>`],
+ ['亂報鬧鐘','查不到的客人，它也說編號是 0。','#c594e2','#6f3890','2','o',(c)=>`<path d="M36 94l-9 13M84 94l9 13" stroke-width="7"/><path d="M14 40a20 18 0 0130-20zM106 40a20 18 0 00-30-20z" fill="#ffc83a"/><circle cx="60" cy="64" r="38" fill="${c}"/><path d="M60 30v7M60 98v-5M26 64h6M94 64h-6" stroke-width="4"/>`],
+ ['吹牛氣球','根本沒有第 99 筆，它也說刪除完成。','#ff93a8','#b23a55','half','smile',(c)=>`<path d="M60 100q-10 6 0 12" fill="none" stroke-width="3"/><path d="M52 104l8-10 8 10z" fill="${c}"/><ellipse cx="60" cy="54" rx="44" ry="44" fill="${c}"/>`],
+ ['纏線緞帶','把四個按鈕的線纏成一團。','#93c955','#47741a','spiral','smile',(c)=>`<path d="M48 82l-16 26 14-3 6 7 12-26zM72 82l16 26-14-3-6 7-12-26z" fill="${c}"/><path d="M46 62Q14 22 6 42t0 42q14 8 40-22zM74 62q32-40 40-20t0 42q-14 8-40-22z" fill="${c}"/><circle cx="60" cy="66" r="30" fill="${c}"/><path d="M33 52q30 18 54-4M34 86q30 14 54-4" fill="none" stroke="#7a4fd8" stroke-width="4"/>`]],
+duo:[['樹頂大星星','兩台機器沒接通，它就不肯發光，抽中的人也沒有座位。','#ffb73a','#a86400','2','smile',(c)=>`<path d="${star(60,60,56,33)}" fill="${c}" stroke-linejoin="round"/>`]]};
+const EYE={
+ '2':()=>`<g fill="#fff"><circle cx="49" cy="60" r="9"/><circle cx="71" cy="60" r="9"/></g><circle cx="51" cy="61" r="4.5" fill="#222"/><circle cx="69" cy="61" r="4.5" fill="#222"/>`,
+ side:()=>`<g fill="#fff" stroke="#8aa" stroke-width="1"><circle cx="48" cy="59" r="12"/><circle cx="73" cy="60" r="8"/></g><circle cx="41" cy="60" r="5" fill="#222"/><circle cx="68" cy="61" r="4" fill="#222"/>`,
+ shut:()=>`<path d="M40 60q8 7 16 0M64 60q8 7 16 0" fill="none" stroke="#222" stroke-width="3.5" stroke-linecap="round"/>`,
+ half:(d)=>`<g fill="#fff"><circle cx="49" cy="60" r="9"/><circle cx="71" cy="60" r="9"/></g><circle cx="49" cy="64" r="4" fill="#222"/><circle cx="71" cy="64" r="4" fill="#222"/><path d="M39 60a10 10 0 0120 0zM61 60a10 10 0 0120 0z" fill="${d}"/>`,
+ angry:()=>`<g fill="#fff"><circle cx="48" cy="61" r="9"/><circle cx="72" cy="61" r="9"/></g><circle cx="51" cy="62" r="4.5" fill="#222"/><circle cx="69" cy="62" r="4.5" fill="#222"/><path d="M37 48l19 8M83 48l-19 8" stroke="#222" stroke-width="5" stroke-linecap="round"/>`,
+ spiral:()=>`<g fill="#fff"><circle cx="48" cy="60" r="10"/><circle cx="72" cy="60" r="10"/></g><path d="M48 60q4-4 5 1t-6 5-6-8 9-6M72 60q4-4 5 1t-6 5-6-8 9-6" fill="none" stroke="#222" stroke-width="2"/>`};
+const MOUTH={smile:'<path d="M48 75q12 14 24 0z" fill="#5a1420"/>',smirk:'<path d="M52 79q12 3 18-7" fill="none" stroke="#5a1420" stroke-width="4" stroke-linecap="round"/>',o:'<ellipse cx="60" cy="79" rx="5" ry="6" fill="#5a1420"/>',flat:'<path d="M50 78h20" stroke="#5a1420" stroke-width="4" stroke-linecap="round"/>',wave:'<path d="M46 78q5-6 9 0t9 0 9 0" fill="none" stroke="#5a1420" stroke-width="3.5" stroke-linecap="round"/>',teeth:'<path d="M44 74h32q-3 16-16 16T44 74z" fill="#5a1420"/><path d="M46 74l5 8 5-8 5 8 5-8 5 8 3-8z" fill="#fff"/>',huge:'<path d="M36 72h48q0 27-24 27T36 72z" fill="#5a1420"/><path d="M40 72l6 9 6-9M68 72l6 9 6-9" fill="#fff"/><path d="M48 92q12-10 24 0-12 9-24 0z" fill="#ff8a8a"/><path d="M54 66l-16 5 16 4z" fill="#ff9248"/>',beak:'<path d="M49 72h22l-11 14z" fill="#ff9248"/>',deer:'<circle cx="60" cy="79" r="9" fill="#e5392a"/><circle cx="57" cy="76" r="2.5" fill="#fff"/><path d="M50 94q10 5 20 0" fill="none" stroke="#5a1420" stroke-width="3.5" stroke-linecap="round"/>'};
+function bug(s,i,gold){let[n,,c,d,e,m,f]=BUGS[s][i];if(gold){c=s==='duo'?'#ffe14a':'#ffd24a';d='#a97400';}
+ return`<svg viewBox="-2 -2 124 118" role="img" aria-label="${n}"><g stroke="${d}" stroke-width="3.5" stroke-linecap="round" stroke-linejoin="round">${f(c,d)}</g>${HI}${EYE[e](d)}${MOUTH[m]}${gold?'<path d="M104 4l4 10 10 4-10 4-4 10-4-10-10-4 10-4z" fill="#fff" stroke="#a97400" stroke-width="2"/>':''}</svg>`;}
+/* 聖誕樹：左邊 8 個吊飾來自抽籤機，右邊 8 個來自訂位機 */
+const SPOT=[[88,68],[70,98],[90,102],[56,130],[80,134],[42,168],[66,172],[89,166]];
+function tree(st,bob){const L=s=>st[s].done[7],top=st.duo.done[0],bulb=(x,y,on,i)=>`<circle cx="${x}" cy="${y}" r="3.2" fill="${on?['#ffe58a','#ff9d8a','#a5e3ff'][i%3]:'#17442c'}"/>`;
+ let h=`<path d="M88 186h24v28H88z" fill="#7a4a2a"/><path d="M70 208h60l-6 20H76z" fill="#d9482a"/><path d="M100 22L64 82h14L44 124h16L22 188h156l-38-64h16l-34-42h14z" fill="#2c8a52"/><path d="M100 22l36 60h-14l34 42h-16l38 64h-78z" fill="#216e40"/>`;
+ [[84,83,16],[71,118,34],[48,150,58],[31,185,84]].forEach(([x,y],k)=>{for(let j=0;j<2+k;j++){const q=x+(100-x)*j/(2+k);h+=bulb(q,y+3*Math.sin(j),L('lot'),j+k)+bulb(200-q,y+3*Math.sin(j),L('book'),j+k);}});
+ for(const s of['lot','book'])SPOT.forEach(([a,y],i)=>{const x=s==='lot'?a:200-a;h+=st[s].done[i]?`<g transform="translate(${x-14} ${y-13})"><g ${bob?`class="bob" style="animation-delay:-${(i*.17+(s==='book'?.3:0)).toFixed(2)}s"`:''}>${bug(s,i,i===7||(st[s].gold||{})[i]).replace('<svg ','<svg width="28" height="27" ')}</g></g>`:`<circle cx="${x}" cy="${y}" r="8" fill="#0d3a22" stroke="#6fbf8c" stroke-width="1.5" stroke-dasharray="3 3"/>`;});
+ return h+(top?`<circle cx="100" cy="20" r="26" fill="#ffe58a" opacity=".45"/><g transform="translate(78 -2)">${bug('duo',0,(st.duo.gold||{})[0]).replace('<svg ','<svg width="44" height="42" ')}</g>`:`<path d="${star(100,20,15,7)}" fill="#46586b" stroke="#a8b8c8" stroke-dasharray="3 3"/>`);}
 /* 操作教學用的三個積木 */
 Object.assign(BL,{tHi:say('looks',p=>`說出 ${p('x')} 持續 ${t(1)} 秒`,{x:[['你好','你好'],['大家好','大家好']]},x=>x.x,1),tRep:{c:'ctl',one:1,h:()=>`重複 ${t(3)} 次`,r:async(e,x,n)=>{for(let i=0;i<3;i++)await e.seq(n.b);}},tBad:say('looks',()=>`說出 ${t('我是多出來的')} 持續 ${t(1)} 秒`,0,()=>'我是多出來的',1)});
 </script>
@@ -346,8 +453,9 @@ const $=i=>document.getElementById(i),esc=s=>String(s).replace(/[&<>"']/g,c=>'&#
 const KEY='list-machine-v1',wait=ms=>new Promise(r=>setTimeout(r,ms));
 let S={sys:'lot',lot:{lv:0,done:[],prog:{},wire:{}},book:{lv:0,done:[],prog:{},wire:{}}};
 try{const o=JSON.parse(localStorage.getItem(KEY));if(o&&o.lot&&o.book)S=o;}catch(e){}
+if(!S.duo)S.duo={lv:0,done:[],prog:{},wire:{}};for(const s of['lot','book','duo']){S[s].hint=S[s].hint||{};S[s].gold=S[s].gold||{};}
 const keep=()=>{try{localStorage.setItem(KEY,JSON.stringify(S));}catch(e){}};
-let phase='edit',step=0,G,P,LV,prog=[],hist=[],caret=null,sel=null,busy=false,env=null,fails=0,shown=0,uid=1,fresh=-1,pickKey=null,shut=false;
+let phase='edit',step=0,G,P,LV,prog=[],hist=[],caret=null,sel=null,busy=false,env=null,fails=0,shown=0,uid=1,fresh=-1,pickKey=null;
 
 /* ---- 操作教學：做到了才會進下一步 ---- */
 const kids=n=>[...(n.b||[]),...(n.e||[])],flat=L=>L.flatMap(n=>[n,...flat(kids(n))]),has=k=>flat(prog).some(n=>n.k===k);
@@ -367,22 +475,23 @@ function coach(){
   if(phase==='demo'){s='示範';x='看舞臺上會發生什麼事。這就是你要做出來的效果。';}
   else if(phase==='ask'){x='在舞臺下方的格子輸入回答，再按「確定」。'+(l.demo&&l.demo[0].a?`不知道打什麼，可以輸入「${l.demo[0].a[env.qn|0]||'3'}」。`:'');at='#ask';}
   else if(busy){s='執行中';x=l.lid?'看舞臺上的結果。':'看舞臺，也看看你的程式做到哪一個積木了。';}
-  else if(phase==='pass'){s='過關';x=l.tut?'操作都學會了，開始闖關吧。':`「${l.n}」裝進機器了。`;at='#next';}
+  else if(phase==='pass'){s='過關';x=l.tut?'操作都學會了，去抓回吊飾吧。':S.sys==='duo'?'兩台機器合體成功，去點亮聖誕樹！':`抓回${BUGS[S.sys][LV][0]}了。`+(left()?`兩邊加起來還有 ${left()} 個。`:'');at='#next';}
   else if(l.tut){const q=TUT.steps[step];s=`操作教學，第 ${step+1} 步，共 ${TUT.steps.length} 步`;x=q.t();at=typeof q.at==='function'?q.at():q.at;}
   else if(l.lid){
-    if(P.done[LV])x='按舞臺上的按鈕玩玩看，再往下看怎麼在 Scratch 做出來。';
+    if(P.done[LV]){const r=S.lot.done[7]&&S.book.done[7];s=r?'兩半都修好了':'修好一半了';x=r?'最後一關開放了，去點亮大星星！':S.sys==='lot'?'客人抽好了，還沒有座位。接著去修右半邊的訂位機。':'座位排好了，還不知道誰能來。接著去修左半邊的抽籤機。';at='#oth';}
     else{const left=l.keys.filter(k=>P.wire[k]==null);
       if(pickKey)x=`看右邊四段程式，點「${pickKey}」應該執行的那一段。`;
       else if(left.length){x=`點左邊的按鈕「${left[0]}」。還有 ${left.length} 條線沒接。`;at='#wa'+l.keys.indexOf(left[0]);}
       else{x='線都接好了，按「蓋上蓋子」。';at='#shut';}}}
+  else if(S.sys==='duo'&&P.done[0]&&!redo){s='全部完成';x='大家都入座了！在證明上寫下你的班級、座號和姓名。';at='#cname';}
   else if(phase==='fail'){x='看舞臺下面的紅框，它會說哪裡不對。改好積木，再按「執行」。'+(fails>1?'卡住的話，按「提示」。':'');if(fails>1)at='#hint';}
   else if(blank(prog)){x='還有黃色的「？」沒選。點開它，選一個你覺得對的。';at='#ws select.no';}
   else if(JSON.stringify(strip(prog))===start){x='先按「看示範」，了解要做出什麼。再從積木盒挑積木，放進你的程式。';at=seen?'#pal':'#demo';if(seen)x='從積木盒挑積木，照「這一關要做到」的順序放進你的程式。';}
   else{x='拼好了就按「執行」。拼錯沒關係，會告訴你哪裡不對。';at='#run';}
   $('cS').textContent=s;if($('cT').textContent!==x)$('cT').textContent=x;
   document.querySelectorAll('.ping').forEach(e=>e.classList.remove('ping'));const e=at&&document.querySelector(at);if(e)e.classList.add('ping');where();if(l.tut&&at!==lastAt&&!busy){if(e&&!$('goto').hidden)e.scrollIntoView({behavior:'smooth',block:'center'});}lastAt=at;
-  $('run').hidden=busy||!!l.lid||phase==='pass'||(!!l.tut&&step<5);$('stop').hidden=!busy;$('next').hidden=busy||phase!=='pass';$('skip').hidden=!l.tut||busy||phase==='pass';
-  $('next').textContent=l.tut?'開始第 1 關':'下一關';$('demo').disabled=busy;
+  $('run').hidden=busy||!!l.lid||S.sys==='duo'&&P.done[0]&&!redo||phase==='pass'||(!!l.tut&&step<5);$('stop').hidden=!busy;$('next').hidden=busy||phase!=='pass';$('skip').hidden=!l.tut||busy||phase==='pass';
+  $('next').textContent=l.tut?'開始第 1 關':S.sys==='duo'?'點亮聖誕樹':'下一關';$('demo').disabled=busy;
 }
 let start='',seen=false,lastAt=null;
 /* 要操作的東西不在畫面上時，出現「帶我去」 */
@@ -396,7 +505,7 @@ const strip=a=>a.map(n=>({k:n.k,p:n.p,b:n.b&&strip(n.b),e:n.e&&strip(n.e)}));
 const mk=k=>copy([N(k)])[0];
 function find(id,L=prog,c='root'){for(let i=0;i<L.length;i++){const n=L[i];if(n.i===id)return{L,i,n,c};for(const s of['b','e'])if(n[s]){const r=find(id,n[s],n.i+s);if(r)return r;}}}
 const seqOf=c=>c==='root'?prog:(f=>f&&f.n[c.slice(-1)])(find(+c.slice(0,-1)));
-const solved=(g,i)=>copy(S[S.sys].prog[i]||g.levels[i].sol());
+const solved=(g,i)=>copy(S[g.id].prog[i]||g.levels[i].sol());
 const blank=(L)=>L.some(n=>Object.keys(BL[n.k].op||{}).some(x=>n.p[x]==null)||(n.b&&blank(n.b))||(n.e&&blank(n.e)));
 
 /* ---- 執行器：畫面上的執行和背後的測試共用 ---- */
@@ -404,20 +513,21 @@ function makeEnv(init={},answers){
   const e={V:Object.fromEntries(G.vars.map(x=>[x,''])),L:G.lists(),M:init.M||{},ans:'',said:[],asked:[],names:NAMES,n:0,cap:6000};
   Object.assign(e.V,init.V);Object.assign(e.L,init.L);
   e.tick=()=>{if(e.halt)throw'stop';if(++e.n>e.cap)throw'loop';};
-  e.ev=c=>c==='?'?e.ans:c[0]==='$'?e.V[c.slice(1)]:c[0]==='#'?e.L[c.slice(1)].length:c[0]==='@'?e.L[c.slice(1)].indexOf(e.ans)+1:c;
+  e.ev=c=>c==='?'?e.ans:c[0]==='$'?e.V[c.slice(1)]:c[0]==='#'?e.L[c.slice(1)].length:c[0]==='&'?e.L[c.slice(1)][0]??'':c[0]==='@'?e.L[c.slice(1)].indexOf(e.ans)+1:c;
   e.say=x=>{e.said.push(x);};e.ask=q=>{e.asked.push(q);return answers&&answers.length?answers.shift():'';};
   e.seq=async L=>{for(const n of L){e.tick();if(e.on)await e.on(n);const b=BL[n.k],x={};for(const k in b.op||{})x[k]=e.ev(b.op[k][n.p[k]][1]);await b.r(e,x,n);if(e.after)await e.after(n);}};
   return e;
 }
 async function sim(p,init,answers){const e=makeEnv(init||{},answers);try{await e.seq(p);}catch(x){if(x!=='loop')throw x;e.err=x;}return e;}
-globalThis.GET=i=>solved(G,i);
+globalThis.GET=(i,g)=>solved(g||G,i);
+//TEST
 
 /* ---- 舞臺 ---- */
 const LISTS={l0:'學生名單',l1:'抽中名單',l2:'訂位名單'};
 function drawStage(){
   if(!env)return;
   for(const id in LISTS){const L=env.L[LISTS[id]];if(!L)continue;const old=$(id).querySelector('ol'),y=old?old.scrollTop:0,grew=old&&L.length>old.children.length;
-    $(id).innerHTML=`<h4>${LISTS[id]}</h4><ol>${L.map((x,i)=>`<li><span>${i+1}</span><b>${esc(x)||'&nbsp;'}</b></li>`).join('')}</ol><footer>長度 ${L.length}</footer>`;
+    $(id).innerHTML=`<h4 data-n="${LISTS[id]}">${LISTS[id]}</h4><ol>${L.map((x,i)=>`<li><span>${i+1}</span><b>${esc(x)||'&nbsp;'}</b></li>`).join('')}</ol><footer>長度 ${L.length}</footer>`;
     const n=$(id).querySelector('ol');n.scrollTop=grew?1e6:y;}
   $('vals').innerHTML=G.vars.map(x=>`<span>${x} <b>${esc(env.V[x])||'（空）'}</b></span>`).join('')+`<span>詢問的答案 <b style="background:#23718f">${esc(env.ans)||'（空）'}</b></span>`;
 }
@@ -433,7 +543,7 @@ function live(e){
   e.ask=q=>{bubble(q);$('ans').value='';$('ask').hidden=false;$('ans').focus({preventScroll:true});phase='ask';coach();e.qn=(e.qn|0)+1;return new Promise((ok,no)=>{answer=ok;e.cancel=()=>no('stop');});};
   return e;
 }
-function setBusy(b){busy=b;if(b&&phase!=='demo')phase='run';['undo','reset'].forEach(i=>$(i).disabled=b);document.querySelectorAll('.keys button,#bays button,#sys button,#ws select').forEach(x=>x.disabled=b||x.dataset.lock==='1');coach();}
+function setBusy(b){busy=b;if(b&&phase!=='demo')phase='run';['undo','reset'].forEach(i=>$(i).disabled=b);document.querySelectorAll('.keys button,.bays button,.tt,#door,#ws select').forEach(x=>x.disabled=b||x.dataset.lock==='1');coach();}
 const show=el=>{const r=el.getBoundingClientRect();if(r.top<0||r.bottom>innerHeight-110)el.scrollIntoView({behavior:'smooth',block:'start'});};
 function halt(){if(!env)return;env.halt=true;answer=null;$('ask').hidden=true;bubble();if(env.cancel)env.cancel();}
 async function perform(list){
@@ -446,7 +556,7 @@ const note=(c,h,p,b='')=>{$('msg').innerHTML=`<div class="msg ${c}"><h3>${h}</h3
 const token=()=>S.sys+LV;
 $('run').onclick=async()=>{
   if(busy)return;
-  const fail=(h,x)=>{phase='fail';note('bad',h,x);coach();show($('msg'));};
+  const fail=(h,x)=>{phase='fail';beep('bad');note('bad',h,x);coach();show($('msg'));};
   if(LV<0){show($('stage'));env=live(makeEnv());const err=await perform(prog);if(LV>=0)return;if(err){phase='edit';return coach();}phase='pass';S.tut=true;keep();note('good','操作教學完成','老師連說了 3 次「大家好」，因為積木放在「重複」裡面。');return coach();}
   if(!prog.length)return fail('還沒有積木','點一下積木盒裡的積木，把它放進你的程式。');
   if(blank(prog))return fail('還有「？」沒選','黃色的「？」是要你決定的地方。點開它，每個都要選好。');
@@ -455,11 +565,11 @@ $('run').onclick=async()=>{
   const err=await perform(prog);if(me!==token())return;
   if(err==='stop'){phase='edit';note('','已停止','改好積木後，再按一次「執行」。');return coach();}
   const bad=await lv.check(prog,sim);
-  if(bad){fails++;drawHint();return fail('還差一點',bad);}
-  const first=!P.done[LV];P.done[LV]=true;P.prog[LV]=strip(prog);if(first)fresh=LV;keep();drawRig();fresh=-1;
-  note('good','過關！「'+lv.n+'」裝好了',lv.ok);phase='pass';coach();show($('msg'));
+  if(bad){fails++;drawHint();laugh();return fail(`還差一點，${BUGS[S.sys][LV][0]}還在搗蛋`,bad);}
+  const first=!P.done[LV],was=!!P.gold[LV];P.done[LV]=true;if(!P.hint[LV])P.gold[LV]=true;const nw=P.gold[LV]&&!was;if(S.sys==='duo'){P.guests=env.L['訂位名單'].slice();redo=true;}P.prog[LV]=strip(prog);if(first||nw)fresh=LV;keep();drawRig();fresh=-1;$('bugS').classList.add('gone');beep('good');confetti(first?46:18);const rest=left();$('crime').querySelector('b').textContent='已經抓回'+BUGS[S.sys][LV][0];
+  note('good',`抓回${nw?'金色的':''}${BUGS[S.sys][LV][0]}了！`,lv.ok+(P.gold[LV]?'':'<br>按「這關重排」，不看提示再拼一次，它會變成金色。')+(S.sys==='duo'?'':`<br><span class="small">${rest?`聖誕樹還缺：左邊 ${8-got('lot')} 個，右邊 ${8-got('book')} 個。`:'16 個吊飾都回來了！'}</span>`));phase='pass';coach();show($('msg'));
 };
-$('next').onclick=()=>go(LV+1);$('skip').onclick=()=>{S.tut=true;keep();go(P.lv||0);};$('tut').onclick=()=>go(-1);
+$('next').onclick=()=>{if(S.sys!=='duo'||LV<0)return go(LV+1);redo=false;go(0);confetti(130);beep('party');};$('skip').onclick=()=>{S.tut=true;keep();go(P.lv||0);};$('tut').onclick=()=>enter('lot',-1);
 /* 示範：用解答在舞臺上跑一次，不顯示積木 */
 $('demo').onclick=async()=>{
   if(busy)return;const l=cur(),me=token();seen=true;$('msg').innerHTML='';show($('stage'));let err;
@@ -477,23 +587,23 @@ $('demo').onclick=async()=>{
 $('stop').onclick=halt;
 
 /* ---- 畫積木 ---- */
-const LISTN=['學生名單','抽中名單','訂位名單','抽籤','抽n人'];
+const LISTN=['學生名單','抽中名單','訂位名單','抽籤','抽n人','開派對'];
 const FLAG='<svg width="18" height="18" viewBox="0 0 20 20" style="vertical-align:-3px"><path d="M4 2v17" stroke="#1d5f1d" stroke-width="2"/><path d="M5 3c4-2 6 2 11 0v8c-5 2-7-2-11 0z" fill="#2b8a2b"/></svg>';
 const hat=h=>`<div class="k evt"><div class="h">${h==='flag'?`當 ${FLAG} 被點擊`:`當收到訊息 <i class="d">${h}</i>`}</div></div>`;
 function html(n,mode){ // mode: ws 可編輯、pal 積木盒、still 只展示
-  const b=BL[n.k],p=x=>{const O=b.op[x];if(mode==='pal')return'<i class="q">？</i>';if(mode==='still'){const[a,q]=O[n.p[x]];return`<i class="${({$:'v','?':'s','#':'l','@':'l'})[q[0]]||(BL[n.k].op[x].some(z=>z[1]===z[0]&&LISTN.includes(z[0]))?'d':'t')}">${esc(a)}</i>`;}
+  const b=BL[n.k],p=x=>{const O=b.op[x];if(mode==='pal')return'<i class="q">？</i>';if(mode==='still'){const[a,q]=O[n.p[x]];return`<i class="${({$:'v','?':'s','#':'l','@':'l','&':'l'})[q[0]]||(BL[n.k].op[x].some(z=>z[1]===z[0]&&LISTN.includes(z[0]))?'d':'t')}" data-n="${esc(a)}">${esc(a)}</i>`;}
     return`<select data-p="${x}" id="s${n.i}${x}" aria-label="選擇" class="${n.p[x]==null?'no':''}"><option value="">？</option>${O.map((q,j)=>`<option value="${j}"${n.p[x]===j?' selected':''}>${esc(q[0])}</option>`).join('')}</select>`;};
   const inner=(s)=>`<div class="seq"${mode==='ws'?` data-c="${n.i+s}"`:''}>${mode==='pal'?'':seq(n[s]||[],mode,n.i+s)}</div>`;
   const c=b.c==='evt2'?'evt':b.c;
   return`<div class="k ${c}${mode==='ws'&&sel===n.i?' sel':''}" ${c==='evt'?'style="border-radius:6px;cursor:inherit"':''} ${mode==='ws'?`data-i="${n.i}" tabindex="0"`:mode==='pal'?`data-new="${n.k}" tabindex="0" role="button"`:''}><div class="h">${b.h(p)}</div>${b.one||b.two?inner('b'):''}${b.two?'<div class="h">否則</div>'+inner('e'):''}${b.one||b.two?'<div class="f"></div>':''}${mode==='ws'?'<button class="x" aria-label="拿掉這個積木">✕</button>':''}</div>`;
 }
 const CAR='<div class="car">放這裡</div>';
-function seq(L,mode,c){let h='';L.forEach((n,i)=>{if(mode==='ws'&&caret&&caret.c===c&&caret.i===i)h+=CAR;h+=html(n,mode);});if(mode==='ws'&&caret&&caret.c===c&&caret.i>=L.length)h+=CAR;return h;}
+function seq(L,mode,c){let h='';L.forEach((n,i)=>{if(mode==='ws'&&caret&&caret.c===c&&caret.i===i)h+='<div class="car mid"></div>';h+=html(n,mode);});if(mode==='ws'&&caret&&caret.c===c&&caret.i>=L.length)h+=CAR;return h;}
 function drawWs(){
   const f=document.activeElement&&document.activeElement.id;
   if(!seqOf(caret.c))caret={c:'root',i:prog.length};
   $('ws').innerHTML=hat(cur().hat)+`<div class="seq" data-c="root" style="margin-top:2px">${seq(prog,'ws','root')}</div>`;
-  $('undo').disabled=!hist.length;coach();if(f&&/^s\d/.test(f)&&$(f))$(f).focus();
+  if(land){const q=$('ws').querySelector(`[data-i="${land}"]`);land=0;if(q)q.classList.add('land');}$('undo').disabled=!hist.length;coach();if(f&&/^s\d/.test(f)&&$(f))$(f).focus();
 }
 const snap=()=>{hist.push(JSON.stringify(prog));if(hist.length>60)hist.shift();};
 const saveDraft=()=>{if(LV<0)return;P.draft=P.draft||{};P.draft[LV]=strip(prog);keep();};
@@ -501,11 +611,11 @@ const change=f=>{snap();f();saveDraft();if(phase!=='edit')phase='edit';tutStep()
 function insert(nodes,c,i){const L=seqOf(c);L.splice(i,0,...nodes);const n=nodes[nodes.length-1];caret=nodes.length===1&&n.b&&!n.b.length?{c:n.i+'b',i:0}:{c,i:i+nodes.length};}
 function remove(id){change(()=>{const f=find(id);f.L.splice(f.i,1,...(f.n.b||[]),...(f.n.e||[]));caret={c:f.c,i:f.i};sel=null;});}
 $('undo').onclick=()=>{if(!hist.length)return;prog=copy(JSON.parse(hist.pop()));sel=null;caret={c:'root',i:prog.length};saveDraft();phase='edit';drawWs();};
-$('reset').onclick=()=>LV<0?go(-1,true):change(()=>{prog=begin(LV);sel=null;caret={c:'root',i:prog.length};});
+$('reset').onclick=()=>LV<0?go(-1,true):change(()=>{prog=begin(LV);sel=null;caret={c:'root',i:prog.length};delete P.hint[LV];shown=0;fails=0;drawHint();$('msg').innerHTML='';});
 $('ws').addEventListener('change',e=>{const s=e.target.closest('select');if(!s)return;const id=+s.closest('[data-i]').dataset.i;change(()=>{find(id).n.p[s.dataset.p]=s.value===''?null:+s.value;});});
 
 /* 點一下 */
-function tapNew(k){change(()=>insert([mk(k)],caret.c,caret.i));sel=null;drawWs();}
+function tapNew(k){beep('tick');change(()=>insert([mk(k)],caret.c,caret.i));sel=null;drawWs();}
 function tapOld(id){const f=find(id);if(sel===id){sel=null;}else{sel=id;caret=f.n.b&&!f.n.b.length?{c:id+'b',i:0}:{c:f.c,i:f.i+1};}drawWs();}
 document.addEventListener('keydown',e=>{const k=e.target.closest&&e.target.closest('.k');if(!k||e.target!==k||busy)return;
   if(e.key==='Enter'||e.key===' '){e.preventDefault();if(k.dataset.new)tapNew(k.dataset.new);else if(k.dataset.i){const id=k.dataset.i;tapOld(+id);const q=document.querySelector(`[data-i="${id}"]`);q&&q.focus();}}
@@ -514,7 +624,7 @@ $('ws').addEventListener('click',e=>{if(busy)return;const x=e.target.closest('.x
   const s=e.target.closest('.seq');if(s&&e.target===s&&s.dataset.c!=='root'){caret={c:s.dataset.c,i:seqOf(s.dataset.c).length};sel=null;drawWs();}});
 
 /* 拖曳：跟 Scratch 一樣，下面接著的積木會一起走 */
-let drag=null;
+let drag=null,land=0;
 $('bench').addEventListener('pointerdown',e=>{
   if(busy||e.button||e.target.closest('select,button'))return;const k=e.target.closest('[data-new],[data-i]');if(!k)return;
   drag={k,x:e.clientX,y:e.clientY,on:false,id:e.pointerId};
@@ -539,7 +649,7 @@ function endDrag(e,cancel){
   if(!D.on){if(!cancel){if(D.k.dataset.new)tapNew(D.k.dataset.new);else tapOld(+D.k.dataset.i);}return;}
   D.g.remove();if(cancel)return drawWs();
   const old=D.k.dataset.i;if(!D.to&&!old)return drawWs();
-  sel=null;change(()=>{let nodes;if(old){const f=find(+old);nodes=f.L.splice(f.i);}else nodes=[mk(D.k.dataset.new)];if(D.to)insert(nodes,D.to.c,D.to.i);else caret={c:'root',i:prog.length};});
+  sel=null;change(()=>{let nodes;if(old){const f=find(+old);nodes=f.L.splice(f.i);}else nodes=[mk(D.k.dataset.new)];if(D.to)insert(nodes,D.to.c,D.to.i);else caret={c:'root',i:prog.length};if(D.to){caret={c:D.to.c,i:seqOf(D.to.c).length};land=nodes[0].i;}});
 }
 addEventListener('pointerup',e=>endDrag(e));addEventListener('pointercancel',e=>endDrag(e,true));
 
@@ -552,28 +662,78 @@ function drawHint(){
   const can=shown<h.length||(shown===h.length&&fails>=2);b.disabled=shown>h.length;b.textContent=shown<h.length?`提示（${shown+1} / ${h.length}）`:'看解答';if(shown===h.length&&!can)b.disabled=true;
   box.innerHTML=`<ol>${h.slice(0,shown).map(x=>`<li>${x}</li>`).join('')}</ol>`+(shown===h.length&&!can?'<p class="small">自己執行 2 次還沒過，就可以看解答。</p>':'')+(shown>h.length?`<div class="still">${hat(cur().hat)}<div class="seq">${seq(cur().sol(),'still')}</div></div>`:'');
 }
-$('hint').onclick=()=>{shown++;drawHint();};
+$('hint').onclick=()=>{shown++;P.hint[LV]=1;keep();drawHint();};
 
-/* ---- 機器 ---- */
+/* ---- 音效、彩帶 ---- */
+let AC=null;
+const SND={tick:[[520,0,.05]],bad:[[220,0,.16],[165,.16,.26]],good:[[523,0,.1],[659,.1,.1],[784,.2,.1],[1047,.3,.28]],shut:[[110,0,.2],[784,.35,.1],[988,.45,.3]],party:[[523,0,.14],[523,.16,.1],[659,.28,.14],[784,.44,.14],[1047,.6,.2],[784,.82,.12],[1047,.96,.5]]};
+function beep(k){if(!S.snd)return;try{AC=AC||new AudioContext();AC.resume();SND[k].forEach(([f,t,d])=>{const o=AC.createOscillator(),g=AC.createGain(),z=AC.currentTime+t;o.type='triangle';o.frequency.value=f;g.gain.setValueAtTime(.16,z);g.gain.exponentialRampToValueAtTime(.001,z+d);o.connect(g).connect(AC.destination);o.start(z);o.stop(z+d);});}catch(e){}}
+const sndT=()=>{$('snd').textContent='音效：'+(S.snd?'開':'關');$('snd').setAttribute('aria-pressed',!!S.snd);};
+$('snd').onclick=()=>{S.snd=!S.snd;keep();sndT();beep('good');};sndT();
+function confetti(n){if(matchMedia('(prefers-reduced-motion:reduce)').matches)return;const C=['#d9482a','#ffc83a','#1d7f73','#7a4fd8','#5fb7e8'];
+  for(let i=0;i<n;i++){const c=document.createElement('i');c.className='conf';c.style.cssText=`left:${Math.random()*100}vw;background:${C[i%5]};animation-delay:${Math.random()*.9}s;--x:${Math.random()*160-80}px`;document.body.append(c);setTimeout(()=>c.remove(),3800);}}
+
+/* ---- 吊飾與進度 ---- */
+const isGold=(s,i)=>!!(S[s].done[i]&&(i===7||(S[s].gold||{})[i]));
+const got=s=>GAMES[s].levels.filter((_,i)=>S[s].done[i]).length,left=()=>16-got('lot')-got('book');
+const ready=()=>!!(S.duo.all||S.lot.done[7]&&S.book.done[7]);
+const golds=()=>['lot','book'].reduce((a,s)=>a+GAMES[s].levels.filter((_,i)=>isGold(s,i)).length,0);
+function drawBug(){const l=cur(),b=$('bugS');b.className='bugs';b.hidden=!!l.tut||!!P.done[LV];$('crime').hidden=!!l.tut;if(l.tut)return;const q=BUGS[S.sys][LV];b.innerHTML=bug(S.sys,LV);
+  $('crime').innerHTML=bug(S.sys,LV,isGold(S.sys,LV))+`<div><b>${P.done[LV]?'已經抓回':'抓回'}${q[0]}</b>${q[1]}</div>`;}
+function laugh(){const b=$('bugS');b.classList.remove('laugh');void b.offsetWidth;b.classList.add('laugh');}
+
+/* ---- 機器：左右兩半和中間的聖誕樹 ---- */
+document.querySelectorAll('.half').forEach(h=>{h.innerHTML=`<div class="cw"><div class="case"><div class="bays"></div><button class="tt"></button><div class="lid"><div class="back"></div><div class="front"><i style="left:12px;top:12px"></i><i style="right:12px;top:12px"></i><i style="left:12px;bottom:18px"></i><i style="right:12px;bottom:18px"></i><span class="lamp"></span><strong></strong><button class="btn open">打開蓋子</button></div></div></div></div>`;});
+let opened={};
+const doorSvg=()=>`<svg viewBox="0 -8 200 240" aria-hidden="true">${tree(S)}</svg>`;
 function drawRig(){
-  document.querySelectorAll('#sys button').forEach(b=>b.setAttribute('aria-pressed',b.dataset.s===S.sys));
-  $('bays').innerHTML=G.levels.map((l,i)=>{const lock=!P.all&&i>0&&!P.done[i-1]&&!P.done[i];
-    return`<button class="bay${P.done[i]?' done':''}${i===LV?' cur':''}${i===fresh?' fresh':''}${l.lid?' lidb':''}" data-l="${i}" data-lock="${lock?1:0}" ${lock?'disabled':''} ${i===LV?'aria-current="step"':''} aria-label="第 ${i+1} 關 ${l.n}${P.done[i]?'，已完成':lock?'，還沒開放':''}"><b>${i+1}</b>${l.n}</button>`;}).join('');
-  $('lidT').textContent=G.name+' 完成';$('rig').classList.toggle('shut',shut);$('open').tabIndex=shut?0:-1;
+  document.querySelectorAll('.half').forEach(h=>{const s=h.dataset.h,g=GAMES[s],p=S[s];
+    h.classList.toggle('on',S.sys===s);h.classList.toggle('shut',!!p.done[7]&&!opened[s]);const shut=h.classList.contains('shut');
+    h.querySelector('.bays').innerHTML=g.levels.map((l,i)=>{const lock=!p.all&&i>0&&!p.done[i-1]&&!p.done[i],c=S.sys===s&&i===LV,G2=isGold(s,i);
+      return`<button class="bay${p.done[i]?' done':''}${G2?' gold':''}${c?' cur':''}${c&&i===fresh?' fresh':''}" data-l="${i}" data-lock="${lock?1:0}" ${lock||busy?'disabled':''} ${shut?'tabindex="-1"':''} ${c?'aria-current="step"':''} aria-label="${g.mach}第 ${i+1} 關 ${l.n}${p.done[i]?'，已抓回'+BUGS[s][i][0]+(G2?'，金色':''):lock?'，還沒開放':''}"><b>${i+1}</b>${bug(s,i,G2)}${l.n}</button>`;}).join('');
+    h.querySelector('.tt').innerHTML=`${g.side}：${g.mach}<span>${got(s)} / 8 個</span>`;h.querySelector('.tt').tabIndex=shut?-1:0;
+    h.querySelector('strong').textContent=g.mach+'修好了';h.querySelector('.open').tabIndex=shut?0:-1;});
+  const D=$('door'),n=(S.lot.done[7]?1:0)+(S.book.done[7]?1:0);D.dataset.lock=ready()?0:1;D.disabled=busy||!ready();D.classList.toggle('on',S.sys==='duo');
+  D.innerHTML=doorSvg()+`<span>${S.duo.done[0]?'派對開始了！':n===2?'兩邊都亮了，去接上大星星':n?`只亮一半，還差${S.lot.done[7]?'訂位機':'抽籤機'}`:'左右都掛滿，樹才會亮'}</span>`;
 }
-$('bays').addEventListener('click',e=>{const b=e.target.closest('[data-l]');if(b&&!shut)go(+b.dataset.l);});
-$('open').onclick=()=>{shut=false;drawRig();};
-$('sys').addEventListener('click',e=>{const b=e.target.closest('[data-s]');if(b&&b.dataset.s!==S.sys){S.sys=b.dataset.s;load();}});
+const enter=(s,i,q)=>{S.sys=s;G=GAMES[s];P=S[s];go(i==null?P.lv||0:i,q);};
+$('rig').addEventListener('click',e=>{const b=e.target.closest('button');if(!b||busy)return;if(b.id==='door')return enter('duo',0);
+  const s=b.closest('.half').dataset.h;if(b.classList.contains('open')){opened[s]=true;return drawRig();}
+  if(b.dataset.l)enter(s,+b.dataset.l);else if(s!==S.sys||LV<0)enter(s);});
+
+/* ---- 修好一半之後 ---- */
+function halfDone(){const o=S.sys==='lot'?'book':'lot',g=GAMES[o],r=S.lot.done[7]&&S.book.done[7];
+  return`<div class="half2">${doorSvg()}<div><h2>${r?'兩邊的吊飾都回來了！':'聖誕樹只亮了一半'}</h2><p>${r?'剩下最後一關：讓抽籤機把抽中的人交給訂位機。':S.sys==='lot'?`抽籤機抽出了客人，卻沒有人幫他們安排座位。右邊的樹還缺 ${8-got(o)} 個吊飾。`:`座位安排好了，卻不知道誰能來。左邊的樹還缺 ${8-got(o)} 個吊飾。`}</p></div><button class="btn" id="oth">${r?'去點亮大星星':'去修'+g.side}</button></div>`;}
+function bindOther(){$('oth').onclick=()=>S.lot.done[7]&&S.book.done[7]?enter('duo',0):enter(S.sys==='lot'?'book':'lot');}
+
+/* ---- 派對 ---- */
+function party(){
+  const F=$('final'),who=(P.guests||[]).slice(0,5),H=['#38302f','#6b4425','#2a2222','#8a5a34','#38302f'],T=['#d3584a','#4a86c5','#e8a13a','#3f8f7a','#7a4fd8'],grab=s=>document.querySelector(`#stage svg.${s} g[transform]`).innerHTML,all=['lot','book'].flatMap(s=>BUGS[s].map((_,i)=>[s,i])),g0=!!(P.gold||{})[0];
+  const win=(x,k)=>`<path d="M${x} 90h250v250H${x}z" fill="#0f2440"/>${[[70,90,'#ffd96b'],[180,70,'#ff8f9e'],[130,170,'#8fe0ff']].map(([a,b,c],n)=>`<g transform="translate(${x+a} ${90+b})"><g class="fw" style="animation-delay:-${(n*.6+k).toFixed(1)}s" stroke="${c}" stroke-width="5" stroke-linecap="round">${Array.from({length:10},(_,q)=>{const r=q*Math.PI/5;return`<path d="M${(18*Math.cos(r)).toFixed(1)} ${(18*Math.sin(r)).toFixed(1)}L${(46*Math.cos(r)).toFixed(1)} ${(46*Math.sin(r)).toFixed(1)}"/>`;}).join('')}</g></g>`).join('')}<path d="M${x} 326q60-22 125-4t125-2v20H${x}z" fill="#eaf4fb"/><path d="M${x} 90h250v250H${x}zM${x+125} 90v250M${x} 215h250" fill="none" stroke="#f4e7d0" stroke-width="12"/>`;
+  const sign=(x,t)=>`<path d="M${x-105} 24h210v50h-210z" fill="#fff4c9"/><text x="${x}" y="61" text-anchor="middle" font-family="Huninn,sans-serif" font-size="34" fill="#a83218">${t}</text>`;
+  F.innerHTML=`<div class="party"><svg class="sc" viewBox="0 0 1200 730" role="img" aria-label="派對現場，${esc(J(who))} 都入座了，後面的聖誕樹掛滿吊飾，窗外放著跨年煙火">
+   <path fill="#7c2a3a" d="M0 0h1200v570H0z"/><path fill="#5a3426" d="M0 570h1200v160H0z"/><path fill="#754634" d="M0 562h1200v14H0z"/>
+   ${win(70,0)}${win(880,.9)}${sign(195,'聖誕快樂')}${sign(1005,'新年快樂')}
+   <g transform="translate(385 22) scale(2.15)">${tree(S,1)}</g>
+   <g transform="translate(0 150)">${who.map((n,i)=>{const x=330+i*135;return`<g><path d="M${x-44} 400q0-72 44-72t44 72z" fill="${T[i]}"/><circle cx="${x}" cy="296" r="38" fill="${H[i]}"/><ellipse cx="${x}" cy="304" rx="32" ry="30" fill="#f6cfa9"/><path d="M${x-33} 298q2-32 33-32t33 32q-22-4-33-16-11 12-33 16z" fill="${H[i]}"/><path d="M${x-22} 270L${x+6} 226l18 44z" fill="${T[(i+2)%5]}"/><circle cx="${x+6}" cy="226" r="7" fill="#ffc83a"/><circle cx="${x-12}" cy="305" r="4" fill="#222"/><circle cx="${x+12}" cy="305" r="4" fill="#222"/><path d="M${x-10} 315q10 13 20 0z" fill="#b63c3c"/></g>`;}).join('')}
+   <path d="M250 384h700l24 96H226z" fill="#fff"/><path d="M250 384h700l6 22H244z" fill="#e8eef0"/>
+   ${who.map((n,i)=>{const x=330+i*135;return`<ellipse cx="${x}" cy="394" rx="32" ry="7" fill="#c9d6db"/><path d="M${x-50} 420h100v38h-100z" fill="#ffc83a"/><text x="${x}" y="447" text-anchor="middle" font-family="Noto Sans TC,sans-serif" font-weight="700" font-size="25" fill="#26303b">${esc(n)}</text>`;}).join('')}</g>
+   <g transform="translate(120 200) scale(.8)">${grab('lot')}</g><g transform="translate(1080 200) scale(.8)">${grab('book')}</g></svg></div>
+   <div class="cert"><h2>聖誕樹修復證明</h2><input id="cname" aria-label="班級、座號、姓名" placeholder="班級、座號、姓名" autocomplete="off"><p>修好了抽籤機和訂位機，抓回 16 個搗蛋吊飾，<br>並且讓兩台機器合體，點亮了聖誕樹。</p><div class="row">${all.map(([s,i])=>bug(s,i,isGold(s,i))).join('')}${bug('duo',0,g0)}</div><p>金色吊飾 ${golds()+(g0?1:0)} / 17 個　${new Date().toLocaleDateString('zh-TW')}</p></div>
+   <p style="margin-top:16px;text-align:center">${golds()<16||!g0?'把吊飾變成金色：回到那一關，按「這關重排」，不看提示拼完。':'全部都是金色，太厲害了！'}</p><div class="tools" style="justify-content:center;margin-top:12px"><button class="btn" id="again">再慶祝一次</button><button class="btn" id="redo">重拼合體關</button></div>`;
+  $('again').onclick=()=>{confetti(110);beep('party');};$('redo').onclick=()=>{redo=true;go(0);};
+}
+let redo=false;
 const begin=i=>{const l=G.levels[i];return l.from!=null?solved(G,l.from):l.prev?solved(G,i-1):[];};
 function go(i,quiet){
-  if(env)halt();LV=i;if(i>=0)P.lv=i;keep();const l=cur();phase='edit';step=0;seen=false;busy=false;$('tagd').hidden=true;fails=0;shown=0;sel=null;hist=[];pickKey=null;$('msg').innerHTML='';
-  shut=!!(l.lid&&P.done[i]);['demo','gR','hint','undo'].forEach(x=>$(x).hidden=!!l.tut);if(l.lid)$('demo').hidden=true;
+  if(env)halt();if(S.sys!=='duo')redo=false;LV=i;if(i>=0)P.lv=i;opened=i>=0&&i<7?{[S.sys]:true}:{};keep();const l=cur();phase='edit';step=0;seen=false;busy=false;$('tagd').hidden=true;fails=0;shown=0;sel=null;hist=[];pickKey=null;$('msg').innerHTML='';
+  const end=S.sys==='duo'&&P.done[0]&&!redo;['demo','gR','hint','undo'].forEach(x=>$(x).hidden=!!l.tut);if(l.lid||end)$('demo').hidden=true;
   $('gP').hidden=!(l.prev||l.from!=null);$('gL').innerHTML=(l.todo||[]).map(x=>`<li><span>${x}</span></li>`).join('');$('gL').hidden=$('gL').previousElementSibling.hidden=!l.todo;$('how').hidden=!!l.tut;
-  $('gT').textContent=l.tut?l.n:`第 ${i+1} 關　${l.n}`;$('gG').textContent=l.g;$('gK').textContent=l.k||'';$('gK').hidden=false;
+  $('gT').textContent=l.tut?l.n:S.sys==='duo'?end?'聖誕樹亮了！':'最後一關　兩台機器合體':`${G.mach} 第 ${i+1} 關　${l.n}`;$('gG').textContent=end?`${J(P.guests||[])}都拿到了座位。聖誕快樂，新年快樂！`:l.g;$('gK').textContent=l.k||'';$('gK').hidden=!l.k;$('gR').hidden=!!l.tut||end;
   $('stage').dataset.s=S.sys;env=makeEnv({...(l.init?l.init():{}),V:l.V});drawStage();bubble();
   document.querySelectorAll('.keys').forEach(k=>k.hidden=!(l.lid&&P.done[i]));
-  $('bench').hidden=!!l.lid;$('final').hidden=!l.lid;$('cols').classList.toggle('solo',!!l.lid);$('cols').hidden=!!l.lid&&!P.done[i];
-  if(l.lid)drawFinal();
+  $('bench').hidden=!!l.lid;$('final').hidden=!l.lid&&!end;drawBug();if(end)$('crime').hidden=true;$('cols').classList.toggle('solo',!!l.lid);$('cols').hidden=!!l.lid&&!P.done[i]||end;
+  $('hd').innerHTML='';if(l.lid)drawFinal();else if(end)party();
   else{start=JSON.stringify(strip(l.tut?[]:begin(i)));prog=l.tut?[]:P.draft&&P.draft[i]?copy(P.draft[i]):P.prog[i]?copy(P.prog[i]):begin(i);caret={c:'root',i:prog.length};
     $('where').textContent=l.tut?'積木會從黃色積木開始，由上往下執行':l.hat==='flag'?`在「${G.who}」身上。按下綠旗後，由上往下執行`:`在「${G.who}」身上。收到「${l.hat}」這個訊息後，由上往下執行`;drawPal();drawWs();if(!l.tut)drawHint();}
   drawRig();setBusy(false);phase='edit';coach();if(!quiet)show($('rig').nextElementSibling||$('gT'));if(!quiet)$('gT').scrollIntoView({behavior:'smooth',block:'start'});
@@ -585,14 +745,14 @@ function scripts(){return Object.fromEntries(G.scripts.map(([h,i])=>[h,solved(G,
 function drawFinal(){
   const l=cur(),F=$('final');
   if(P.done[LV]){
-    $('gT').textContent=G.name+' 完成了！';$('gG').textContent='按舞臺上的按鈕試試看，現在執行的就是你一關一關拼出來的程式。';$('gK').hidden=true;
-    const other=S.sys==='lot'?'book':'lot',ls=Object.keys(G.lists()).map(x=>`「${x}」`).join('、'),vs=G.vars.map(x=>`「${x}」`).join('、');
-    F.innerHTML=`<h2 style="margin-top:28px">換你在 Scratch 做出來</h2>
+    $('gT').textContent=`${G.side}的${G.mach}修好了`;$('gG').textContent='按舞臺上的按鈕試試看，現在執行的就是你一關一關拼出來的程式。';$('gK').hidden=true;
+    const ls=Object.keys(G.lists()).map(x=>`「${x}」`).join('、'),vs=G.vars.map(x=>`「${x}」`).join('、');
+    $('hd').innerHTML=halfDone();F.innerHTML=`<h2 style="margin-top:28px">換你在 Scratch 做出來</h2>
       <ol class="steps"><li>打開 Scratch 的起始檔。沒有檔案的話開新專案，準備一個「${G.who}」角色，和 ${l.keys.map(k=>`「${k}」`).join('')} 4 個按鈕角色。</li><li>在「變數」分類建立清單 ${ls}，再建立變數 ${vs}。起始檔裡已經有了，就不用再建。</li><li>點「${G.who}」角色，拼出下面標著「${G.who}」的 ${G.scripts.length} 段程式。積木的顏色就是它在 Scratch 的分類。</li><li>點每一個按鈕角色，拼出各自的程式。</li><li>先按綠旗，再按每個按鈕，看看和這裡的結果一不一樣。</li></ol>
       <div class="all still">${G.scripts.map(([h,i])=>`<div class="box"><p class="small">角色「${G.who}」</p>${hat(h)}<div class="seq" style="margin-top:2px">${seq(solved(G,i),'still')}</div></div>`).join('')}
       ${l.keys.map(k=>{const p=l.ports.find(x=>x[0]===k);return`<div class="box"><p class="small">按鈕角色「${k}」</p><div class="k evt"><div class="h">當角色被點擊</div></div>${S.sys==='lot'?portHtml(p):`<div class="k evt" style="border-radius:6px;margin-top:2px"><div class="h">廣播訊息 <i class="d">${k}</i></div></div>`}</div>`;}).join('')}</div>
-      <div class="msg" style="margin-top:16px"><h3>延伸挑戰</h3><p>${G.more}</p><button class="btn pri" id="oth">${S[other].done[7]?'看看':'去組裝'}「${GAMES[other].name}」</button></div>`;
-    $('oth').onclick=()=>{S.sys=other;load();scrollTo({top:0,behavior:'smooth'});};
+      <div class="msg" style="margin-top:16px"><h3>延伸挑戰</h3><p>${G.more}</p></div>`;
+    bindOther();
     document.querySelectorAll('.keys button').forEach(b=>b.disabled=false);env=null;env=live(makeEnv({M:scripts()}));drawStage();return;
   }
   const W=P.wire;setTimeout(coach);
@@ -608,7 +768,7 @@ function drawFinal(){
   $('shut').onclick=async()=>{
     const bad=l.keys.filter(k=>l.ports[W[k]][0]!==k);
     if(bad.length){bad.forEach(k=>delete W[k]);keep();drawFinal();$('fmsg').innerHTML=`<div class="msg bad"><h3>蓋子蓋不上</h3><p>「${bad.join('」「')}」接錯了，已經幫你拆掉。看清楚每段程式會做什麼，再接一次。</p></div>`;return;}
-    $('shut').disabled=true;P.done[LV]=true;keep();shut=true;$('rig').scrollIntoView({behavior:'smooth',block:'center'});await wait(500);drawRig();await wait(1700);if(P.lv===LV&&cur().lid)go(LV,true);};
+    $('shut').disabled=true;const me=token();P.done[LV]=true;keep();$('rig').scrollIntoView({behavior:'smooth',block:'center'});await wait(500);if(me!==token())return;drawRig();beep('shut');confetti(60);await wait(1900);if(me===token())go(LV);};
 }
 function lines(){
   const w=$('wire');if(!w)return;const R=w.getBoundingClientRect(),C=['#d9482a','#0e8c8c','#7a4fd8','#d08a00'],l=cur();
@@ -621,10 +781,10 @@ document.querySelectorAll('.keys').forEach(k=>{k.innerHTML=k.dataset.w.split(','
     const err=await perform(env.M[m]);if(err==='loop')note('bad','程式停不下來','這個輸入讓迴圈永遠等不到結束的條件。真正的 Scratch 也會這樣，要怎麼擋住它？');};});
 
 /* ---- 老師專用 ---- */
-$('tch').addEventListener('submit',e=>{e.preventDefault();if($('code').value.trim()==='list32'){S.lot.all=S.book.all=true;keep();drawRig();$('tmsg').textContent='兩台機器的關卡都開放了。';}else $('tmsg').textContent='密碼不對。';$('code').value='';});
-let sure=false;$('wipe').onclick=()=>{if(!sure){sure=true;$('wipe').textContent='再按一次確定清除';setTimeout(()=>{sure=false;$('wipe').textContent='清除這台機器的進度';},4000);return;}S[S.sys]={lv:0,done:[],prog:{},wire:{}};keep();load();$('tmsg').textContent='已清除。';};
+$('tch').addEventListener('submit',e=>{e.preventDefault();if($('code').value.trim()==='list32'){S.lot.all=S.book.all=S.duo.all=true;keep();drawRig();$('tmsg').textContent='所有關卡和合體關都開放了。';}else $('tmsg').textContent='密碼不對。';$('code').value='';});
+let sure=false;$('wipe').onclick=()=>{if(!sure){sure=true;$('wipe').textContent='再按一次確定清除';setTimeout(()=>{sure=false;$('wipe').textContent='清除全部進度';},4000);return;}for(const s of['lot','book','duo'])S[s]={lv:0,done:[],prog:{},wire:{},hint:{},gold:{}};S.sys='lot';load();$('tmsg').textContent='已清除。';};
 
-function load(){if(env&&busy)halt();G=GAMES[S.sys];P=S[S.sys];if(!S.tut&&(S.lot.done.length||S.book.done.length))S.tut=true;keep();go(S.tut?P.lv||0:-1,true);}
+function load(){redo=false;if(env&&busy)halt();G=GAMES[S.sys];P=S[S.sys];if(!S.tut&&(S.lot.done.length||S.book.done.length))S.tut=true;keep();go(S.tut?P.lv||0:-1,true);}
 load();
 }
 </script>
