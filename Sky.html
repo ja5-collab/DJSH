@@ -1,0 +1,527 @@
+<!DOCTYPE html>
+<html lang="zh-TW">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>點亮夜空</title>
+<meta name="claude:search" content="國中資訊課的 3D 陣列模擬。夜空中的無人機排成一排（一維）、一面牆（二維）、一個方陣（三維），學生拖曳索引值找到某一台，或拖拉 Scratch 式積木改變陣列內容，燈光就跟著亮。編號從 1 開始，與課本相同；牆數、列數、行數都能調整，總台數從 1 台到 1000 台。內含闖關任務與聖誕樹、愛心、波浪等範例。深青夜空配亮黃與番茄紅。">
+<link href="https://fonts.googleapis.com/css2?family=Huninn&family=Noto+Sans+TC:wght@400;500;700&family=JetBrains+Mono:wght@500;700&display=swap" rel="stylesheet">
+<style>
+/* 概念：陣列的每一格是一台無人機，值是燈的顏色；幾維 = 要講幾個索引 */
+:root{color-scheme:light dark;--bg:light-dark(#ffd75e,#10282a);--card:light-dark(#ffffff,#1a383a);--ink:light-dark(#17292b,#f3f1e6);--mute:light-dark(#4f5f60,#aac0bf);--edge:light-dark(#17292b,#050f10);--soft:light-dark(#fff3c9,#234a4c);--red:#cf4320;--sun:#ffc83a;--ok:light-dark(#137a3a,#6bdc95);--bad:light-dark(#b82424,#ff9a90);--d0:#7fd6cc;--d1:#ffc83a;--d2:#ff8a66}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.6 "Noto Sans TC",system-ui,sans-serif;overflow-x:clip}
+h1,h2{font-family:Huninn,"Noto Sans TC",sans-serif;font-weight:400;line-height:1.1;margin:0}
+button,input,textarea{font:inherit;color:inherit}button{cursor:pointer}
+.code,textarea{font-family:"JetBrains Mono",ui-monospace,Consolas,monospace}
+:focus-visible{outline:3px solid #12787a;outline-offset:2px}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+</style>
+</head>
+<body>
+<style>
+#app{display:grid;grid-template-columns:minmax(0,1fr) clamp(440px,42vw,620px);height:100vh;height:100dvh}
+#stage{position:relative;background:#062326;color:#fff;overflow:hidden}
+#view{position:absolute;inset:0}#view canvas{display:block;cursor:grab}
+.over{position:absolute;left:20px;right:20px;pointer-events:none}.over button{pointer-events:auto}
+.top{top:18px}h1{font-size:clamp(32px,4vw,46px)}
+.modes{display:flex;gap:8px;margin-top:12px;flex-wrap:wrap}
+.modes button{min-height:48px;padding:5px 14px;border:2px solid #fff;border-radius:12px;background:#0b3f42;color:#fff;font-weight:700;line-height:1.2;text-align:start}
+.modes small{display:block;font-weight:400;font-size:13px}
+.modes [aria-pressed=true]{background:var(--sun);color:#17292b;border-color:var(--sun)}
+.size{display:flex;flex-wrap:wrap;align-items:center;gap:6px;margin-top:10px;font-weight:700}
+.step{display:flex;align-items:center;border-radius:12px;background:var(--c);color:#17292b;overflow:hidden}
+.step button{width:36px;height:44px;border:0;padding:0;background:none;font-size:22px;line-height:1}
+.step button:hover{background:#ffffff59}.step button:disabled{opacity:.3;cursor:default}
+.step span{min-width:44px;text-align:center;font-size:16px;white-space:nowrap}
+.s0{--c:var(--d0)}.s1{--c:var(--d1)}.s2{--c:var(--d2)}#total{font-size:20px;text-shadow:0 1px 6px #000}
+.low{bottom:16px}
+.low .code{font-size:clamp(24px,3.4vw,38px);font-weight:700;line-height:1.2}
+.low p{margin:2px 0 0;font-size:15px;text-shadow:0 1px 6px #000}
+.i0{color:var(--d0)}.i1{color:var(--d1)}.i2{color:var(--d2)}
+@media(max-width:860px){#app{display:block;height:auto}#stage{height:72vh;min-height:500px}.over{left:16px;right:16px}.top{top:14px}.modes{gap:6px;margin-top:8px}.size{gap:4px}.step button{width:31px}.step span{min-width:38px;font-size:15px}#total{display:none}.modes button{padding:4px 10px}}
+</style>
+<div id="app">
+<section id="stage" aria-label="3D 無人機場景">
+  <div id="view"></div>
+  <div class="over top"><h1>點亮夜空</h1><div class="modes" id="modes"></div><div class="size" id="size" role="group" aria-label="調整陣列大小"></div></div>
+  <div class="over low"><div class="code" id="where"></div><p id="tell"></p></div>
+</section>
+
+<style>
+#side{overflow-y:auto;padding:18px;display:grid;gap:18px;align-content:start}
+.box{background:var(--card);border:3px solid var(--edge);border-radius:18px;box-shadow:0 6px 0 var(--edge);padding:14px 16px 16px}
+h2{font-size:24px;margin-bottom:8px}.box p{margin:0 0 10px}
+.dim{display:grid;grid-template-columns:5.2em minmax(0,1fr) 2.2em;gap:10px;align-items:center;min-height:44px}
+.dim label{font-weight:700}.dim input{width:100%;height:32px;accent-color:var(--red)}
+.dim output{font:700 20px "JetBrains Mono",monospace;text-align:center;border-radius:8px;color:#17292b;line-height:32px}
+.dim .o0{background:var(--d0)}.dim .o1{background:var(--d1)}.dim .o2{background:var(--d2)}
+.pal{display:flex;gap:6px;margin-top:8px}
+.pal button{flex:1;height:44px;border:2px solid var(--edge);border-radius:10px;padding:0;font-size:13px;font-weight:700;color:#17292b}
+.pick{display:flex;flex-wrap:wrap;gap:6px;margin-bottom:12px}
+.pick button{min-height:44px;padding:4px 12px;border:2px solid var(--edge);border-radius:10px;background:var(--soft);font-size:15px}
+.pick [aria-pressed=true]{background:var(--red);color:#fff;font-weight:700}
+.pick .win::after{content:" ★"}
+.head{display:flex;align-items:center;gap:10px;margin-bottom:10px}.head h2{flex:1;margin:0}
+.head button{width:52px;height:48px;border:2px solid var(--edge);border-radius:12px;background:var(--soft);padding:0;display:grid;place-items:center}
+.head svg{width:28px;height:28px}.head #go.on{background:#bff0cd}
+#blocks{height:430px;border:2px solid var(--edge);border-radius:12px;overflow:hidden;background:var(--soft)}
+.run{display:flex;gap:8px;margin-top:10px}
+.run button{min-height:44px;border:2px solid var(--edge);border-radius:12px;background:var(--soft);padding:4px 16px;font-weight:700}
+.blocklyTreeRow{height:52px!important;padding:6px 8px!important;margin:0!important;border-left-width:10px!important}
+.blocklyTreeLabel{font:700 14px "Noto Sans TC",system-ui,sans-serif!important}
+.blocklyToolboxDiv{border-right:2px solid var(--edge);padding:0!important}
+.blocklyHtmlInput{font-size:inherit;min-width:0}
+#msg{margin:0 0 10px;font-weight:700}#msg:empty{display:none}.good{color:var(--ok)}.bad{color:var(--bad)}
+#out{margin:0 0 10px;font:inherit;padding:8px 12px;border-radius:10px;background:var(--soft);white-space:pre-wrap;overflow-wrap:anywhere;max-height:150px;overflow-y:auto}#out:empty{display:none}
+#hint{margin:10px 0 0;height:230px;border:2px dashed var(--mute);border-radius:12px;overflow:hidden}
+dl{margin:0;display:grid;gap:8px}dt{font-weight:700;color:light-dark(#a8330f,#ffc83a)}dd{margin:0;font-size:15px}
+</style>
+<section id="side">
+  <div class="box"><h2>找到一台</h2><p id="lead"></p><div id="dims"></div><div class="pal" id="pal" aria-label="把選到的無人機塗色"></div></div>
+  <div class="box"><div class="head"><h2>用 Scratch 指揮</h2>
+      <button id="go" aria-label="點擊綠旗，開始執行"><svg viewBox="0 0 28 28" aria-hidden="true"><path d="M6 3v23" stroke="#17292b" stroke-width="3" stroke-linecap="round"/><path d="M7 4q5-3 9 0t9 0v12q-5 3-9 0t-9 0z" fill="#2fae55" stroke="#17292b" stroke-width="1.5"/></svg></button>
+      <button id="halt" aria-label="停止"><svg viewBox="0 0 28 28" aria-hidden="true"><circle cx="14" cy="14" r="11" fill="#d8402f" stroke="#17292b" stroke-width="1.5"/></svg></button></div>
+    <div class="pick" id="pick"></div>
+    <p id="task"></p>
+    <p id="msg" aria-live="polite"></p><pre id="out"></pre>
+    <div id="blocks"></div>
+    <div class="run"><button id="tip">看解答</button><button id="reset">還原積木</button></div>
+    <div id="hint" hidden></div>
+  </div>
+  <div class="box"><h2>Scratch 積木小抄</h2><dl>
+    <div><dt>替換 無人機 的第 3 項為 紅</dt><dd>寫入：只換掉那一格，長度不變</dd></div>
+    <div><dt>無人機 的第 3 項</dt><dd>讀取：拿出那一格的值，陣列不會改變</dd></div>
+    <div><dt>插入 紅 到 無人機 的第 3 項</dt><dd>插入：後面的往後退，長度加 1</dd></div>
+    <div><dt>添加 紅 到 無人機</dt><dd>添加：放到最後面，長度加 1</dd></div>
+    <div><dt>刪除 無人機 的第 3 項</dt><dd>刪除：後面的往前補，長度減 1</dd></div>
+    <div><dt>替換 無人機[3, 6] 為 紅</dt><dd>二維：先講第幾列，再講第幾行。三維再多一個「第幾面牆」。真正的 Scratch 清單只有一維，這是本頁多加的積木。</dd></div>
+    <div><dt>共有幾 列</dt><dd>目前的牆數、列數或行數。用它當重複次數，改變大小後程式也不必重寫</dd></div>
+    <div><dt>總台數</dt><dd>一維是行數，二維是列 × 行，三維是牆 × 列 × 行</dd></div>
+    <div><dt>刪掉積木</dt><dd>把積木拖回左邊的積木區，或選取後按 Delete</dd></div>
+  </dl></div>
+</section>
+</div>
+
+<script src="https://cdn.jsdelivr.net/npm/three@0.147.0/build/three.min.js"></script>
+<script src="https://cdn.jsdelivr.net/npm/three@0.147.0/examples/js/controls/OrbitControls.js"></script>
+<script src="https://cdn.jsdelivr.net/npm/blockly@10.4.3/blockly.min.js"></script>
+<script src="https://cdn.jsdelivr.net/npm/blockly@10.4.3/msg/zh-hant.js"></script>
+<script>
+{
+const $=id=>document.getElementById(id),TOP=10,TOP1=16,MAX1=20,KEY='drone-array-v1';
+const calm=matchMedia('(prefers-reduced-motion:reduce)').matches;
+const COLORS={red:['紅','#ff4b3e'],orange:['橘','#ff9a2e'],yellow:['黃','#ffe04a'],green:['綠','#3ddc6b'],blue:['藍','#4aa3ff'],purple:['紫','#b06bff'],pink:['粉','#ff86c0'],white:['白','#ffffff']};
+const DIM=[null,['第幾台'],['第幾列','第幾行'],['第幾面牆','第幾列','第幾行']];
+const MODES=[null,'一維','二維','三維'],UNIT=['面','列','行'];
+const caption=(m,d)=>m===1?`一排 ${d[0]} 台`:m===2?`${d[0]} 排疊成牆，${d[0]*d[1]} 台`:`${d[0]} 面牆，${d[0]*d[1]*d[2]} 台`;
+/* 每台的內部編號：牆*100 + 列*10 + 行（從 0 起算）；一維直接用第幾台 */
+const id3=(l,r,c)=>l*100+r*10+c,dec=i=>[i/100|0,(i/10|0)%10,i%10],upto=n=>Array.from({length:n},(_,i)=>i);
+
+/* 積木的簡寫：b(種類, [插槽值…], {F:選單, DO:[…], EL:[…]})；插槽值可以是數字、顏色或另一個積木 */
+const SLOT='ABCD';
+const slot=x=>typeof x==='object'?{shadow:{type:'n',fields:{T:''}},block:x}:{shadow:COLORS[x]||x==='off'?{type:'col',fields:{F:x}}:{type:'n',fields:{T:String(x)}}};
+const chain=a=>a.reduceRight((n,x)=>({...x,...(n?{next:{block:n}}:{})}),null);
+function b(type,args=[],o={}){const j={type,inputs:{}};
+  args.forEach((x,i)=>{j.inputs[SLOT[i]]=type==='if'||type==='ife'?{block:x}:slot(x);});
+  for(const k of ['DO','EL'])if(o[k])j.inputs[k]={block:chain(o[k])};
+  if(o.F)j.fields={F:o.F};return j;}
+const prog=(...a)=>({blocks:{languageVersion:0,blocks:[{...chain([b('flag'),...a]),x:24,y:24}]}});
+const v=n=>b('v',[],{F:n}),set=(n,x)=>b('setv',[x],{F:n}),inc=(n,x=1)=>b('chg',[x],{F:n}),rep=(n,...DO)=>b('repeat',[n],{DO});
+const op=(x,f,y)=>b('op',[x,y],{F:f}),cmp=(x,f,y)=>b('cmp',[x,y],{F:f}),fn=(f,x)=>b('fn',[x],{F:f}),wait=x=>b('wait',[x]);
+/* 變數從 1 數到 k 的迴圈 */
+const each=(n,k,...DO)=>[set(n,1),rep(k,...DO,inc(n))];
+
+/* 關卡：會隨大小改變的欄位寫成函式，參數就是目前的大小（一維 [行]、二維 [列,行]、三維 [牆,列,行]）
+   at＝要點亮的格子，want＝指定顏色，from＝一開始的陣列，c＝起始積木，h＝解答 */
+const lo=Math.min;
+const ITEMS=[
+ {id:'a1',m:1,n:'1 第一台',t:'點亮最左邊那台，紅色。在空格填入編號，再按綠旗。',c:()=>prog(b('rep1',['','red'])),h:()=>prog(b('rep1',[1,'red'])),at:()=>[0],want:'red'},
+ {id:'a2',m:1,n:'2 找位置',t:'白圈標出的那台，點成黃色。',c:()=>prog(b('rep1',['','yellow'])),h:([C])=>prog(b('rep1',[lo(5,C),'yellow'])),at:([C])=>[lo(5,C)-1],want:'yellow'},
+ {id:'a3',m:1,n:'3 讀取',t:'讀出最後一台的顏色，寫到第 1 台。把「無人機 的第幾項」拖進替換積木的顏色格。',from:([C])=>upto(C).map(i=>i===C-1?'pink':0),c:()=>prog(b('rep1',[1,'white'])),h:([C])=>prog(b('rep1',[1,b('get1',[C])])),at:([C])=>[0,C-1],want:'pink'},
+ {id:'a4',m:1,n:'4 迴圈',t:([C])=>`${C} 台全部亮綠燈。變數 i 會從 1 數到 ${C}，把它放進空格。`,c:([C])=>prog(...each('i',C,b('rep1',['','green']),wait(0.2))),h:([C])=>prog(...each('i',C,b('rep1',[v('i'),'green']),wait(0.2))),at:([C])=>upto(C),want:'green'},
+ {id:'a5',m:1,n:'5 插隊',t:([C])=>`在白圈的位置插入 1 台紅色，讓後面的往後退。完成後會有 ${C+1} 台。`,from:([C])=>Array(C).fill('blue'),c:()=>prog(wait(1)),h:([C])=>prog(wait(1),b('ins',['red',lo(4,C)])),ring:([C])=>[lo(4,C)-1],test:(d,[C])=>d.length===C+1&&d.every((x,i)=>x===(i===lo(4,C)-1?'red':'blue'))},
+ {id:'a6',m:1,n:'6 離隊',t:([C])=>`有 1 台紅色混進藍隊，把它刪掉，剩下 ${C-1} 台藍色。`,from:([C])=>upto(C).map(i=>i===lo(6,C)-1?'red':'blue'),c:()=>prog(wait(1)),h:([C])=>prog(wait(1),b('del',[lo(6,C)])),test:(d,[C])=>d.length===C-1&&d.every(x=>x==='blue')},
+ {id:'ax',m:1,n:'跑馬燈',t:'範例：一次只亮一台。改改看顏色、秒數和次數。',c:([C])=>prog(rep(3,...each('i',C,b('rep1',[v('i'),b('nth',[v('i')])]),wait(0.15),b('rep1',[v('i'),'off']))),...each('i',C,b('rep1',[v('i'),b('nth',[v('i')])])))},
+ {id:'b1',m:2,n:'1 兩個索引',t:'把白圈那台點成紅色。先填第幾列，再填第幾行。',c:()=>prog(b('rep2',['','','red'])),h:([R,C])=>prog(b('rep2',[lo(3,R),lo(6,C),'red'])),at:([R,C])=>[id3(0,lo(3,R)-1,lo(6,C)-1)],want:'red'},
+ {id:'b2',m:2,n:'2 一整列',t:'最上面一整列都點亮，顏色自己選。',c:([,C])=>prog(...each('行',C,b('rep2',['','','blue']))),h:([,C])=>prog(...each('行',C,b('rep2',[1,v('行'),'blue']))),at:([,C])=>upto(C)},
+ {id:'b3',m:2,n:'3 對角線',t:'從左上角往右下走的斜線。觀察看看，兩個索引有什麼關係？',c:([R,C])=>prog(...each('i',lo(R,C),b('rep2',['','','yellow']),wait(0.1))),h:([R,C])=>prog(...each('i',lo(R,C),b('rep2',[v('i'),v('i'),'yellow']),wait(0.1))),at:([R,C])=>upto(lo(R,C)).map(i=>id3(0,i,i))},
+ {id:'b4',m:2,n:'4 外框',t:'把最外圈點亮，做成一個畫框。上面那條邊已經幫你做好了。',c:([,C])=>prog(...each('行',C,b('rep2',[1,v('行'),'orange']))),h:([R,C])=>prog(...each('行',C,b('rep2',[1,v('行'),'orange']),b('rep2',[R,v('行'),'orange'])),...each('列',R,b('rep2',[v('列'),1,'orange']),b('rep2',[v('列'),C,'orange']))),at:([R,C])=>upto(R).flatMap(r=>upto(C).filter(c=>r===0||r===R-1||c===0||c===C-1).map(c=>id3(0,r,c)))},
+ {id:'bx',m:2,n:'畫愛心',t:'範例：1 是亮，0 是不亮。改掉數字就能畫自己的圖。',c:([R])=>prog(...['01100110','11111111','11111111','11111111','01111110','00111100','00011000'].slice(0,R).flatMap((x,i)=>[b('row',[i+1,x,'red']),wait(0.15)]))},
+ {id:'c1',m:3,n:'1 三個索引',t:'最後面那面牆的右下角，點成紅色。依序填第幾面牆、第幾列、第幾行。',c:()=>prog(b('rep3',['','','','red'])),h:D=>prog(b('rep3',[...D,'red'])),at:([L,R,C])=>[id3(L-1,R-1,C-1)],want:'red'},
+ {id:'c2',m:3,n:'2 穿過去',t:'從最前面到最後面，連成一條直線。只有一個索引會變。',c:([L])=>prog(...each('i',L,b('rep3',['','','','pink']),wait(0.15))),h:([L,R,C])=>prog(...each('i',L,b('rep3',[v('i'),lo(4,R),lo(4,C),'pink']),wait(0.15))),at:([L,R,C])=>upto(L).map(i=>id3(i,lo(4,R)-1,lo(4,C)-1))},
+ {id:'c3',m:3,n:'3 一整面牆',t:([L,R,C])=>`把第 ${lo(3,L)} 面牆整面點亮，一共 ${R*C} 台。`,c:([,R,C])=>prog(...each('列',R,...each('行',C,b('rep3',['','','','blue'])),wait(0.1))),h:([L,R,C])=>prog(...each('列',R,...each('行',C,b('rep3',[lo(3,L),v('列'),v('行'),'blue'])),wait(0.1))),at:([L,R,C])=>upto(R).flatMap(r=>upto(C).map(c=>id3(lo(3,L)-1,r,c)))},
+ {id:'c4',m:3,n:'4 立體對角線',t:'從最前面的左上角出發，每次往後、往下、往右各一格。',c:D=>prog(...each('i',lo(...D),b('rep3',['','','','yellow']),wait(0.15))),h:D=>prog(...each('i',lo(...D),b('rep3',[v('i'),v('i'),v('i'),'yellow']),wait(0.15))),at:D=>upto(lo(...D)).map(i=>id3(i,i,i))},
+ {id:'cx',m:3,n:'聖誕樹',t:'範例：愈下面愈寬，就變成一棵立體的樹。拖曳畫面轉一圈看看！',c:([L,R,C])=>prog(...each('列',R,...each('面',L,...each('行',C,
+   set('距離',op(fn('abs',op(v('面'),'-',(L+1)/2)),'+',fn('abs',op(v('行'),'-',(C+1)/2)))),
+   b('if',[cmp(v('距離'),'<',op(op(v('列'),'*',Math.round(Math.max(L,C)/R*70)/100),'+',0.6))],{DO:[b('ife',[cmp(v('列'),'=',1)],{DO:[b('rep3',[v('面'),v('列'),v('行'),'yellow'])],
+     EL:[b('ife',[cmp(b('rand',[1,7]),'=',1)],{DO:[b('rep3',[v('面'),v('列'),v('行'),'red'])],EL:[b('rep3',[v('面'),v('列'),v('行'),'green'])]})]})]}))),wait(0.2)))},
+ {id:'cy',m:3,n:'波浪',t:'範例：每 0.1 秒重排一次，天空就有海浪。按紅色圓鈕停止。',c:([L,R,C])=>prog(b('forever',[],{DO:[b('off'),...each('面',L,...each('行',C,
+   set('高度',fn('round',op((R+1)/2,'+',op(Math.floor((R-1)/2*10)/10,'*',fn('sin',op(op(op(v('面'),'+',v('行')),'+',v('i')),'*',30)))))),
+   b('rep3',[v('面'),v('高度'),v('行'),b('nth',[v('高度')])]))),wait(0.1),inc('i')]}))}
+];
+for(const m of [1,2,3])ITEMS.push({id:'free'+m,m,n:'自由發揮',t:'從左邊拖積木進來，設計你自己的燈光秀。',c:()=>prog()});
+
+const load=()=>{try{return JSON.parse(localStorage.getItem(KEY))||{};}catch(e){return {};}};
+const mem=Object.assign({blocks:{},win:{},last:{},mode:1,size:{1:[8],2:[8,8],3:[8,8,8]}},load());
+const save=()=>{try{localStorage.setItem(KEY,JSON.stringify(mem));}catch(e){}};
+const D=()=>mem.size[mode],now=x=>typeof x==='function'?x(D()):x;
+let mode=mem.mode,item,sel=[2,2,5],running=false,stop=false;
+const blank=(m,d=mem.size[m])=>d.length===1?Array(d[0]).fill(0):Array.from({length:d[0]},()=>blank(m,d.slice(1)));
+let data=blank(mode);
+const hex=x=>COLORS[x]?COLORS[x][1]:null;
+const idx=()=>sel.slice(3-mode);
+const cell=(d,ix)=>ix.reduce((a,i)=>Array.isArray(a)?a[i]:undefined,d);
+
+/* ---------- 3D 場景 ---------- */
+let scene3=null;
+if(window.THREE&&THREE.OrbitControls)try{scene3=build();}catch(e){console.error(e);}
+if(!scene3)$('tell').textContent='3D 場景載入失敗，請換 Chrome 或 Edge，或確認網路可以連到 cdn.jsdelivr.net。';
+
+function build(){
+  const T=THREE,box=$('view'),rd=new T.WebGLRenderer({antialias:true});
+  rd.setPixelRatio(Math.min(devicePixelRatio||1,1.75));box.append(rd.domElement);
+  const sc=new T.Scene(),cam=new T.PerspectiveCamera(42,1,.1,400),ct=new T.OrbitControls(cam,rd.domElement);
+  ct.enableDamping=true;ct.enablePan=false;ct.minDistance=5;ct.maxDistance=60;ct.maxPolarAngle=1.75;
+  const tex=(w,h,f)=>{const c=document.createElement('canvas');c.width=w;c.height=h;f(c.getContext('2d'));return new T.CanvasTexture(c);};
+  sc.background=tex(4,512,g=>{const a=g.createLinearGradient(0,0,0,512);a.addColorStop(0,'#03171a');a.addColorStop(.55,'#07383b');a.addColorStop(1,'#13686a');g.fillStyle=a;g.fillRect(0,0,4,512);});
+  sc.add(new T.HemisphereLight(0xcff5ee,0x0b3f42,1.1));const sun=new T.DirectionalLight(0xffffff,.8);sun.position.set(5,10,8);sc.add(sun);
+  /* 星星、月亮、地面、城市 */
+  let seed=7;const rnd=()=>(seed=(seed*16807)%2147483647)/2147483647;
+  const st=[];for(let i=0;i<420;i++){const a=rnd()*6.283,y=8+rnd()*110,r=130;st.push(Math.cos(a)*r,y,Math.sin(a)*r);}
+  const sg=new T.BufferGeometry();sg.setAttribute('position',new T.Float32BufferAttribute(st,3));sc.add(new T.Points(sg,new T.PointsMaterial({color:0xdff7f2,size:1.6,sizeAttenuation:false,transparent:true,opacity:.8})));
+  const moon=new T.Mesh(new T.SphereGeometry(6,32,24),new T.MeshBasicMaterial({color:0xfff0c0}));moon.position.set(52,50,-100);sc.add(moon);
+  const gr=new T.Mesh(new T.CircleGeometry(140,48),new T.MeshBasicMaterial({color:0x052024}));gr.rotation.x=-Math.PI/2;gr.position.y=-12;sc.add(gr);
+  const win=tex(64,128,g=>{g.fillStyle='#0a3033';g.fillRect(0,0,64,128);for(let y=6;y<124;y+=12)for(let x=6;x<60;x+=14){g.fillStyle=rnd()<.42?'#ffd98a':'#0f4346';g.fillRect(x,y,7,6);}});
+  const B=110,city=new T.InstancedMesh(new T.BoxGeometry(1,1,1),new T.MeshBasicMaterial({map:win}),B),o=new T.Object3D();
+  for(let i=0;i<B;i++){const a=i/B*6.283+rnd()*.03,r=62+rnd()*30,h=6+rnd()*rnd()*24;o.position.set(Math.cos(a)*r,-12+h/2,Math.sin(a)*r);o.rotation.y=-a;o.scale.set(3+rnd()*3,h,3+rnd()*3);o.updateMatrix();city.setMatrixAt(i,o.matrix);}
+  sc.add(city);o.rotation.y=0;
+  /* 無人機本體：十字機臂＋四個旋翼，合成一個幾何 */
+  const parts=[new T.BoxGeometry(.78,.05,.08).rotateY(.785),new T.BoxGeometry(.78,.05,.08).rotateY(-.785),new T.BoxGeometry(.26,.12,.26)];
+  for(const [x,z] of [[1,1],[1,-1],[-1,1],[-1,-1]])parts.push(new T.CylinderGeometry(.17,.17,.025,12).translate(x*.28,.06,z*.28));
+  const P=[],Q=[];for(const p of parts){const n=p.toNonIndexed();P.push(...n.attributes.position.array);Q.push(...n.attributes.normal.array);}
+  const bg=new T.BufferGeometry();bg.setAttribute('position',new T.Float32BufferAttribute(P,3));bg.setAttribute('normal',new T.Float32BufferAttribute(Q,3));
+  const M=1000,body=new T.InstancedMesh(bg,new T.MeshLambertMaterial({color:0xffffff}),M),lamp=new T.InstancedMesh(new T.SphereGeometry(.27,16,12).translate(0,-.17,0),new T.MeshBasicMaterial(),M);
+  const off=new T.Color('#1d4d50'),far=new T.Color('#3f8583'),on=new T.Color('#a9d8d4'),mid=new T.Color('#5f9a98'),C=new T.Color();for(let i=0;i<M;i++){lamp.setColorAt(i,off);body.setColorAt(i,mid);}
+  body.frustumCulled=lamp.frustumCulled=false;sc.add(body,lamp);
+  const pts=(map,size)=>{const g=new T.BufferGeometry();g.setAttribute('position',new T.BufferAttribute(new Float32Array(M*3),3));g.setAttribute('color',new T.BufferAttribute(new Float32Array(M*3),3));
+    const p=new T.Points(g,new T.PointsMaterial({map,size,vertexColors:true,transparent:true,depthWrite:false,blending:T.AdditiveBlending}));p.frustumCulled=false;sc.add(p);return p;};
+  const glow=pts(tex(64,64,g=>{const a=g.createRadialGradient(32,32,0,32,32,32);a.addColorStop(0,'rgba(255,255,255,.95)');a.addColorStop(.3,'rgba(255,255,255,.4)');a.addColorStop(1,'rgba(255,255,255,0)');g.fillStyle=a;g.fillRect(0,0,64,64);}),2.6);
+  const ring=pts(tex(64,64,g=>{g.strokeStyle='#fff';g.lineWidth=5;g.beginPath();g.arc(32,32,26,0,7);g.stroke();}),1.35);
+  /* 三個框：牆、列、單台 */
+  const frame=col=>{const l=new T.LineSegments(new T.EdgesGeometry(new T.BoxGeometry(1,1,1)),new T.LineBasicMaterial({color:col}));sc.add(l);return l;};
+  const F=[frame('#7fd6cc'),frame('#ffc83a'),frame('#ff8a66')];
+  /* 編號 */
+  const LC=['#7fd6cc','#ffc83a','#ff8a66'],labels=[];
+  const label=(k,i)=>{const s=new T.Sprite(new T.SpriteMaterial({map:tex(64,64,g=>{g.fillStyle=LC[k];g.font='700 44px "JetBrains Mono",Consolas,monospace';g.textAlign='center';g.textBaseline='middle';g.fillText(i+1,32,34);}),transparent:true,depthWrite:false}));s.scale.set(.9,.9,1);s.userData={k,i};sc.add(s);labels.push(s);};
+  for(let i=0;i<TOP;i++){label(0,i);label(1,i);}for(let i=0;i<MAX1;i++)label(2,i);
+
+  const lit=new Uint8Array(M);
+  const S=1.5,cur=new Float32Array(M*4),X=(i,n)=>(i-(n-1)/2)*S;
+  let L=1,R=1,Cn=8;
+  const measure=()=>{const d=D();L=mode===3?d[0]:1;R=mode===1?1:d[mode-2];Cn=mode===1?Math.min(data.length,MAX1):d[mode-1];};
+  measure();
+  const at3=i=>mode===1?[0,0,i]:dec(i);
+  const alive=i=>{const [l,r,c]=at3(i);return l<L&&r<R&&c<Cn;};
+  /* 不在陣列裡的，縮小躲在最近的那一台旁邊，加減台數時才會從那裡飛出來 */
+  const place=i=>{const [l,r,c]=at3(i),n=Math.max(Cn,1);
+    return [X(Math.min(c,n-1),n),-X(Math.min(r,R-1),R),-X(Math.min(l,L-1),L),!alive(i)?0:mode<3||lit[i]?(mode===3?1.15:1):l===sel[0]?.42:.2];};
+  for(let i=0;i<M;i++)cur.set(place(i),i*4);
+  let cg=null;
+  function aim(jump){
+    measure();
+    const deep=L*S,w=mode===1?Math.max(Cn,4)*S+.6:mode===2?Cn*S+2.8:Cn*S*.75+deep*.42+1,h=mode===1?6:mode===2?R*S+7:R*S+deep*.2+6,t=Math.tan(cam.fov*Math.PI/360);
+    const narrow=cam.aspect<1,d=Math.max(w/2/t/cam.aspect,h/2/t)*(mode===3?1.25:1)+(mode===3?deep*.42:.6);
+    const v=mode===1?[.16,.2,1]:mode===2?[.24,.1,1]:[.62,.42,1],q=new T.Vector3(...v).normalize().multiplyScalar(d*(narrow&&mode>1?1.04:1));
+    const drop=mode===1?.4:mode===2?1.9:2.3;ct.maxDistance=Math.max(60,d*1.4);
+    cg={p:q,t:new T.Vector3(0,drop,0)};q.y+=drop;if(jump||calm){cam.position.copy(cg.p);ct.target.copy(cg.t);cg=null;}
+  }
+  ct.addEventListener('start',()=>{cg=null;});
+  let goal=new Set();
+  function paint(){
+    measure();
+    const gc=glow.geometry.attributes.color,rc=ring.geometry.attributes.color;
+    for(let i=0;i<M;i++){const v=alive(i)?cell(data,at3(i).slice(3-mode)):0,h=hex(v);
+      lit[i]=h?1:0;body.setColorAt(i,h?on:mid);
+      if(h){C.set(h);lamp.setColorAt(i,C);gc.setXYZ(i,C.r,C.g,C.b);}else{lamp.setColorAt(i,mode===3?far:off);gc.setXYZ(i,0,0,0);}
+      const g=goal.has(i)&&!h?.9:0;rc.setXYZ(i,g,g,g);}
+    body.instanceColor.needsUpdate=lamp.instanceColor.needsUpdate=gc.needsUpdate=rc.needsUpdate=true;focus();
+  }
+  function focus(){
+    const [l,r,c]=sel,z=-X(mode===3?l:0,L),y=-X(mode===1?0:r,R),x=X(c,Cn),W=Cn*S+.4,H=R*S+.4,front=-X(0,L);
+    F[0].visible=mode===3;F[0].position.set(0,0,z);F[0].scale.set(W,H,1.3);
+    F[1].visible=mode>1;F[1].position.set(0,y,z);F[1].scale.set(W-.2,1.25,1.2);
+    F[2].visible=c<Cn;F[2].position.set(x,y,z);F[2].scale.setScalar(1.08);
+    for(const s of labels){const {k,i}=s.userData,on=i===sel[k];
+      s.visible=k===2?i<Cn:k===1?mode>1&&i<R:mode===3&&i<L;
+      if(k===2)s.position.set(X(i,Cn),mode===1?-1.25:H/2+.8,front);
+      if(k===1)s.position.set(-W/2-.8,-X(i,R),front);
+      if(k===0)s.position.set(W/2+.8,-H/2-.4,-X(i,L));
+      s.material.opacity=on?1:.8;s.scale.setScalar(on?1.35:.85);}
+  }
+  function size(){const w=box.clientWidth,h=box.clientHeight;if(!w||!h)return;rd.setSize(w,h);cam.aspect=w/h;cam.updateProjectionMatrix();aim(true);}
+  const ro=new ResizeObserver(size);ro.observe(box);
+  /* 點選：找畫面上最近的一台 */
+  let dn=null;const V=new T.Vector3();
+  rd.domElement.addEventListener('pointerdown',e=>{dn=[e.clientX,e.clientY];});
+  rd.domElement.addEventListener('pointerup',e=>{if(!dn||Math.hypot(e.clientX-dn[0],e.clientY-dn[1])>6)return;
+    const b=rd.domElement.getBoundingClientRect(),mx=e.clientX-b.left,my=e.clientY-b.top;let best=-1,bd=30;
+    for(let i=0;i<M;i++){if(!alive(i))continue;V.set(cur[i*4],cur[i*4+1],cur[i*4+2]);const z=V.distanceTo(cam.position);V.project(cam);
+      const q=Math.hypot((V.x+1)/2*b.width-mx,(1-V.y)/2*b.height-my);if(q<30&&q+z*.25<bd+(best<0?99:0)){bd=q+z*.25;best=i;}}
+    if(best>=0){sel=mode===1?[sel[0],sel[1],best]:mode===3?dec(best):[sel[0],...dec(best).slice(1)];drawFind();}});
+  const gp=glow.geometry.attributes.position,rp=ring.geometry.attributes.position;
+  function tick(now){
+    requestAnimationFrame(tick);const t=now/1000,k=calm?1:.11;
+    for(let i=0;i<M;i++){const g=place(i),j=i*4;for(let a=0;a<4;a++)cur[j+a]+=(g[a]-cur[j+a])*(a===3&&!calm?.35:k);
+      const y=cur[j+1]+(calm?0:Math.sin(t*1.6+i*1.7)*.045),s=cur[j+3]<.01?0:cur[j+3];
+      o.position.set(cur[j],y,cur[j+2]);o.scale.setScalar(s);o.updateMatrix();body.setMatrixAt(i,o.matrix);lamp.setMatrixAt(i,o.matrix);
+      gp.setXYZ(i,cur[j],y-.1,cur[j+2]);rp.setXYZ(i,cur[j],y,cur[j+2]);}
+    body.instanceMatrix.needsUpdate=lamp.instanceMatrix.needsUpdate=gp.needsUpdate=rp.needsUpdate=true;
+    ring.material.size=1.35+(calm?0:Math.sin(t*4)*.12);
+    if(cg){cam.position.lerp(cg.p,.07);ct.target.lerp(cg.t,.07);if(cam.position.distanceTo(cg.p)<.03)cg=null;}
+    ct.update();rd.render(sc,cam);
+  }
+  size();requestAnimationFrame(tick);
+  return {paint,focus,aim,goal:g=>{goal=new Set(g);paint();}};
+}
+
+/* ---------- 找到一台 ---------- */
+const textOf=x=>x===undefined?'沒有這一台':COLORS[x]?`讀取到的值：${COLORS[x][0]}`:'讀取到的值：關燈';
+const limit=k=>mode===1?Math.max(1,Math.min(data.length,MAX1)):D()[k-3+mode];
+function drawDims(){
+  $('modes').innerHTML=[1,2,3].map(m=>`<button data-m="${m}" aria-pressed="${m===mode}">${MODES[m]}<small>${caption(m,mem.size[m])}</small></button>`).join('');
+  const d=D();
+  $('size').innerHTML=d.map((x,j)=>{const k=3-mode+j,u=mode===1?'台':UNIT[k];return `<div class="step s${k}"><button id="less${k}" data-j="${j}" data-by="-1" aria-label="減少 1 ${u}" ${x<=1?'disabled':''}>−</button><span>${x} ${u}</span><button id="more${k}" data-j="${j}" data-by="1" aria-label="增加 1 ${u}" ${x>=(mode===1?TOP1:TOP)?'disabled':''}>+</button></div>`;}).join('<span>×</span>')+(mode>1?`<span id="total" aria-live="polite">= ${d.reduce((a,x)=>a*x)} 台</span>`:'');
+  $('lead').textContent=['','只要 1 個數字，就能找到任何一台。','牆上有很多排，要 2 個數字才找得到。','有很多面牆，要 3 個數字才找得到。'][mode];
+  $('dims').innerHTML=DIM[mode].map((n,j)=>{const k=3-mode+j;return `<div class="dim"><label for="dim${k}">${n}</label><input type="range" id="dim${k}" min="1" max="${limit(k)}" value="${sel[k]+1}" data-dim="${k}"><output class="o${k}" id="o${k}"></output></div>`;}).join('');
+  drawFind();
+}
+function drawFind(){
+  for(let k=3-mode;k<3;k++){sel[k]=Math.min(sel[k],limit(k)-1);$('dim'+k).max=limit(k);}
+  const ix=idx();
+  ix.forEach((v,j)=>{const k=3-mode+j;$('dim'+k).value=v+1;$('o'+k).textContent=v+1;});
+  $('where').innerHTML='無人機['+ix.map((x,j)=>`<span class="i${3-mode+j}">${x+1}</span>`).join(', ')+']';
+  if(scene3){$('tell').textContent=textOf(cell(data,ix));scene3.focus();}
+}
+$('size').addEventListener('click',e=>{const q=e.target.closest('[data-by]');if(!q)return;
+  const j=+q.dataset.j,to=D()[j]+ +q.dataset.by;if(to<1||to>(mode===1?TOP1:TOP))return;
+  D()[j]=to;resize();const f=$(q.id);if(f&&!f.disabled)f.focus({preventScroll:true});});
+function resize(){data=blank(mode);drawDims();openItem(item.id);if(scene3)scene3.aim();}
+$('pal').innerHTML=Object.entries(COLORS).map(([k,[n,h]])=>`<button data-c="${k}" style="background:${h}" aria-label="塗成${n}色">${n}</button>`).join('')+'<button data-c="0" style="background:#17292b;color:#fff" aria-label="關燈">關</button>';
+$('dims').addEventListener('input',e=>{sel[+e.target.dataset.dim]=e.target.value-1;drawFind();});
+$('modes').addEventListener('click',e=>{const b=e.target.closest('[data-m]');if(b&&+b.dataset.m!==mode){mode=+b.dataset.m;openMode();}});
+$('pal').addEventListener('click',e=>{const q=e.target.closest('[data-c]');if(!q||running)return;
+  const c=q.dataset.c,ix=idx();let d=data;for(const i of ix.slice(0,-1))d=d[i];if(!Array.isArray(d))return;
+  d[ix[ix.length-1]]=c==='0'?0:c;
+  if(ws){
+    const top=ws.getTopBlocks(true).find(x=>x.type==='flag')||put({type:'flag',x:24,y:24});
+    let end=top;while(end.getNextBlock())end=end.getNextBlock();
+    const nb=put(b('rep'+mode,[...ix.map(i=>i+1),c==='0'?'off':c]));
+    if(end.nextConnection)end.nextConnection.connect(nb.previousConnection);else nb.moveBy(24,240);
+    ws.centerOnBlock(nb.id);
+  }
+  refresh();note('已經幫你加上一塊積木','good');});
+
+/* ---------- 積木 ---------- */
+let ws=null,tipWs=null;
+const VARS=['i','面','列','行','距離','高度'];
+if(window.Blockly)try{ws=blocks();}catch(e){console.error(e);}
+const put=j=>Blockly.serialization.blocks.append(j,ws,{recordUndo:true});
+function blocks(){
+  const in_=(...n)=>n.map(x=>({type:'input_value',name:x})),pick=o=>({type:'field_dropdown',name:'F',options:o});
+  const st=(type,style,message0,args0=[],x={})=>({type,style,message0,args0,previousStatement:null,nextStatement:null,inputsInline:true,...x});
+  const out=(type,style,message0,args0=[],o=null)=>({type,style,message0,args0,output:o,inputsInline:true});
+  const vs=pick(VARS.map(x=>[x,x])),cond={type:'input_value',name:'A',check:'Boolean'},DO={type:'input_statement',name:'DO'};
+  const e=in_(...SLOT);
+  Blockly.defineBlocksWithJsonArray([
+    {type:'flag',style:'ev',message0:'當綠旗被點擊',nextStatement:null},
+    out('n','txt','%1',[{type:'field_input',name:'T',text:''}]),
+    out('col','lst','%1',[pick([...Object.entries(COLORS).map(([k,x])=>[x[0],k]),['關燈','off']])]),
+    st('rep1','lst','替換 無人機 的第 %1 項為 %2',in_('A','B')),st('ins','lst','插入 %1 到 無人機 的第 %2 項',in_('A','B')),
+    st('add','lst','添加 %1 到 無人機',in_('A')),st('del','lst','刪除 無人機 的第 %1 項',in_('A')),
+    out('get1','lst','無人機 的第 %1 項',in_('A')),out('len','lst','清單 無人機 的長度'),out('cnt','lst','共有幾 %1',[pick([['面牆','面'],['列','列'],['行','行']])]),
+    st('rep2','lst','替換 無人機[ %1 , %2 ] 為 %3',e.slice(0,3)),out('get2','lst','無人機[ %1 , %2 ]',e.slice(0,2)),
+    st('row','lst','第 %1 列照 %2 亮 %3',e.slice(0,3)),
+    st('rep3','lst','替換 無人機[ %1 , %2 , %3 ] 為 %4',e),out('get3','lst','無人機[ %1 , %2 , %3 ]',e.slice(0,3)),
+    st('off','lst','全部關燈'),out('nth','lst','第 %1 種顏色',in_('A')),
+    st('say','lk','說出 %1',in_('A')),
+    st('wait','ctl','等待 %1 秒',in_('A')),
+    st('repeat','ctl','重複 %1 次',in_('A'),{message1:'%1',args1:[DO]}),
+    {type:'forever',style:'ctl',message0:'重複無限次',message1:'%1',args1:[DO],previousStatement:null},
+    st('if','ctl','如果 %1 那麼',[cond],{message1:'%1',args1:[DO]}),
+    st('ife','ctl','如果 %1 那麼',[cond],{message1:'%1',args1:[DO],message2:'否則',message3:'%1',args3:[{type:'input_statement',name:'EL'}]}),
+    st('setv','vr','變數 %1 設為 %2',[vs,...in_('A')]),st('chg','vr','變數 %1 改變 %2',[vs,...in_('A')]),out('v','vr','%1',[vs]),
+    out('op','opr','%1 %2 %3',[e[0],pick([['+','+'],['−','-'],['×','*'],['÷','/']]),e[1]]),
+    out('cmp','opr','%1 %2 %3',[e[0],pick([['=','='],['<','<'],['>','>']]),e[1]],'Boolean'),
+    out('both','opr','%1 %2 %3',[cond,pick([['且','&'],['或','|']]),{...cond,name:'B'}],'Boolean'),
+    out('not','opr','%1 不成立',[cond],'Boolean'),
+    out('rand','opr','隨機取數 %1 到 %2',in_('A','B')),out('mod','opr','%1 除以 %2 的餘數',in_('A','B')),
+    out('fn','opr','%1 %2',[pick([['四捨五入','round'],['絕對值','abs'],['sin','sin']]),e[0]])
+  ]);
+  const c=(a,d,t)=>({colourPrimary:a,colourSecondary:d,colourTertiary:t});
+  const theme=Blockly.Theme.defineTheme('sky',{base:Blockly.Themes.Zelos,
+    blockStyles:{ev:{...c('#d99a00','#e8b83a','#a87500'),hat:'cap'},lst:c('#d9531e','#c4430f','#a8380b'),ctl:c('#c77f06','#b57204','#955d00'),vr:c('#c9650a','#b45804','#934700'),opr:c('#3a963f','#2f8234','#256a2a'),lk:c('#7a55d6','#6946bf','#5636a3'),txt:c('#ffffff','#ffffff','#a8380b')},
+    componentStyles:{workspaceBackgroundColour:'var(--soft)',toolboxBackgroundColour:'var(--card)',toolboxForegroundColour:'var(--ink)',flyoutBackgroundColour:'var(--bg)',flyoutForegroundColour:'var(--ink)',flyoutOpacity:1,scrollbarColour:'#7d8f90',scrollbarOpacity:.7},
+    fontStyle:{family:'"Noto Sans TC",system-ui,sans-serif',weight:'700',size:12}});
+  blocks.opt={renderer:'zelos',theme,media:'',sounds:false,trashcan:false,modalInputs:false,comments:false,collapse:false,disable:false};
+  return Blockly.inject('blocks',{...blocks.opt,toolbox:shelf(),zoom:{controls:false,wheel:false,pinch:true,startScale:.8,minScale:.4,maxScale:1.4},move:{scrollbars:true,drag:true,wheel:false}});
+}
+function shelf(){
+  const cat=(name,colour,...a)=>({kind:'category',name,colour,contents:a.map(x=>({kind:'block',...x}))});
+  const list=[null,[b('rep1',[1,'red']),b('ins',['red',1]),b('add',['red']),b('del',[1]),b('get1',[1]),b('len')],
+    [b('rep2',[1,1,'red']),b('get2',[1,1]),b('row',[1,'10101010','red']),b('cnt',[],{F:'列'}),b('cnt',[],{F:'行'})],
+    [b('rep3',[1,1,1,'red']),b('get3',[1,1,1]),b('cnt',[],{F:'面'}),b('cnt',[],{F:'列'}),b('cnt',[],{F:'行'})]][mode];
+  return {kind:'categoryToolbox',contents:[
+    cat('清單','#d9531e',...list,b('nth',[1]),b('off')),
+    cat('控制','#c77f06',b('flag'),wait(1),b('repeat',[8]),b('forever'),b('if'),b('ife')),
+    cat('變數','#c9650a',v('i'),set('i',1),inc('i')),
+    cat('運算','#3a963f',op(1,'+',1),cmp(1,'=',1),b('both'),b('not'),b('rand',[1,8]),b('mod',[1,2]),fn('round',1)),
+    cat('外觀','#7a55d6',b('say',['你好']))]};
+}
+function openBlocks(j){
+  if(!ws)return;Blockly.Events.disable();
+  try{ws.clear();Blockly.serialization.workspaces.load(j,ws);}
+  catch(e){console.error(e);ws.clear();Blockly.serialization.workspaces.load(now(item.c),ws);}
+  finally{Blockly.Events.enable();}
+  ws.clearUndo();ws.setScale(innerWidth<500?.68:.8);ws.scroll(0,0);
+}
+function drawTip(){
+  if(tipWs){tipWs.dispose();tipWs=null;}
+  if($('hint').hidden||!item.h||!ws)return;
+  tipWs=Blockly.inject('hint',{...blocks.opt,readOnly:true,zoom:{startScale:.72},move:{scrollbars:true,drag:true,wheel:false}});
+  Blockly.serialization.workspaces.load(now(item.h),tipWs);
+}
+
+/* ---------- 關卡 ---------- */
+function openMode(){
+  stop=true;mem.mode=mode;data=blank(mode);drawDims();if(ws)ws.updateToolbox(shelf());if(scene3)scene3.aim();
+  openItem(mem.last[mode]||ITEMS.find(x=>x.m===mode).id);
+}
+const first=()=>item.from?now(item.from):blank(mode);
+function openItem(id){
+  stop=true;
+  item=ITEMS.find(x=>x.id===id&&x.m===mode)||ITEMS.find(x=>x.m===mode);mem.last[mode]=item.id;save();
+  $('task').textContent=now(item.t);openBlocks(mem.blocks[item.id]||now(item.c));
+  $('hint').hidden=true;drawTip();$('tip').hidden=!item.h;note('');$('out').textContent='';
+  data=first();if(scene3)scene3.goal(now(item.at||item.ring)||[]);refresh();drawPick();
+}
+function drawPick(){$('pick').innerHTML=ITEMS.filter(x=>x.m===mode).map(x=>`<button data-id="${x.id}" aria-pressed="${x===item}" class="${mem.win[x.id]?'win':''}">${x.n}</button>`).join('');}
+function refresh(){if(scene3)scene3.paint();drawFind();}
+function note(t,c){$('msg').textContent=t;$('msg').className=c||'';}
+$('pick').addEventListener('click',e=>{const q=e.target.closest('[data-id]');if(q)openItem(q.dataset.id);});
+$('tip').onclick=()=>{$('hint').hidden=!$('hint').hidden;drawTip();};
+$('reset').onclick=()=>{delete mem.blocks[item.id];openItem(item.id);};
+$('go').onclick=()=>run();
+$('halt').onclick=()=>{if(running){stop=true;note('已停止');}};
+if(ws){
+  ws.addChangeListener(e=>{if(e.isUiEvent||!item)return;mem.blocks[item.id]=Blockly.serialization.workspaces.save(ws);save();});
+  const bo=new ResizeObserver(()=>Blockly.svgResize(ws));bo.observe($('blocks'));
+  $('side').addEventListener('scroll',()=>Blockly.hideChaff());
+}else note('積木載入失敗，請確認網路可以連到 cdn.jsdelivr.net，再重新整理。','bad');
+
+function passed(){
+  if(item.test)return item.test(data,D());
+  if(!item.at||mode===1&&data.length!==D()[0])return false;
+  const g=new Set(now(item.at));
+  const walk=(a,ix)=>a.every((x,i)=>{const p=[...ix,i];if(Array.isArray(x))return walk(x,p);
+    const id=mode===1?i:id3(...[0,...p].slice(-3));return g.has(id)?!!hex(x)&&(!item.want||x===item.want):!hex(x);});
+  return walk(data,[]);
+}
+
+/* ---------- 執行積木 ---------- */
+let turn=0;
+async function run(){
+  if(!ws)return;
+  Blockly.hideChaff();stop=true;const me=++turn;
+  const heads=ws.getTopBlocks(true).filter(x=>x.type==='flag');
+  if(!heads.length){note('少了「當綠旗被點擊」，從「控制」拖一塊出來，接在最上面。','bad');return;}
+  running=true;stop=false;$('go').classList.add('on');note('');$('out').textContent='';data=first();refresh();
+  const vars=Object.fromEntries(VARS.map(x=>[x,0]));
+  let warn='',bad=null,rest=performance.now(),drawn=rest,said=0;
+  const dead=()=>stop||me!==turn;
+  const HALT={};
+  const tellBad=(t,k)=>{if(!warn){warn=t;bad=k;}};
+  const pause=async ms=>{drawn=performance.now();if(!dead())refresh();await new Promise(ok=>setTimeout(ok,ms));rest=performance.now();if(dead())throw HALT;};
+  const num=x=>{const n=Number(x);return Number.isFinite(n)?n:0;};
+  const val=(k,n)=>{const t=k.getInputTargetBlock(n);return t?ev(t):'';};
+  const nv=(k,n)=>num(val(k,n));
+  function ev(k){
+    const f=k.getFieldValue('F');
+    switch(k.type){
+      case 'n':return k.getFieldValue('T').normalize('NFKC').trim();
+      case 'col':return f==='off'?0:f;
+      case 'v':return vars[f];
+      case 'get1':case 'get2':case 'get3':{const p=at(k,'ABC'.slice(0,mode));return p?p[0][p[1]]:'';}
+      case 'len':return data.length;
+      case 'cnt':return [1,1,1,...D()].slice(-3)[UNIT.indexOf(f)];
+      case 'nth':{const a=Object.keys(COLORS),n=Math.round(nv(k,'A'));return a[((n-1)%8+8)%8];}
+      case 'op':{const x=nv(k,'A'),y=nv(k,'B');return f==='+'?x+y:f==='-'?x-y:f==='*'?x*y:y?x/y:0;}
+      case 'cmp':{let x=val(k,'A'),y=val(k,'B');if(x!==''&&y!==''&&!isNaN(x)&&!isNaN(y)){x=+x;y=+y;}return f==='='?x===y:f==='<'?x<y:x>y;}
+      case 'both':{const x=val(k,'A')===true,y=val(k,'B')===true;return f==='&'?x&&y:x||y;}
+      case 'not':return val(k,'A')!==true;
+      case 'rand':{const x=nv(k,'A'),y=nv(k,'B'),lo=Math.min(x,y),hi=Math.max(x,y);return Number.isInteger(x)&&Number.isInteger(y)?lo+Math.floor(Math.random()*(hi-lo+1)):lo+Math.random()*(hi-lo);}
+      case 'mod':{const x=nv(k,'A'),y=nv(k,'B');return y?((x%y)+y)%y:0;}
+      case 'fn':{const x=nv(k,'A');return f==='round'?Math.round(x):f==='abs'?Math.abs(x):Math.sin(x*Math.PI/180);}
+    }
+    return '';
+  }
+  /* 找到那一格：回傳 [所在的那一排, 位置]；extra 讓插入可以放在最後一項的後面 */
+  function at(k,names,extra=0){
+    let d=data;const ns=[...names];
+    for(let j=0;j<ns.length;j++){
+      const raw=val(k,ns[j]),n=Number(raw),max=d.length+(j===ns.length-1?extra:0),name=DIM[mode][j];
+      if(raw===''||raw===0&&!k.getInputTargetBlock(ns[j])){tellBad('還有空格沒填，填入編號吧。',k);return null;}
+      if(!Number.isInteger(n)){tellBad(`「${name}」要填整數，現在是「${say(raw)}」。`,k);return null;}
+      if(n<1||n>max){tellBad(max?`「${name}」只有 1 到 ${max}，沒有 ${n}。`:'陣列已經空了。',k);return null;}
+      if(j===ns.length-1)return [d,n-1];
+      d=d[n-1];
+    }
+  }
+  const say=x=>COLORS[x]?COLORS[x][0]:x===true?'成立':x===false?'不成立':String(typeof x==='number'?Math.round(x*1000)/1000:x);
+  const paintOf=(k,n)=>{let x=val(k,n);if(x===0||x===''||x==='0'||x==='關燈')return 0;const z=Object.keys(COLORS).find(c=>c===x||COLORS[c][0]===x);if(!z)tellBad(`不認得「${say(x)}」這個顏色。`,k);return z||0;};
+  async function go(k){
+    for(;k;k=k.getNextBlock()){
+      if(dead())throw HALT;
+      const f=k.getFieldValue('F');let p;
+      switch(k.type){
+        case 'rep1':if(p=at(k,'A'))p[0][p[1]]=paintOf(k,'B');break;
+        case 'rep2':if(p=at(k,'AB'))p[0][p[1]]=paintOf(k,'C');break;
+        case 'rep3':if(p=at(k,'ABC'))p[0][p[1]]=paintOf(k,'D');break;
+        case 'ins':if(data.length>=200)break;if(p=at(k,'B',1))p[0].splice(p[1],0,paintOf(k,'A'));break;
+        case 'add':if(data.length<200)data.push(paintOf(k,'A'));break;
+        case 'del':if(p=at(k,'A'))p[0].splice(p[1],1);break;
+        case 'row':if(p=at(k,'A')){const t=String(val(k,'B')),c=paintOf(k,'C');data[p[1]].forEach((_,i,a)=>{a[i]=t[i]==='1'?c:0;});}break;
+        case 'off':data=mode===1?data.map(()=>0):blank(mode);break;
+        case 'say':if(said++<200)$('out').textContent+=say(val(k,'A'))+'\n';$('out').scrollTop=1e6;break;
+        case 'wait':ws.highlightBlock(k.id);await pause(Math.max(0,Math.min(10,nv(k,'A')))*1000);break;
+        case 'setv':vars[f]=val(k,'A');break;
+        case 'chg':vars[f]=num(vars[f])+nv(k,'A');break;
+        case 'repeat':for(let n=Math.round(nv(k,'A'));n>0;n--){await go(k.getInputTargetBlock('DO'));await breathe();}break;
+        case 'forever':for(;;){await go(k.getInputTargetBlock('DO'));await breathe();}
+        case 'if':if(val(k,'A')===true)await go(k.getInputTargetBlock('DO'));break;
+        case 'ife':await go(k.getInputTargetBlock(val(k,'A')===true?'DO':'EL'));break;
+      }
+    }
+  }
+  /* 沒有「等待」的長迴圈也要讓畫面喘口氣 */
+  async function breathe(){const t=performance.now();if(t-rest<30)return;if(t-drawn>150)return pause(0);await new Promise(ok=>setTimeout(ok));rest=performance.now();if(dead())throw HALT;}
+  let fail=null;
+  try{await Promise.all(heads.map(k=>go(k.getNextBlock())));}catch(e){if(e!==HALT)fail=e;}
+  if(me!==turn)return;
+  running=false;$('go').classList.remove('on');ws.highlightBlock(null);
+  if(stop)return;
+  refresh();
+  if(fail){console.error(fail);note('這組積木跑不動，按「還原積木」再試一次。','bad');return;}
+  if(passed()){mem.win[item.id]=1;save();drawPick();note('過關！換下一關試試','good');return;}
+  if(warn){note(warn,'bad');if(bad)ws.highlightBlock(bad.id);return;}
+  if(mode===1&&data.length>MAX1)note(`陣列有 ${data.length} 項，天空只排得下前 ${MAX1} 台。`,'bad');
+  else if(item.h)note('飛起來了，但還沒完全符合任務。對照白圈看看差在哪。','bad');
+  else note('表演完成，拖曳畫面轉一圈看看','good');
+}
+openMode();
+if(scene3)scene3.aim(true);
+}
+</script>
+</body>
+</html>
