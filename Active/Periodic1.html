@@ -25,6 +25,7 @@
       <li>📋 是非題 8 題、選擇題 23 題、素養題 3 題</li>
       <li>🔒 只能交卷一次，交卷後就無法修改</li>
       <li>⏰ 作答時間 <span id="lblMin">34</span> 分鐘，時間到會自動交卷</li>
+      <li>👀 每人題目順序不同；作答中切換到其他視窗或網頁，會記錄給老師</li>
     </ul>
   </section>
   <section class="flex-1 flex items-center justify-center px-8 sm:px-16 py-12 bg-slate-50">
@@ -33,6 +34,16 @@
       <p class="text-base text-slate-500">進入考卷後，先在最上方填寫班級、座號、姓名</p>
     </div>
   </section>
+</div>
+
+<!-- ===== 離開頁面提醒 ===== -->
+<div id="leaveBox" class="hidden fixed inset-0 z-[62] bg-slate-900/80 flex items-center justify-center p-6">
+  <div class="bg-white rounded-2xl p-8 max-w-md text-center">
+    <div class="text-5xl mb-3">⚠️</div>
+    <p id="leaveMsg" class="text-xl font-bold text-rose-600"></p>
+    <p class="text-slate-500 mt-3">考試時請留在這個頁面。如果是電腦自動跳出視窗，請舉手告訴老師。</p>
+    <button onclick="$('leaveBox').classList.add('hidden')" class="mt-6 bg-orange-500 hover:bg-orange-600 text-white font-extrabold px-8 py-3 rounded-xl">繼續作答</button>
+  </div>
 </div>
 
 <!-- ===== 結束畫面 ===== -->
@@ -127,15 +138,15 @@
         <h2 class="text-sm font-bold text-slate-200">學生成績（統計依目前搜尋結果）</h2>
         <input id="t-filter" type="text" placeholder="搜尋班級、座號或姓名" class="bg-slate-950 border border-slate-800 text-xs text-white px-3 py-1.5 rounded-lg focus:outline-none focus:border-amber-500 w-44" oninput="teacherRender()">
       </div>
-      <p class="text-[11px] text-slate-500 mb-3">「答錯題目」用的是試卷題號（例如「是3」＝是非題第 3 題、「選12」＝選擇題第 12 題、「素1」＝素養題第 1 題），未作答也算答錯。學生以「班級＋座號」辨識。</p>
+      <p class="text-[11px] text-slate-500 mb-3">「答錯題目」用的是試卷題號（例如「是3」＝是非題第 3 題、「選12」＝選擇題第 12 題、「素1」＝素養題第 1 題），未作答也算答錯。學生畫面上的題號順序每人不同。學生以「班級＋座號」辨識。</p>
       <div class="overflow-x-auto max-h-[32rem] overflow-y-auto">
         <table class="w-full text-left text-xs text-slate-200">
           <thead class="bg-slate-950 text-slate-400 text-[11px] border-b border-slate-800 sticky top-0">
             <tr><th class="py-3 px-3">班級</th><th class="py-3 px-3">座號</th><th class="py-3 px-3">姓名</th>
               <th class="py-3 px-3 text-center">是非</th><th class="py-3 px-3 text-center">選擇</th><th class="py-3 px-3 text-center">素養</th><th class="py-3 px-3 text-center">總分</th>
-              <th class="py-3 px-3">交卷時間</th><th class="py-3 px-3">方式</th><th class="py-3 px-3">答錯題目</th></tr>
+              <th class="py-3 px-3">交卷時間</th><th class="py-3 px-3">方式</th><th class="py-3 px-3">離開頁面</th><th class="py-3 px-3">答錯題目</th></tr>
           </thead>
-          <tbody id="t-tbody" class="divide-y divide-slate-800/60"><tr><td colspan="10" class="py-12 text-center text-slate-500">請先輸入密碼解鎖</td></tr></tbody>
+          <tbody id="t-tbody" class="divide-y divide-slate-800/60"><tr><td colspan="11" class="py-12 text-center text-slate-500">請先輸入密碼解鎖</td></tr></tbody>
         </table>
       </div>
     </div>
@@ -387,7 +398,7 @@ const BANK = {
  },
  "lit": {
   "1": {
-   "q": "資料處理最後的目的是「解決問題」，小美今天想要利用 Google 工具完成「打掃教室的工作分配表」時，最終的結果應該是得到哪個檔案？",
+   "q": "開學第一週，一年三班的衛生股長小美接到導師交代的任務：「請在星期五放學前，完成打掃教室的工作分配表，讓每位同學都清楚知道自己要負責哪一個區域。」\n小美先上網搜尋其他班級的做法，再請同學填寫想負責的工作，蒐集到全班 28 位同學的志願。整理資料時，她發現有 9 位同學都想擦黑板，外掃區卻只有 2 人願意去，於是和同學討論、調整人數，最後才確定每個人的工作。\n資料處理最後的目的是「解決問題」。小美利用 Google 工具完成這項任務時，最終的結果應該是得到哪個檔案？",
    "o": [
     "使用 Google 搜尋工具下載的「掃除志願調查表」",
     "使用試算表製作的「教室與外掃區打掃人員表」",
@@ -396,7 +407,7 @@ const BANK = {
    ]
   },
   "2": {
-   "q": "在蒐集資料階段的工作中，除了在搜尋引擎中輸入正確的關鍵字外，更重要的是如何整理它們，下列哪種方法最[[不合適]]？",
+   "q": "社會課的分組報告主題是「臺灣的海洋廢棄物」，阿哲這一組要在兩週內完成一份簡報。組員們分頭用關鍵字搜尋，一個晚上就找到 15 篇網路文章、8 張照片和 3 部影片。\n到了討論時間，大家卻遇到麻煩：有人忘記照片是從哪個網站找到的，有人存了好幾篇內容重複的文章，不知道該留下哪一篇。老師提醒他們：「蒐集資料時，除了輸入正確的關鍵字，更重要的是如何整理它們，也要記得尊重別人的著作權。」\n根據老師的提醒，下列哪一種整理資料的方法最[[不合適]]？",
    "o": [
     "找到合適的圖文內容就全數複製貼上至 Google 文件當中",
     "將相關的網址列入 Google 試算表中分類",
@@ -405,7 +416,7 @@ const BANK = {
    ]
   },
   "3": {
-   "q": "在 Google 試算表中，製作圖表最終的目的是呈現「解決問題」的結果，下列何種呈現方式最合適？",
+   "q": "學生會想解決「營養午餐剩食太多」的問題，請小宇負責調查。小宇連續五天記錄全校各班的廚餘重量，輸入 Google 試算表後製作成圖表，發現星期三的廚餘明顯比其他日子多。他再查詢菜單並訪問同學，得知原因是那天的主菜不受歡迎。\n下星期，小宇要向學務主任和各班代表報告調查結果。報告時間只有五分鐘，他希望大家聽完之後，能一起決定改善的方法。\n製作圖表最終的目的是呈現「解決問題」的結果，小宇採用下列哪一種呈現方式最合適？",
    "o": [
     "將原始資料與圖表並列在簡報當中，顯示畫面資訊量豐富多元",
     "圖表單獨呈現最終的結論，實際原始資料不重要直接略過",
@@ -428,6 +439,47 @@ const QIDS = SECTIONS.flatMap(s => Object.keys(BANK[s.part]).map(n => ({ id: s.k
 const OPT = ['Ａ', 'Ｂ', 'Ｃ', 'Ｄ'], OPT_V = ['A', 'B', 'C', 'D'];
 const $ = id => document.getElementById(id);
 const escH = s => String(s == null ? '' : s).replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
+
+// ===== 防作弊（不需要時把 true 改成 false）=====
+const SHUFFLE = true;      // 每位學生的題目順序不同（依班級＋座號固定，重新整理或換電腦都一樣）
+const LEAVE_LOG = true;    // 記錄學生離開考試頁面的次數和時間
+const LEAVE_MIN_SEC = 3;   // 離開幾秒以上才算一次
+
+function orderFor(list) {
+  if (!SHUFFLE || !STU) return list;
+  let a = 2166136261;
+  for (const c of `${STU.className}|${STU.seatNo}|${list[0].sec.k}`) a = Math.imul(a ^ c.charCodeAt(0), 16777619);
+  const rnd = () => { a = (a + 0x6D2B79F5) | 0; let t = Math.imul(a ^ (a >>> 15), a | 1); t ^= t + Math.imul(t ^ (t >>> 7), t | 61); return ((t ^ (t >>> 14)) >>> 0) / 4294967296; };
+  const r = [...list];
+  for (let i = r.length - 1; i > 0; i--) { const j = Math.floor(rnd() * (i + 1)); [r[i], r[j]] = [r[j], r[i]]; }
+  return r;
+}
+// 這位學生看到的題目順序；no 是畫面上的題號，n 是試卷題號
+const myItems = () => SECTIONS.flatMap(sec => orderFor(QIDS.filter(x => x.sec === sec)).map((x, i) => ({ ...x, no: i + 1 })));
+
+const LOADED_AT = Date.now();
+let awayMuted = false;
+function checkAway() {
+  if (!LEAVE_LOG || awayMuted || !PAPER || !examActive()) return;
+  const away = document.hidden || !document.hasFocus();
+  if (away && !exam.awayAt) { exam.awayAt = Date.now(); saveExam(); }
+  else if (!away && exam.awayAt) endAway(Date.now(), true);
+}
+function endAway(until, warn) {
+  if (!exam.awayAt) return;
+  const sec = Math.round((until - exam.awayAt) / 1000);
+  exam.awayAt = 0;
+  if (sec >= LEAVE_MIN_SEC) {
+    exam.leaveN = (exam.leaveN || 0) + 1; exam.leaveSec = (exam.leaveSec || 0) + sec;
+    if (warn) { $('leaveMsg').innerText = `你離開了考試頁面 ${sec} 秒，這是第 ${exam.leaveN} 次，已經記錄給老師。`; $('leaveBox').classList.remove('hidden'); }
+  }
+  saveExam();
+}
+// 網頁自己的確認視窗不算離開
+function ask(msg) { awayMuted = true; const r = confirm(msg); if (exam) exam.awayAt = 0; awayMuted = false; return r; }
+document.addEventListener('visibilitychange', checkAway);
+window.addEventListener('blur', checkAway);
+window.addEventListener('focus', checkAway);
 
 const fmt = s => escH(s).replace(/\[\[(.+?)\]\]/g, '<u class="font-bold underline-offset-4">$1</u>')
   .replace(/\{圖(\d)\}/g, (_, n) => `<img src="${ICONS[n - 1]}" alt="圖示 ${n}" class="inline-block h-6 mx-1 align-middle bg-white rounded p-0.5">`);
@@ -455,8 +507,10 @@ function startClock(t) {
   clockTimer = setInterval(checkTime, 1000);
   checkTime();
 }
+let resuming = false;   // 重新整理後，等身分和答案載入完成再判斷時間，免得時間到時漏交已作答的題目
 function checkTime() {
-  if (!startAt || !examActive()) return;
+  checkAway();
+  if (!startAt || resuming || !examActive()) return;
   if (Date.now() - startAt >= LIMIT_MS) { clearInterval(clockTimer); clockTimer = null; timeUp(); }
 }
 const examKey = () => `exam34_${STU.className}_${STU.seatNo}`;
@@ -497,6 +551,7 @@ function resumeExam() {
   let w = null;
   try { w = JSON.parse(localStorage.getItem(WHO_KEY) || 'null'); } catch (e) {}
   if (!w || !w.className) return;
+  resuming = true;
   entered = true;
   let t = 0;
   try { t = Number(localStorage.getItem(START_KEY)) || 0; } catch (e) {}
@@ -558,6 +613,8 @@ async function confirmId(auto) {
   exam = saved && saved.ans ? saved : { ended: false, ans: {} };
   if (exam.start && !exam.ended && exam.start < startAt) startClock(exam.start);
   exam.start = exam.start || startAt;
+  if (!exam.ended) endAway(LOADED_AT, true);   // 關掉或跳到別的網頁再回來，也算離開
+  resuming = false;
   saveExam();
   try { localStorage.setItem(WHO_KEY, JSON.stringify(s)); } catch (e) {}
 
@@ -582,12 +639,12 @@ function choice(name, value, label, checked) {
 }
 
 function renderPaper() {
-  const a = exam.ans, NUM = ['一', '二', '三'];
+  const a = exam.ans, NUM = ['一', '二', '三'], items = myItems();
   $('paper').innerHTML = SECTIONS.map((sec, si) => {
-    const list = QIDS.filter(x => x.sec === sec), pt = PAPER.pts[sec.part];
-    const cards = list.map(({ id, n, q }) => `
+    const list = items.filter(x => x.sec === sec), pt = PAPER.pts[sec.part];
+    const cards = list.map(({ id, no, q }) => `
     <div id="q-${id}" class="bg-white rounded-2xl p-4 border-2 border-transparent shadow-sm">
-      <div class="flex gap-2"><b class="text-orange-600 shrink-0">${n}.</b><p class="leading-relaxed">${fmt(q.q || q)}</p></div>
+      <div class="flex gap-2"><b class="text-orange-600 shrink-0">${no}.</b><p class="leading-relaxed whitespace-pre-line">${fmt(q.q || q)}</p></div>
       ${q.o
         ? `<div class="mt-3 grid sm:grid-cols-2 gap-2 pl-6">${q.o.map((o, k) => choice(id, OPT_V[k], `(${OPT[k]}) ${fmt(o)}`, a[id] === OPT_V[k])).join('')}</div>`
         : `<div class="mt-3 flex gap-3 pl-6">${choice(id, 'O', '○ 對', a[id] === 'O')}${choice(id, 'X', '✕ 錯', a[id] === 'X')}</div>`}
@@ -612,7 +669,7 @@ function updateProgress() {
   $('progress').innerText = `已作答 ${n} / ${N}`;
   $('submitHint').innerText = n < N ? `還有 ${N - n} 題沒有作答` : '全部作答完畢，檢查後就可以交卷';
 }
-const unansweredList = () => QIDS.filter(x => !exam.ans[x.id]);
+const unansweredList = () => myItems().filter(x => !exam.ans[x.id]);
 
 // ---------- 交卷 ----------
 function finishEarly() {
@@ -620,8 +677,8 @@ function finishEarly() {
   if (!STU || !PAPER) { alert('請先在最上方確認身分，題目出現並作答後才能交卷。'); return; }
   const left = unansweredList();
   left.forEach(x => $('q-' + x.id).classList.add('border-rose-400'));
-  const msg = left.length ? `還有 ${left.length} 題沒有作答：\n${left.map(x => x.label).join('、')}\n\n（未作答的題目以 0 分計算）\n\n` : '';
-  if (!confirm(`${msg}確定要交卷嗎？交卷後就不能再修改答案。`)) {
+  const msg = left.length ? `還有 ${left.length} 題沒有作答：\n${left.map(x => `${x.sec.name} ${x.no}`).join('、')}\n\n（未作答的題目以 0 分計算）\n\n` : '';
+  if (!ask(`${msg}確定要交卷嗎？交卷後就不能再修改答案。`)) {
     if (left.length) $('q-' + left[0].id).scrollIntoView({ behavior: 'smooth', block: 'center' });
     return;
   }
@@ -642,6 +699,8 @@ const sleep = ms => new Promise(r => setTimeout(r, ms));
 async function submitPaper(reason, retry) {
   if (busy) return;
   busy = true;
+  endAway(Date.now(), false);
+  $('leaveBox').classList.add('hidden');
   exam.ended = true; exam.endReason = reason; saveExam();   // 先鎖住，不能再改答案
   document.querySelectorAll('#paper input').forEach(x => x.disabled = true);
   showEnd(reason, false, '正在交卷，請稍候…');
@@ -650,7 +709,7 @@ async function submitPaper(reason, retry) {
   let ok = false, err = '';
   for (let k = 0; k < 3 && !ok; k++) {
     try {
-      const out = await post({ ...STU, action: 'submit', answers: ans, reason });
+      const out = await post({ ...STU, action: 'submit', answers: ans, reason, leaveN: exam.leaveN || 0, leaveSec: exam.leaveSec || 0 });
       if (out && out.ok) ok = true;
       else if (out && out.done) ok = true;   // 伺服器說已經交過了
       else { err = (out && out.error) || '伺服器沒有回應'; await sleep(1500); }
@@ -741,8 +800,9 @@ function teacherRender() {
       <td class="py-2.5 px-3 text-center font-black text-base ${color}">${t}</td>
       <td class="py-2.5 px-3 text-slate-500 font-mono text-[11px] whitespace-nowrap">${tFmtTime(r.timestamp)}</td>
       <td class="py-2.5 px-3 text-slate-400 whitespace-nowrap">${escH(r.reason)}</td>
+      <td class="py-2.5 px-3 whitespace-nowrap ${Number(r.leaveN) ? 'text-rose-400 font-bold' : 'text-slate-500'}">${Number(r.leaveN) ? `${Number(r.leaveN)} 次／${Number(r.leaveSec)} 秒` : '—'}</td>
       <td class="py-2.5 px-3 text-slate-400">${escH(r.wrong) || '—'}</td></tr>`;
-  }).join('') : `<tr><td colspan="10" class="py-10 text-center text-slate-500">${tRows.length ? '沒有符合的學生' : '尚無學生交卷紀錄...'}</td></tr>`;
+  }).join('') : `<tr><td colspan="11" class="py-10 text-center text-slate-500">${tRows.length ? '沒有符合的學生' : '尚無學生交卷紀錄...'}</td></tr>`;
 
   // 題目分析：從作答明細（T3:O:1,M5:B:0,...）統計每題答對率
   const stat = {};
