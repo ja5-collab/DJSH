@@ -16,13 +16,13 @@
   <section class="lg:w-1/2 bg-gradient-to-br from-orange-500 to-amber-500 text-white flex flex-col justify-center px-8 sm:px-16 py-12">
     <div class="text-6xl mb-6">📝</div>
     <h1 class="text-4xl sm:text-5xl font-black tracking-wide leading-tight">大橋國中一年級<br>資訊科技第三次實作評量</h1>
-    <p class="text-xl mt-3 text-orange-50">資料搜尋與 Google 工具（是非題、選擇題）</p>
+    <p class="text-xl mt-3 text-orange-50">資料搜尋與 Google 工具（是非題、選擇題、素養題）</p>
     <div class="mt-10 grid grid-cols-2 gap-4 max-w-sm">
-      <div class="bg-white/15 rounded-2xl p-5"><div class="text-sm text-orange-50">題數</div><div class="text-3xl font-black">40 題</div></div>
+      <div class="bg-white/15 rounded-2xl p-5"><div class="text-sm text-orange-50">題數</div><div class="text-3xl font-black">34 題</div></div>
       <div class="bg-white/15 rounded-2xl p-5"><div class="text-sm text-orange-50">滿分</div><div class="text-3xl font-black">100 分</div></div>
     </div>
     <ul class="mt-8 space-y-3 text-lg">
-      <li>🎲 每位同學的題目由題庫隨機抽出，和旁邊同學不一樣</li>
+      <li>📋 是非題 8 題、選擇題 23 題、素養題 3 題</li>
       <li>🔒 只能交卷一次，交卷後就無法修改</li>
       <li>⏰ 作答時間 <span id="lblMin">30</span> 分鐘，時間到會自動交卷</li>
     </ul>
@@ -57,7 +57,7 @@
       <p id="who" class="text-xs text-orange-100"></p>
     </div>
     <div class="flex items-center gap-3">
-      <span id="progress" class="hidden text-sm font-bold bg-white/15 px-3 py-1.5 rounded-xl">已作答 0 / 40</span>
+      <span id="progress" class="hidden text-sm font-bold bg-white/15 px-3 py-1.5 rounded-xl">已作答 0 / 34</span>
       <button id="endBtn" onclick="finishEarly()" class="bg-white/20 hover:bg-white/30 text-white text-sm font-bold px-4 py-2 rounded-xl">交卷</button>
     </div>
   </div>
@@ -127,15 +127,15 @@
         <h2 class="text-sm font-bold text-slate-200">學生成績（統計依目前搜尋結果）</h2>
         <input id="t-filter" type="text" placeholder="搜尋班級、座號或姓名" class="bg-slate-950 border border-slate-800 text-xs text-white px-3 py-1.5 rounded-lg focus:outline-none focus:border-amber-500 w-44" oninput="teacherRender()">
       </div>
-      <p class="text-[11px] text-slate-500 mb-3">「答錯題目」用的是原卷題號（例如「是3」＝是非題第 3 題、「選12」＝選擇題第 12 題），未作答也算答錯。學生以「班級＋座號」辨識。</p>
+      <p class="text-[11px] text-slate-500 mb-3">「答錯題目」用的是試卷題號（例如「是3」＝是非題第 3 題、「選12」＝選擇題第 12 題、「素1」＝素養題第 1 題），未作答也算答錯。學生以「班級＋座號」辨識。</p>
       <div class="overflow-x-auto max-h-[32rem] overflow-y-auto">
         <table class="w-full text-left text-xs text-slate-200">
           <thead class="bg-slate-950 text-slate-400 text-[11px] border-b border-slate-800 sticky top-0">
             <tr><th class="py-3 px-3">班級</th><th class="py-3 px-3">座號</th><th class="py-3 px-3">姓名</th>
-              <th class="py-3 px-3 text-center">是非</th><th class="py-3 px-3 text-center">選擇</th><th class="py-3 px-3 text-center">總分</th>
+              <th class="py-3 px-3 text-center">是非</th><th class="py-3 px-3 text-center">選擇</th><th class="py-3 px-3 text-center">素養</th><th class="py-3 px-3 text-center">總分</th>
               <th class="py-3 px-3">交卷時間</th><th class="py-3 px-3">方式</th><th class="py-3 px-3">答錯題目</th></tr>
           </thead>
-          <tbody id="t-tbody" class="divide-y divide-slate-800/60"><tr><td colspan="9" class="py-12 text-center text-slate-500">請先輸入密碼解鎖</td></tr></tbody>
+          <tbody id="t-tbody" class="divide-y divide-slate-800/60"><tr><td colspan="10" class="py-12 text-center text-slate-500">請先輸入密碼解鎖</td></tr></tbody>
         </table>
       </div>
     </div>
@@ -150,7 +150,7 @@
       <div class="overflow-x-auto max-h-[32rem] overflow-y-auto">
         <table class="w-full text-left text-xs text-slate-200">
           <thead class="bg-slate-950 text-slate-400 text-[11px] border-b border-slate-800 sticky top-0">
-            <tr><th class="py-3 px-3 whitespace-nowrap">題號</th><th class="py-3 px-3 text-center whitespace-nowrap">答案</th><th class="py-3 px-3 text-center whitespace-nowrap">抽到人數</th><th class="py-3 px-3 whitespace-nowrap w-40">答對率</th><th class="py-3 px-3">題目</th></tr>
+            <tr><th class="py-3 px-3 whitespace-nowrap">題號</th><th class="py-3 px-3 text-center whitespace-nowrap">答案</th><th class="py-3 px-3 text-center whitespace-nowrap">作答人數</th><th class="py-3 px-3 whitespace-nowrap w-40">答對率</th><th class="py-3 px-3">題目</th></tr>
           </thead>
           <tbody id="t-items" class="divide-y divide-slate-800/60"></tbody>
         </table>
@@ -161,245 +161,59 @@
 
 <script>
 const SHEET_API_URL = "https://script.google.com/macros/s/AKfycbyYdl_lnUt25QtjApGbl9TAZA9KDDAAe9ioTnH78x6R5v2V3HhmWGrudiTtqgqT6EWR/exec";
-const ASSIGN = 'quiz40';   // 這份考卷的代號（要和 Apps Script 一致）
+const ASSIGN = 'exam34';   // 這份考卷的代號（要和 Apps Script 一致）
 
-// ===== 題庫（只有題目，沒有答案；答案只存在 Apps Script 裡）=====
-// tf：是非題，key 是原卷題號；mc：選擇題，q 題目、o 四個選項
-// 已拿掉答案有疑義的題目：是非 16、選擇 19（Apps Script 的 EXCLUDE_TF／EXCLUDE_MC 也要一致）
+// ===== 題目（只有題目，沒有答案；答案只存在 Apps Script 裡）=====
+// tf：是非題；mc：選擇題；lit：素養題。題號＝試卷題號。[[文字]] 會加底線，{圖1}～{圖4} 是選擇 20 的圖示
 const BANK = {
  "tf": {
-  "1": "利用 Google 搜尋的圖片功能選項，只要輸入關鍵字就能找到符合的圖片。",
-  "2": "在 Google 工具家族中，包含 Google 簡報這個工具。",
-  "3": "翰翰要將自己架設的網站在搜尋結果排名提前，最快的方法是多找朋友點閱。",
-  "4": "資料的分析及處理，需要運用適當的工具，而目前的工具是機器，人力是無法達到的。",
-  "5": "若要搜尋透明背景的圖片，只需要在搜尋中的「工具」中，選擇透明背景即可。",
-  "6": "資料的形式有很多種，所有的資料都是有意義的資訊，不需要經過處理。",
-  "7": "數字資料不需透過蒐集、整理及分析，也能顯示其意義。",
-  "8": "資料的形式有很多種，而大部分的資料需要經過適當的處理才能展現出具有意義的資訊。",
-  "9": "如果想搜尋海洋垃圾污染，並且不想被拆字搜尋，在關鍵字前後加上英文引號，也就是輸入“海洋垃圾汙染”即可。",
-  "10": "如果要將搜尋結果限制在某個網站，只要在網站名稱前方加上 site:即可。",
-  "11": "在平時生活有很多的網路資料搜尋引擎，例如：Google，而以 Google 為例，搜尋方式只能使用文字，而不能使用圖片。",
-  "12": "數值資料可以運用現有的軟體工具來處理分析。",
-  "13": "若是在關鍵字搜尋時，輸入「恐龍 -暴龍」，就只會出現暴龍的相關資料。",
-  "14": "執行資料搜尋之後，還能在搜尋欄位下點選「工具」，使用其中更多的選擇項目，篩選更多符合需求的資料。",
-  "15": "若想同時找「生科、資訊、手作」等關鍵字的資料，只需要在輸入關鍵字時，各單詞中間空格即可。",
-  "17": "在搜尋引擎中輸入關鍵字可以快速找到相關資料。",
-  "18": "在 Google 試算表中，計算乘法的符號為×。",
-  "19": "利用 Google 搜尋某家餐廳，可以搜尋到網頁、新聞等，卻無法搜尋到地圖。",
-  "20": "Google 試算表中，輸入的文字無法改變顏色。",
-  "21": "想要發表分組讀書心得的成果報告，可以使用 Google 簡報。",
-  "22": "在 Google 試算表中，要在儲存格輸入公式，必須在該公式之前加上「＝」號。",
-  "23": "小娟有寫日記的習慣，之前都是手寫在日記本上，經過學習後，未來可以使用 Google 工具家族中的 Google 文件來寫日記並儲存於電腦中。",
-  "24": "Google 工具家族包含 Google 試算表。",
-  "25": "利用 Google 搜尋資料時可以使用進階搜尋功能，或加入邏輯運算符號限制搜尋範圍。",
-  "26": "小明要將自己架設的網站在搜尋結果排名提前，最快的方法是多找朋友點閱。",
-  "27": "在搜尋引擎中，關鍵字打得越多越好，因為這樣才夠詳細，反正也不會有字數的限制。",
-  "28": "資料通常以文字、數字、圖形、影音來表現，又圖形是最常見的資料形式。",
-  "29": "利用 Google 圖片網站，只要輸入關鍵字就可以找到符合關鍵字的圖片。",
-  "30": "數字資料需透過蒐集、整理及分析，才能顯示其意義。",
-  "31": "在 Google 使用關鍵字「filetype」搜尋網路上的特定檔案格式，可以找到.exe 類型的檔案。",
-  "32": "在平時的生活日常，常使用到網路，而我們做為搜尋網路的使用者，不需要擔心這些資料會被留下來。"
+  "1": "在平時的生活日常，常使用到網路，而我們做為搜尋網路的使用者，不需要擔心這些資料會被留下來。",
+  "2": "數字資料需透過蒐集、整理及分析，才能顯示其意義。",
+  "3": "在搜尋引擎中，關鍵字打得越多越好，因為這樣才夠詳細，反正也不會有字數的限制。",
+  "4": "小明要將自己架設的網站在搜尋結果排名提前，最快的方法是多找朋友點閱。",
+  "5": "資料通常以文字、數字、圖形、影音來表現，又圖形是最常見的資料形式。",
+  "6": "資料通常以文字、數字、圖形、影音來表現，又文字是最常見的資料形式。",
+  "7": "利用 Google 搜尋資料時可以使用進階搜尋功能，或加入邏輯運算符號限制搜尋範圍。",
+  "8": "在搜尋引擎中，如果輸入「綠色*」，你所得到的結果將會是以「綠色」作為開頭的項目，例如：綠色建築、綠色能源、綠色服裝…等。"
  },
  "mc": {
   "1": {
-   "q": "Google 文件的工具列中，「100％」的功能為何？",
+   "q": "在 Google 文件中，當我們編輯到一頁的中間，因版面需要底下留白而換頁時，我們可以插入哪種符號？",
    "o": [
-    "縮放文件的顯示大小",
-    "調整字級",
-    "將數據以百分比呈現",
-    "復原到前一次狀態"
+    "分欄符號",
+    "分頁符號",
+    "分節符號",
+    "頁碼"
    ]
   },
   "2": {
-   "q": "下列哪一種 Google 工具最適合用來計算家庭日常收支？",
+   "q": "阿康在製作閱讀心得報告，想要在上臺報告時，呈現每個主題的圖文重點，讓閱讀者可以更瞭解報告的全貌，那阿康應該使用哪一個工具呢？",
    "o": [
-    "Google 試算表",
-    "Google 搜尋",
-    "Google 文件",
-    "Google Meet"
+    "簡報",
+    "試算表",
+    "搜尋",
+    "電子信箱"
    ]
   },
   "3": {
-   "q": "若要用手機搜尋日本的櫻花，並且其他地區的資料都不想看到，請問是否有可能達成目的，若可以達成，應該要怎麼輸入？",
+   "q": "以 Google 搜尋引擎為例，使用下列字串搜尋，哪一種搜尋結果的項目數最少？",
    "o": [
-    "可以，使用「“ ”」這個符號",
-    "可以，可以使用「（ ）」這個符號",
-    "沒辦法，因為是手機版，只能自行略過",
-    "沒辦法，因為搜尋引擎沒有這項功能"
+    "統測 學測",
+    "統測 OR 學測",
+    "統測-學測",
+    "“統測 學測”"
    ]
   },
   "4": {
-   "q": "若阿天用 Google 搜尋時，鍵入的關鍵字是「旅遊勝地 -美國」，請問出現的會是下列哪些資料？",
+   "q": "如果斌斌想找資訊科技的相關資料，而且資料的顯示希望是四個字都連在一起，而不是顯示出只有關科技的資料，請問你會怎麼幫助斌斌？",
    "o": [
-    "所有的旅遊勝地資料，包含美國",
-    "同時出現兩種資料，美國及旅遊勝地",
-    "不會有美國旅遊勝地的資料",
-    "只有美國的旅遊勝地，不會出現其他地區的資料"
+    "要他自己略過不想要的資料",
+    "要他使用「-」的搜尋技巧",
+    "要他使用「‘ ’」的搜尋技巧",
+    "要他使用「“ ”」的搜尋技巧"
    ]
   },
   "5": {
-   "q": "同時要在 Google 找電腦、CPU、SSD 這三個關鍵字，可以使用下列哪一種搜尋技巧？",
-   "o": [
-    "輸入「電腦/CPU/SSD」",
-    "輸入「電腦*CPU*SSD」",
-    "輸入「電腦 CPU SSD」",
-    "輸入「電腦-CPU-SSD」"
-   ]
-  },
-  "6": {
-   "q": "資料通常以文字、數字、圖形、影音的形式來呈現，請問最常看見的是下列哪一種資料形式？",
-   "o": [
-    "文字",
-    "數字",
-    "圖形",
-    "影音"
-   ]
-  },
-  "7": {
-   "q": "下列何者不屬於搜尋引擎？",
-   "o": [
-    "Google",
-    "Bing",
-    "Yahoo!",
-    "Discovery"
-   ]
-  },
-  "8": {
-   "q": "一群原始的文字、數字或符號，經過處理後得到真正有意義的結果，稱為？",
-   "o": [
-    "資料",
-    "檔案",
-    "資訊",
-    "紀錄"
-   ]
-  },
-  "9": {
-   "q": "若是想在使用 Google 搜尋引擎時，顯示出搜尋出的資料數目，應該要使用下列哪一種搜尋技巧？",
-   "o": [
-    "在關鍵字前加上「amount:」",
-    "在關鍵字後面加上「amount」",
-    "在關鍵字後面加上「/amount」",
-    "不用做什麼，搜尋引擎就會顯示出來"
-   ]
-  },
-  "10": {
-   "q": "天天以白色的慢跑鞋做為關鍵字在搜尋引擎中搜尋之後，會顯示出白色的慢跑鞋或是慢跑鞋的資料，其中多了不是白色的慢跑鞋的資料，請問他可以使用下列哪一種搜尋技巧，讓資料只顯示「白色的慢跑鞋」？",
-   "o": [
-    "（白色的）慢跑鞋",
-    "“白色的慢跑鞋”",
-    "‘白色的慢跑鞋’",
-    "只要白色的慢跑鞋"
-   ]
-  },
-  "11": {
-   "q": "將資料根據特定目的來整理，總結出含有某種意義的情報或知識，稱為？",
-   "o": [
-    "資料",
-    "資訊",
-    "資料處理",
-    "數位化"
-   ]
-  },
-  "12": {
-   "q": "在 Google 試算表中，哪一項功能可以用來計算所有投入的成本？",
-   "o": [
-    "函式",
-    "變式",
-    "常數",
-    "亂數"
-   ]
-  },
-  "13": {
-   "q": "在 Google 試算表中，B4 儲存格的數值為 20，C4 儲存格的數值為 10，則在需要計算的儲存格中輸入「＝B4 * C4」，可以得到哪個答案？",
-   "o": [
-    "30",
-    "2",
-    "100",
-    "200"
-   ]
-  },
-  "14": {
-   "q": "想要將園遊會的成果以圖文整合的投影片方式呈現，可利用 Google 工具家族中的哪種工具？",
-   "o": [
-    "Google 日曆",
-    "Google 搜尋",
-    "Google 簡報",
-    "Google 試算表"
-   ]
-  },
-  "15": {
-   "q": "下列有關 Google 搜尋的敘述，何者錯誤？",
-   "o": [
-    "輸入關鍵字可以快速找到相關資料",
-    "可以搜尋到餐廳的地址",
-    "無法搜尋新聞內容",
-    "可以搜尋圖片或照片"
-   ]
-  },
-  "16": {
-   "q": "Google 試算表最適用於哪一項工作？",
-   "o": [
-    "文字紀錄",
-    "影像處理",
-    "資料統計",
-    "簡報製作"
-   ]
-  },
-  "17": {
-   "q": "Google 試算表中，需要計算的儲存格中，計算公式要先以哪個符號開始？",
-   "o": [
-    "％",
-    "＆",
-    "＝",
-    "："
-   ]
-  },
-  "18": {
-   "q": "在 Google 文件中，下列敘述何者正確？",
-   "o": [
-    "字體大小可以調整",
-    "文字顏色有 4 種可以選擇",
-    "中文無法靠左對齊",
-    "無法插入圖片"
-   ]
-  },
-  "20": {
-   "q": "若小翰想要更準確地搜尋 2015 年到 2020 年期間人工智慧的相關資訊，請問他應該要使用下列哪一種搜尋技巧？",
-   "o": [
-    "人工智慧 2015～2019",
-    "人工智慧 2015..2020",
-    "人工智慧 2015-2020",
-    "人工智慧 [2015 2020]"
-   ]
-  },
-  "21": {
-   "q": "若小名在搜尋引擎中輸入「美食 OR臺灣」，請問會顯示出下列哪些資料？",
-   "o": [
-    "同一份資料裡一定包含美食及臺灣這兩個關鍵字",
-    "只會搜尋到有關美食或有關臺灣的資料",
-    "只會搜尋到有關美食的資料",
-    "只會搜尋到有關臺灣的資料"
-   ]
-  },
-  "22": {
-   "q": "請問奇奇在 Google 搜尋引擎上輸入「AI site:tw」會出現下列哪一種資料？",
-   "o": [
-    "查詢結果會出現 AI 在臺灣網域的資料",
-    "查詢結果會出現 AI 在臺灣網域的資料，並且都是繁體中文",
-    "查詢結果會出現 AI 的所有繁體中文資料",
-    "會顯示所有有 AI 資料的網頁"
-   ]
-  },
-  "23": {
-   "q": "偉鑫想安排一趟環島的小吃之旅，但是路途中不會經過花蓮及臺東，所以上網搜尋的時候不想看見這兩個地點的資料，請問他可以使用下列哪一種搜尋技巧，讓搜尋更精確？",
-   "o": [
-    "人氣小吃-花蓮市-臺東市",
-    "人氣小吃扣掉花蓮市及臺東市",
-    "人氣小吃*-花蓮市-臺東市*",
-    "人氣小吃 -花蓮市 -臺東市"
-   ]
-  },
-  "24": {
    "q": "若想搜尋在某段區間內的資料，請問應該要在兩個時間中間加上下列哪一種符號？",
    "o": [
     "..",
@@ -408,7 +222,16 @@ const BANK = {
     "*"
    ]
   },
-  "25": {
+  "6": {
+   "q": "下列哪一個 Google 運算子用來搜尋特定網站的資料？",
+   "o": [
+    "site:",
+    "inurl:",
+    "link:",
+    "location:"
+   ]
+  },
+  "7": {
    "q": "欲用 Google 網站搜尋台灣教育機構網域（edu.tw）中，有關教育雲的網頁，請問下列何項查詢字串最適合？",
    "o": [
     "教育雲 site:edu.tw",
@@ -417,21 +240,197 @@ const BANK = {
     "www:edu.tw 教育雲"
    ]
   },
-  "26": {
-   "q": "下列哪一個 Google 運算子用來搜尋特定網站的資料？",
+  "8": {
+   "q": "若只想要搜尋人工智慧或者是演算法中的其中一個，請問應該使用下列哪一種搜尋技巧？",
    "o": [
-    "site:",
-    "inurl:",
-    "link:",
-    "location:"
+    "人工智慧 OR 演算法",
+    "人工智慧 -演算法",
+    "人工智慧（演算法）",
+    "人工智慧 or 演算法"
+   ]
+  },
+  "9": {
+   "q": "若小翰想要更準確地搜尋 2015 年到 2020 年期間人工智慧的相關資訊，請問他應該要使用下列哪一種搜尋技巧？",
+   "o": [
+    "人工智慧 2015～2019",
+    "人工智慧 2015..2020",
+    "人工智慧 2015-2020",
+    "人工智慧 [2015 2020]"
+   ]
+  },
+  "10": {
+   "q": "偉鑫想安排一趟環島的小吃之旅，但是路途中不會經過花蓮及臺東，所以上網搜尋的時候不想看見這兩個地點的資料，請問他可以使用下列哪一種搜尋技巧，讓搜尋更精確？",
+   "o": [
+    "人氣小吃-花蓮市-臺東市",
+    "人氣小吃扣掉花蓮市及臺東市",
+    "人氣小吃*-花蓮市-臺東市*",
+    "人氣小吃 -花蓮市 -臺東市"
+   ]
+  },
+  "11": {
+   "q": "若我們想要在 Google 搜尋引擎中，找到內容含有「國中會考考古題」但又不想要含有「解答」的 pdf 格式文件，下列哪一個搜尋字串最能符合需求？",
+   "o": [
+    "（國中會考考古題－解答）in:pdf",
+    "國中會考考古題-解答 filetype:pdf",
+    "國中會考考古題 NO 解答 filein:pdf",
+    "國中會考考古題 without：解答 typein:pdf"
+   ]
+  },
+  "12": {
+   "q": "在 Google 搜尋引擎，欲搜尋關鍵字欄位中進行下列哪一種資料輸入，可以在 aa.com 網站中搜尋到內容有「BB」但排除「CC」及「DD」的網頁？",
+   "o": [
+    "BB-CC DD site:aa.com",
+    "BB-CC-DD site:aa.com",
+    "BB-CC DD http:aa.com",
+    "BB-CC-DD http:aa.com"
+   ]
+  },
+  "13": {
+   "q": "大聰想要在 Google 搜尋引擎上找「scratch.mit.edu」的網站中，2020.05.20 之後的資料，請問他可以使用下列哪一種搜尋技巧？",
+   "o": [
+    "輸入「site: scratch.mit.edu after:2020-05-20」",
+    "輸入「after:2020-05-20 site: scratch.mit.edu」",
+    "輸入「after:2020-05-20/scratch.mit.edu」",
+    "沒辦法，只能自己慢慢篩選資料"
+   ]
+  },
+  "14": {
+   "q": "若小名在搜尋引擎中輸入「美食 OR臺灣」，請問會顯示出下列哪些資料？",
+   "o": [
+    "同一份資料裡一定包含美食及臺灣這兩個關鍵字",
+    "只會搜尋到有關美食或有關臺灣的資料",
+    "只會搜尋到有關美食的資料",
+    "只會搜尋到有關臺灣的資料"
+   ]
+  },
+  "15": {
+   "q": "請問在 Google 搜尋引擎查找資料的時候，想要去除某部分的資訊，我們可以使用下列哪一種搜尋技巧？",
+   "o": [
+    "/",
+    "-",
+    "*",
+    "_"
+   ]
+  },
+  "16": {
+   "q": "下列有關資料搜尋的敘述何者[[錯誤]]？",
+   "o": [
+    "Google Map 可以建議行車路線",
+    "維基百科提供知識搜尋的服務",
+    "搜尋網路中的檔案必須透過檔案伺服器來完成",
+    "在搜尋引擎中輸入關鍵字可以快速找到相關資料"
+   ]
+  },
+  "17": {
+   "q": "請問奇奇在 Google 搜尋引擎上輸入「AI site:tw」會出現下列哪一種資料？",
+   "o": [
+    "查詢結果會出現 AI 在臺灣網域的資料",
+    "查詢結果會出現 AI 在臺灣網域的資料，並且都是繁體中文",
+    "查詢結果會出現 AI 的所有繁體中文資料",
+    "會顯示所有有 AI 資料的網頁"
+   ]
+  },
+  "18": {
+   "q": "住在美國的阿天想在線上虛擬環遊世界，使用 Google 搜尋找尋旅遊勝地時，鍵入的關鍵字是「旅遊勝地-美國」，請問出現的會是下列哪個資料？",
+   "o": [
+    "所有的旅遊勝地資料，包含美國",
+    "同時出現兩種資料，美國及旅遊勝地",
+    "排除了美國的旅遊勝地資料",
+    "只有美國的旅遊勝地，不會出現其他地區的資料"
+   ]
+  },
+  "19": {
+   "q": "在試算表中，若要呈現各項目在總數中所占的比例（如調查到校前有吃早餐的學生比例），最適合用哪一個類型的圖表表現？",
+   "o": [
+    "柱狀圖",
+    "圓餅圖",
+    "折線圖",
+    "泡泡圖"
+   ]
+  },
+  "20": {
+   "q": "在製作家政作業的食譜介紹簡報時，我們會使用到 Google 簡報的工具，下列哪項功能和圖案[[不相符]]？",
+   "o": [
+    "找到適合的網站，把網址連結複製後，可以按下{圖1}插入連結",
+    "找到美味的食譜圖案想加入簡報，可以按下{圖2}插入圖片",
+    "在食譜圖案旁邊加上說明文字時，可以按{圖3}新增文字方塊",
+    "想把文字的顏色改成紅色，可以按下{圖4}調整文字顏色"
+   ]
+  },
+  "21": {
+   "q": "有天阿明看到燕燕在 Google 中搜尋「“scratch.mit.edu” -site: scratch.mit.edu」，請問燕燕想要搜尋下列哪一種資料？",
+   "o": [
+    "燕燕這樣輸入錯誤，找不出什麼特別的資料",
+    "搜尋 scratch.mit.edu 被點閱的次數",
+    "搜尋與 scratch.mit.edu 性質相符的其他網站",
+    "查看 scratch.mit.edu 這個網站的連結被分享到哪些站外的網站中"
+   ]
+  },
+  "22": {
+   "q": "在搜尋時，輸入「related:www.google.com」，會出現下列哪一種資料？",
+   "o": [
+    "與 Google 性質相近的搜尋引擎，例如：Yahoo",
+    "有關 Google 的介紹資料",
+    "出現「www.google.com」這個網址內的所有資料",
+    "內文中出現「www.google.com」的資料"
+   ]
+  },
+  "23": {
+   "q": "銘悅想要用 Google 搜尋有關環境保育的 PowerPoint，請問他可以使用下列哪一種搜尋技巧？",
+   "o": [
+    "輸入「環境保育 site:ppt」",
+    "輸入「環境保育 Site:ppt」",
+    "輸入「環境保育 file:ppt」",
+    "輸入「環境保育 filetype:ppt」"
+   ]
+  }
+ },
+ "lit": {
+  "1": {
+   "q": "資料處理最後的目的是「解決問題」，小美今天想要利用 Google 工具完成「打掃教室的工作分配表」時，最終的結果應該是得到哪個檔案？",
+   "o": [
+    "使用 Google 搜尋工具下載的「掃除志願調查表」",
+    "使用試算表製作的「教室與外掃區打掃人員表」",
+    "使用簡報製作的「打掃教學步驟動畫」",
+    "使用文件製作的「班級打掃檢討報告」"
+   ]
+  },
+  "2": {
+   "q": "在蒐集資料階段的工作中，除了在搜尋引擎中輸入正確的關鍵字外，更重要的是如何整理它們，下列哪種方法最[[不合適]]？",
+   "o": [
+    "找到合適的圖文內容就全數複製貼上至 Google 文件當中",
+    "將相關的網址列入 Google 試算表中分類",
+    "將搜尋到的相關影片插入 Google 簡報中，並標示來源網址",
+    "找到的圖片不直接複製，而是將來源網站及圖片網址利用 Google 文件儲存，在編輯時參考製作"
+   ]
+  },
+  "3": {
+   "q": "在 Google 試算表中，製作圖表最終的目的是呈現「解決問題」的結果，下列何種呈現方式最合適？",
+   "o": [
+    "將原始資料與圖表並列在簡報當中，顯示畫面資訊量豐富多元",
+    "圖表單獨呈現最終的結論，實際原始資料不重要直接略過",
+    "將圖表建立的目的與待解決的問題作聯結，清楚交待結論",
+    "對於「結果」是什麼再三強調，但中間的過程可以不用太多交代，因為重點才是大家想要知道的"
    ]
   }
  }
 };
+const LIT_INTRO = "「提供資訊」是一個很複雜的歷程，會透過一連串大量資料處理與經歷重要的轉化工程，並透過最重要的分析與報告，將最後「解決問題」的結果用最有效的方式呈現，關於我們利用本章節的「Google 工具家族」達成「解決問題」的最終目標，請回答下列問題。";
+const ICONS = ["data:image/png;base64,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", "data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAAFgAAABNCAIAAACt7DRLAAAAAXNSR0IArs4c6QAAAARnQU1BAACxjwv8YQUAAAAJcEhZcwAAIdUAACHVAQSctJ0AAAUiSURBVHhe7Zv9T1NXGMf3n0wtWF5aQAFliBMIdhlsKBRUnKMrzP3gbAtuvE4FGWQJ8mKGLBOYmSxsCZDqQrLWxGlgiQE3XUTRDEyAYsSCLIGWvtACO6MP3entfQMz7m1zvvn8Qs9zzj33U3p6z237xirJWogICBEBISIgRASEiIAQERC+IiwWy9DQvdbLrRqN9tSp0+JHo9Fdu9b54MGfDocTzoE1vES8mptTq9RRkTLJm9sCiJDtO2LkUeXllQsLFjgT5nCLGJ+YUBx8h3KMwCJHmfvypRnOhyEcIubm/s47eowybiBSVFRsdzjgrOjCIeKm8Wb4Till0EAkNmbX/T/uw1nRhUNEZeVZyoiHMg9XVJwVP0mJSZSZt7d3wFnRhUNEbs4RfKysw1lWqxXaxJ0XL6b379uPT16nOwNtdOEQkfn+IXys4qLipaUlaBN3FhdteceO45MnIgAiAiAiACICICIAIgIgIgAiAiAiACICICIAIgIgIgAiAiAiACICICIAIgIgIgAiAghgEU7nksWyyZvmQSWip7vns8/LnE5en+JSEjwi3G63Ik2xUxKi19+AhzaSIBGxvLxcU1PnOWhmxnszM7PQwDtBImJw6HdpSKjnoFJJyHdXv4cG3gkGETab/ZOPT+LHlUdEmqaeQzO/BIOIXwzGSGkYflxEgbrAbrdDBY+IS8Tdu4NTzzf2TM7PL/h/kI2QhUcYjUYo4hERibDZbCnJKaVl5fA3j6B3iurqC/gRcZTZOVDHI2IR4XK5SkvLPb1u3+lfWVmBBtY8fDicEL/Hezh/Wr+5wnMosYjoH/gtbH3Zz87Knub6CpMnWq3OeyxaomXykZGnUM0aUYhAL4qPVGpvL/T+19n5A7QxBD3P+ht93i4slJeWoX836MYcUYjQ63+O8F32kxL3mUxsq6bJNJWWmoZ3YSJGFjU4eA+6MUd4EehVsCs6Bu/loaj4DLpehCK/tHzdErpDQunCREpyKuc/hcAiHA5H1fkqvIsXdGlgMNC//01OmhIT3qLUs9PScplFK4rAIp48eRq3OxbvgqPKV7ncbihdD1od1OpCSiUnyW8fmJiYhCHoIqQItF/Oz1fh9f50df0E1WtBFnq6eyk1PKmqqoZR6CKkiO5ePV5MS8i27ePjE9Dh3+vI+VxlLqWGJ2io23cGYCC/CCYCvc4PJPl8r5GJioov0FLi6dXW1k5p3RDKbCXTDl0wEc3Nl9BThBczIQuPfPx4BHUZHX2GLjEorRsCbdW7un70TIASYUT8NToWI4/CK9lBu4bZ2VenP9VQHt8EaSmpZvMMzAOLACLQGpn+bjpexgf0ThEZFk55cHOUlNLs67ZaBFr2u7t7pRLYVghCeKj01q1fYULr2WoRaFuRkZ6B1whCgbrQ4Xuze6tF1F9sxAsE5Pp1n5vdWyrCbDbXfVVffeFLMdDQdMlu/+83OgIsluIMEQH5f0XotDpn4Ig4esTnZ3mvJeLEBx/iYykOKqaned10EzzDw4/iY+PwyZeUsN1G5hBRU1OLj4WIlsmVylzxQ5k2uvzv6LgKZ0UXDhH9AwMB9wNgWhL27H20tsFhCocIq9V6stDn07cApba2zuWi3hPCwyECBe2OjuedoIwbWGi1uvmFBTgfhnCLQLEuLp47dz5+d9xr7pq3GDTbvXHx315p897+YAkvEShut3ts7FlfX19jQ9PF+gbx09TYbDAYx1nva+LhKyLoQ0RAiAgIEQEhIiBExFpWV/8ByVmKTl2AAT0AAAAASUVORK5CYII=", "data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAAFkAAABNCAIAAABCLl91AAAAAXNSR0IArs4c6QAAAARnQU1BAACxjwv8YQUAAAAJcEhZcwAAIdUAACHVAQSctJ0AAATtSURBVHhe7ZvvT1NXGMf3n0yQooUiWzdpq/1h2YjGuCnYNIS5ib5QA2wrIr+cybYsmS8woi5G4+KUFaZsky2AUIImosa5uaJztFigiG+gkW5ACx2UArtJD+dcT7mXU3J6mzbnk++re855npNPL73t5fa1JcYyzAWCuUAwFwjmAsFcIJgLRHQuvP/8Oz7uJYnP5wdrYkYoFMKaimQuGATLhInCxbGKSt2WrToNUbbp9HV1pwOB/8Bi2gwNufcVfYA1FcnO7Tta2zrAYgGIXMwEAgcOHFz/+rpoU1tzfG5uDlShh9s9nJWRifUiSWtb++LiIqgSAZGLB789TFuXgtUliUGrHxl5AarQo77+LNaIMEcOHZ6dnQVVIiBy8fONlrW5eFv5ltPZD6rQ46jFgjUizO73dk9MTIIqEazFRUlJWW3tCaHsLTDBmRK4eGNTdmVVDbYHmOqa47kGI5xM34XL5QIDK3Hl8mU4UwIXxm3GQCAABiIIBoMfl5bByfF0sTFNZsov2L/vQ7rRbM6BLRLGhQRhLlCYCxTmAiVhXMhSUreo1Aatjm6y5BmwRcK4SP5r6pXvrtq6uoVSXVkNZ0rgQqNSt7a2Y3uAuXnTZjaZ4WT6LsiThJ/Bu7tvr82FJkc9MDgIqtDjWEUF1ogwRYVFfr/gjRUiF6NjHnWOCqtLkkJz4dSUD1ShR0/PPawRYU7VnVpYWABVIiByweFwONU5au7s4Afr9Opoaq7xnZEX9L+wh2mw/sBdTfgdsc1w4Y9yV7Ti4oMi77IcpC44uL+0Px79+fD3RzD8xoqNcv6QvfdxLM4ICPfyuoef8ztqXj1zDVotf7TP4RQ5I8JE4SISfu/sTAU4GieMej1/Pzvy8sAAMfFxcevW7W8vXSLJxKTg2z5GorooLfuEv1YkQ+5hsGY1EtXFZyc+N+j0MKrl+xFZGQr+cS7PiW+XJqoL//T0BA9bZ2e4SGlJGTi0TCgUAmtWI1FdYNy/Bz4vWCxHwaHoYS4QzAWCuUAwFwjmAsFcIJgLBHOBYC4QzAWCuUAwFwjmAsFcIJgLRJK4oAJzgWAuEJK6aGtrP1t/5szpehh+b7ksnT/0zblzd3rugpUxwOfzNVob+R2Vm7L5+9msVPJHL164+Mw1ABYLQOriiy+/WvH/dCJJS0lt+L4RrKfKzEwgv8AU7X5kKan2x09AiZUgcvH07z6uEFaaJNvfzRvzeEAVelitTVgjwpR/agkK/2CAyMWNll+ifRHCidHzFxXl5Vgjwux5fw/lZ1E0KrVeqxOKMvtNOFOCZ1HS16fptmqxPcDotDqFHP2igP5zOXa7fXJySigXzp+HMyVwYdAbPB4PtgcYr9d75NBhODmez65lZSq4S8+P15vpZm9+PmzBnu9EYS5QmAsU5gKFuUBJGBcSXFPj7KKz0+Zw9gvl5Ncn4UwJXHAftHp7n2B7gPnraV/xR/vhZPouyCOBi6hCwUVHhy05XJhNZu7LPqgSAZGLPkf/Blk6Vpcku3buevlyHFShR0vLr1gjwlRXVok8AEbkIhRaaLjaIE/fgJUWjyIjs6urS+Q302vGPz1dVVWDtVs1ucZc14DY7RwiF2GeuQabrjVbm66T5FrzT6OjY2BlDOBe3jt372NNRdLW3jE/Pw8WCxCFi6SHuUAwFwjmAsFcIJgLBHOxzNLS/8M0FNM6xw69AAAAAElFTkSuQmCC", "data:image/png;base64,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"];
+// 題號代碼：T＝是非、M＝選擇、L＝素養，例如 T3、M12、L1
+const SECTIONS = [
+  { k: 'T', part: 'tf',  name: '是非' },
+  { k: 'M', part: 'mc',  name: '選擇' },
+  { k: 'L', part: 'lit', name: '素養' }
+];
+const QIDS = SECTIONS.flatMap(s => Object.keys(BANK[s.part]).map(n => ({ id: s.k + n, n, sec: s, label: `${s.name} ${n}`, q: BANK[s.part][n] })));
 
 const OPT = ['Ａ', 'Ｂ', 'Ｃ', 'Ｄ'], OPT_V = ['A', 'B', 'C', 'D'];
 const $ = id => document.getElementById(id);
 const escH = s => String(s == null ? '' : s).replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
+
+const fmt = s => escH(s).replace(/\[\[(.+?)\]\]/g, '<u class="font-bold underline-offset-4">$1</u>')
+  .replace(/\{圖(\d)\}/g, (_, n) => `<img src="${ICONS[n - 1]}" alt="圖示 ${n}" class="inline-block h-6 mx-1 align-middle bg-white rounded p-0.5">`);
 
 const FIELDS = ['cls', 'seat', 'name'];
 const FIELD_LABEL = { cls: '班級', seat: '座號', name: '姓名' };
@@ -439,15 +438,15 @@ const CLASS_RE = /^1\d\d$/;   // 班級：一年級，1 開頭的三位數字
 const SEAT_MAX = 99;
 
 let STU = null;        // 確認後固定的身分
-let PAPER = null;      // 伺服器抽出的題目 { tf:[題號...], mc:[題號...], pts:{tf,mc} }
+let PAPER = null;      // 確認身分後由伺服器回傳 { pts:{tf,mc,lit} }（每題配分）
 let entered = false, busy = false;
 let exam = null;       // { start, ended, endReason, ans:{ 'T3':'O', 'M5':'B' } }，存在這台電腦
-const WHO_KEY = 'quiz40_who';
+const WHO_KEY = 'exam34_who';
 
 // ===== 作答時間 =====
 const TIME_LIMIT_MIN = 30;                       // 要改時間只改這裡（分鐘）
 const LIMIT_MS = TIME_LIMIT_MIN * 60 * 1000;
-const START_KEY = 'quiz40_start';
+const START_KEY = 'exam34_start';
 let startAt = 0, clockTimer = null;
 function startClock(t) {
   startAt = t;
@@ -460,7 +459,7 @@ function checkTime() {
   if (!startAt || !examActive()) return;
   if (Date.now() - startAt >= LIMIT_MS) { clearInterval(clockTimer); clockTimer = null; timeUp(); }
 }
-const examKey = () => `quiz40_${STU.className}_${STU.seatNo}`;
+const examKey = () => `exam34_${STU.className}_${STU.seatNo}`;
 const saveExam = () => { try { localStorage.setItem(examKey(), JSON.stringify(exam)); } catch (e) {} };
 const examActive = () => entered && !(exam && exam.ended);
 const clearSession = () => { try { localStorage.removeItem(WHO_KEY); localStorage.removeItem(START_KEY); } catch (e) {} };
@@ -524,7 +523,7 @@ const post = body => fetch(SHEET_API_URL, {
   body: JSON.stringify({ ...body, assignment: ASSIGN })
 }).then(x => x.json());
 
-// 確認身分 → 伺服器抽題並回傳題號
+// 確認身分 → 伺服器確認還沒交卷，才顯示題目
 async function confirmId(auto) {
   if (STU || $('idBtn').disabled || !examActive()) return;
   const bad = idError();
@@ -532,7 +531,7 @@ async function confirmId(auto) {
   const s = { className: $('cls').value.trim(), seatNo: $('seat').value.trim(), studentName: $('name').value.trim() };
   if (!auto && !confirm(`請確認你的資料：\n\n${s.className} 班 ${s.seatNo} 號 ${s.studentName}\n\n確認後就不能再修改。`)) return;
 
-  $('idBtn').disabled = true; $('idBtn').innerText = '抽題中…'; $('loginErr').innerText = '';
+  $('idBtn').disabled = true; $('idBtn').innerText = '確認中…'; $('loginErr').innerText = '';
   let out = null;
   try { out = await post({ ...s, action: 'start' }); }
   catch (e) {
@@ -549,10 +548,11 @@ async function confirmId(auto) {
     }
     return;
   }
+  if (!out.pts || !out.pts.lit) { $('loginErr').innerText = '伺服器程式還是舊版，請老師重新部署 Apps Script。'; return; }
   if (!examActive()) return;   // 等待伺服器時剛好時間到
 
   STU = Object.freeze(s);
-  PAPER = { tf: out.tf, mc: out.mc, pts: out.pts };
+  PAPER = { pts: out.pts };
   let saved = null;
   try { saved = JSON.parse(localStorage.getItem(examKey()) || 'null'); } catch (e) {}
   exam = saved && saved.ans ? saved : { ended: false, ans: {} };
@@ -572,8 +572,8 @@ async function confirmId(auto) {
 }
 
 // ---------- 考卷 ----------
-const total = () => PAPER ? PAPER.tf.length + PAPER.mc.length : 40;
-const answered = () => PAPER ? PAPER.tf.filter(n => exam.ans['T' + n]).length + PAPER.mc.filter(n => exam.ans['M' + n]).length : 0;
+const total = () => QIDS.length;
+const answered = () => exam ? QIDS.filter(x => exam.ans[x.id]).length : 0;
 
 function choice(name, value, label, checked) {
   return `<label class="cursor-pointer">
@@ -582,23 +582,19 @@ function choice(name, value, label, checked) {
 }
 
 function renderPaper() {
-  const a = exam.ans, P = PAPER;
-  const tfHtml = P.tf.map((n, i) => `
-    <div id="q-T${n}" class="bg-white rounded-2xl p-4 border-2 border-transparent shadow-sm">
-      <div class="flex gap-2"><b class="text-orange-600 shrink-0">${i + 1}.</b><p class="leading-relaxed">${escH(BANK.tf[n])}</p></div>
-      <div class="mt-3 flex gap-3 pl-6">${choice('T' + n, 'O', '○ 對', a['T' + n] === 'O')}${choice('T' + n, 'X', '✕ 錯', a['T' + n] === 'X')}</div>
+  const a = exam.ans, NUM = ['一', '二', '三'];
+  $('paper').innerHTML = SECTIONS.map((sec, si) => {
+    const list = QIDS.filter(x => x.sec === sec), pt = PAPER.pts[sec.part];
+    const cards = list.map(({ id, n, q }) => `
+    <div id="q-${id}" class="bg-white rounded-2xl p-4 border-2 border-transparent shadow-sm">
+      <div class="flex gap-2"><b class="text-orange-600 shrink-0">${n}.</b><p class="leading-relaxed">${fmt(q.q || q)}</p></div>
+      ${q.o
+        ? `<div class="mt-3 grid sm:grid-cols-2 gap-2 pl-6">${q.o.map((o, k) => choice(id, OPT_V[k], `(${OPT[k]}) ${fmt(o)}`, a[id] === OPT_V[k])).join('')}</div>`
+        : `<div class="mt-3 flex gap-3 pl-6">${choice(id, 'O', '○ 對', a[id] === 'O')}${choice(id, 'X', '✕ 錯', a[id] === 'X')}</div>`}
     </div>`).join('');
-  const mcHtml = P.mc.map((n, i) => {
-    const q = BANK.mc[n];
-    return `
-    <div id="q-M${n}" class="bg-white rounded-2xl p-4 border-2 border-transparent shadow-sm">
-      <div class="flex gap-2"><b class="text-orange-600 shrink-0">${i + 1}.</b><p class="leading-relaxed">${escH(q.q)}</p></div>
-      <div class="mt-3 grid sm:grid-cols-2 gap-2 pl-6">${q.o.map((o, k) => choice('M' + n, OPT_V[k], `(${OPT[k]}) ${escH(o)}`, a['M' + n] === OPT_V[k])).join('')}</div>
-    </div>`;
+    const intro = sec.k === 'L' ? `<div class="bg-orange-50 border border-orange-200 rounded-2xl p-4 mb-3 leading-relaxed">${fmt(LIT_INTRO)}</div>` : '';
+    return `<section><h2 class="text-lg font-black text-slate-700 mb-3">${NUM[si]}、${sec.name}題（每題 ${pt} 分，共 ${list.length * pt} 分）</h2>${intro}<div class="space-y-3">${cards}</div></section>`;
   }).join('');
-  $('paper').innerHTML = `
-    <section><h2 class="text-lg font-black text-slate-700 mb-3">一、是非題（每題 ${P.pts.tf} 分，共 ${P.tf.length * P.pts.tf} 分）</h2><div class="space-y-3">${tfHtml}</div></section>
-    <section><h2 class="text-lg font-black text-slate-700 mb-3">二、選擇題（每題 ${P.pts.mc} 分，共 ${P.mc.length * P.pts.mc} 分）</h2><div class="space-y-3">${mcHtml}</div></section>`;
   $('submitBox').classList.remove('hidden');
   $('progress').classList.remove('hidden');
   updateProgress();
@@ -616,12 +612,7 @@ function updateProgress() {
   $('progress').innerText = `已作答 ${n} / ${N}`;
   $('submitHint').innerText = n < N ? `還有 ${N - n} 題沒有作答` : '全部作答完畢，檢查後就可以交卷';
 }
-function unansweredList() {
-  const out = [];
-  PAPER.tf.forEach((n, i) => { if (!exam.ans['T' + n]) out.push({ id: 'T' + n, label: `是非 ${i + 1}` }); });
-  PAPER.mc.forEach((n, i) => { if (!exam.ans['M' + n]) out.push({ id: 'M' + n, label: `選擇 ${i + 1}` }); });
-  return out;
-}
+const unansweredList = () => QIDS.filter(x => !exam.ans[x.id]);
 
 // ---------- 交卷 ----------
 function finishEarly() {
@@ -655,8 +646,7 @@ async function submitPaper(reason, retry) {
   document.querySelectorAll('#paper input').forEach(x => x.disabled = true);
   showEnd(reason, false, '正在交卷，請稍候…');
   const ans = {};
-  PAPER.tf.forEach(n => { if (exam.ans['T' + n]) ans['T' + n] = exam.ans['T' + n]; });
-  PAPER.mc.forEach(n => { if (exam.ans['M' + n]) ans['M' + n] = exam.ans['M' + n]; });
+  QIDS.forEach(({ id }) => { if (exam.ans[id]) ans[id] = exam.ans[id]; });
   let ok = false, err = '';
   for (let k = 0; k < 3 && !ok; k++) {
     try {
@@ -709,9 +699,9 @@ async function teacherUnlock(auto) {
   if (!pw) return;
   try {
     const d = await tFetch(pw);
-    if (!d.ok) { if (!auto) alert('密碼錯誤！'); try { sessionStorage.removeItem('quiz40_tpw'); } catch (e) {} return; }
+    if (!d.ok) { if (!auto) alert('密碼錯誤！'); try { sessionStorage.removeItem('exam34_tpw'); } catch (e) {} return; }
     tPw = pw;
-    try { sessionStorage.setItem('quiz40_tpw', pw); } catch (e) {}
+    try { sessionStorage.setItem('exam34_tpw', pw); } catch (e) {}
     $('t-auth').classList.add('hidden');
     tLoad(d);
     clearInterval(tTimer); tTimer = setInterval(teacherRefresh, 15000);
@@ -747,37 +737,38 @@ function teacherRender() {
       <td class="py-2.5 px-3 font-bold text-white whitespace-nowrap">${escH(r.studentName)}</td>
       <td class="py-2.5 px-3 text-center whitespace-nowrap">${escH(r.tfScore)}<span class="text-slate-500 text-[10px]">（${escH(r.tfOk)}/${escH(r.tfN)}）</span></td>
       <td class="py-2.5 px-3 text-center whitespace-nowrap">${escH(r.mcScore)}<span class="text-slate-500 text-[10px]">（${escH(r.mcOk)}/${escH(r.mcN)}）</span></td>
+      <td class="py-2.5 px-3 text-center whitespace-nowrap">${escH(r.litScore)}<span class="text-slate-500 text-[10px]">（${escH(r.litOk)}/${escH(r.litN)}）</span></td>
       <td class="py-2.5 px-3 text-center font-black text-base ${color}">${t}</td>
       <td class="py-2.5 px-3 text-slate-500 font-mono text-[11px] whitespace-nowrap">${tFmtTime(r.timestamp)}</td>
       <td class="py-2.5 px-3 text-slate-400 whitespace-nowrap">${escH(r.reason)}</td>
       <td class="py-2.5 px-3 text-slate-400">${escH(r.wrong) || '—'}</td></tr>`;
-  }).join('') : `<tr><td colspan="9" class="py-10 text-center text-slate-500">${tRows.length ? '沒有符合的學生' : '尚無學生交卷紀錄...'}</td></tr>`;
+  }).join('') : `<tr><td colspan="10" class="py-10 text-center text-slate-500">${tRows.length ? '沒有符合的學生' : '尚無學生交卷紀錄...'}</td></tr>`;
 
   // 題目分析：從作答明細（T3:O:1,M5:B:0,...）統計每題答對率
   const stat = {};
-  Object.keys(BANK.tf).forEach(n => stat['T' + n] = { asked: 0, ok: 0 });
-  Object.keys(BANK.mc).forEach(n => stat['M' + n] = { asked: 0, ok: 0 });
+  QIDS.forEach(x => stat[x.id] = { asked: 0, ok: 0 });
   list.forEach(r => String(r.detail || '').split(',').forEach(p => {
     const [id, , ok] = p.split(':');
     if (stat[id]) { stat[id].asked++; if (ok === '1') stat[id].ok++; }
   }));
-  let ids = Object.keys(stat);
+  const items = [...QIDS];
   if ($('t-sort').value === 'rate') {
     const rate = id => stat[id].asked ? stat[id].ok / stat[id].asked : 2;
-    ids.sort((a, b) => rate(a) - rate(b));
+    items.sort((a, b) => rate(a.id) - rate(b.id));
   }
-  $('t-items').innerHTML = ids.map(id => {
-    const s = stat[id], isT = id[0] === 'T', n = id.slice(1);
-    const text = isT ? BANK.tf[n] : `${BANK.mc[n].q}　${BANK.mc[n].o.map((o, k) => `(${OPT[k]})${o}`).join('　')}`;
-    const key = tKey ? (isT ? (tKey.tf[n] === 'O' ? '○' : '✕') : `(${OPT[OPT_V.indexOf(tKey.mc[n])]})`) : '';
+  $('t-items').innerHTML = items.map(({ id, n, sec, label, q }) => {
+    const s = stat[id];
+    const text = q.o ? `${q.q}　${q.o.map((o, k) => `(${OPT[k]})${o}`).join('　')}` : q;
+    const kv = tKey ? tKey[sec.part][n] : '';
+    const key = !kv ? '' : sec.k === 'T' ? (kv === 'O' ? '○' : '✕') : kv.split('').map(c => `(${OPT[OPT_V.indexOf(c)]})`).join('或');
     const pct = s.asked ? Math.round(s.ok / s.asked * 100) : null;
     const bar = pct === null ? 'bg-slate-700' : pct >= 80 ? 'bg-emerald-500' : pct >= 50 ? 'bg-amber-500' : 'bg-rose-500';
     return `<tr class="hover:bg-slate-800/40">
-      <td class="py-2.5 px-3 font-bold text-white whitespace-nowrap">${isT ? '是非' : '選擇'} ${n}</td>
+      <td class="py-2.5 px-3 font-bold text-white whitespace-nowrap">${label}</td>
       <td class="py-2.5 px-3 text-center font-bold text-amber-400">${key}</td>
       <td class="py-2.5 px-3 text-center text-slate-300">${s.asked}</td>
       <td class="py-2.5 px-3"><div class="flex items-center gap-2"><div class="w-20 h-2 rounded bg-slate-800 overflow-hidden"><div class="h-2 ${bar}" style="width:${pct || 0}%"></div></div><span class="text-slate-300">${pct === null ? '—' : pct + '%'}</span></div></td>
-      <td class="py-2.5 px-3 text-slate-400">${escH(text)}</td></tr>`;
+      <td class="py-2.5 px-3 text-slate-400">${fmt(text)}</td></tr>`;
   }).join('');
 }
 
@@ -791,7 +782,7 @@ function route() {
     if (!tPw) {
       $('t-auth').classList.remove('hidden');
       let saved = '';
-      try { saved = sessionStorage.getItem('quiz40_tpw') || ''; } catch (e) {}
+      try { saved = sessionStorage.getItem('exam34_tpw') || ''; } catch (e) {}
       if (saved) teacherUnlock(saved); else setTimeout(() => $('t-pass').focus(), 50);
     } else if (!tTimer) {
       teacherRefresh();
