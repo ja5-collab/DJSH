@@ -24,7 +24,7 @@
     <ul class="mt-8 space-y-3 text-lg">
       <li>📋 是非題 8 題、選擇題 23 題、素養題 3 題</li>
       <li>🔒 只能交卷一次，交卷後就無法修改</li>
-      <li>⏰ 作答時間 <span id="lblMin">30</span> 分鐘，時間到會自動交卷</li>
+      <li>⏰ 作答時間 <span id="lblMin">34</span> 分鐘，時間到會自動交卷</li>
     </ul>
   </section>
   <section class="flex-1 flex items-center justify-center px-8 sm:px-16 py-12 bg-slate-50">
@@ -444,7 +444,7 @@ let exam = null;       // { start, ended, endReason, ans:{ 'T3':'O', 'M5':'B' } 
 const WHO_KEY = 'exam34_who';
 
 // ===== 作答時間 =====
-const TIME_LIMIT_MIN = 30;                       // 要改時間只改這裡（分鐘）
+const TIME_LIMIT_MIN = 34;                       // 要改時間只改這裡（分鐘）
 const LIMIT_MS = TIME_LIMIT_MIN * 60 * 1000;
 const START_KEY = 'exam34_start';
 let startAt = 0, clockTimer = null;
