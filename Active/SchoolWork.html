@@ -47,7 +47,7 @@ h2.part{background:#f97316;color:#fff;border-radius:12px;padding:8px 14px}
 .tf label:has(input:disabled){cursor:default;transform:none}
 @media(max-width:560px){.q.tfq{display:block}.q.tfq p{margin-bottom:10px}.tf label{flex:1;width:auto;height:60px}}
 .opts label:has(input:checked){border-color:#2563eb;background:#dbeafe}
-.opts svg{width:20px;height:20px;vertical-align:-5px;margin:0 2px}
+.opts svg,#t-err small svg{width:20px;height:20px;vertical-align:-5px;margin:0 2px}
 .q .chart{display:block;width:100%;max-width:400px;margin-top:8px;font-size:14px;font-weight:400}
 .q .chart text:not([fill]){fill:#334155}
 .bar{position:sticky;bottom:0;background:#fff;border-top:1px solid #e2e8f0;padding:10px 0;margin-top:16px}
@@ -68,7 +68,10 @@ h2.part{background:#f97316;color:#fff;border-radius:12px;padding:8px 14px}
 table{width:100%;border-collapse:collapse;font-size:13px}
 th,td{padding:7px 10px;border-bottom:1px solid #1e293b;text-align:left;white-space:nowrap}
 th{background:#020617;color:#94a3b8;position:sticky;top:0}
-#teacher-view input{background:#020617;border:1px solid #334155;color:#fff;border-radius:10px;padding:9px 12px}
+#teacher-view input,#teacher-view select{font:inherit;background:#020617;border:1px solid #334155;color:#fff;border-radius:10px;padding:9px 12px}
+#t-err td{vertical-align:top}#t-err td.qt{white-space:normal;min-width:320px;font-size:15px}
+#t-err small{display:block;color:#94a3b8;font-size:13px}#t-err .r{font-weight:800;font-size:16px}
+#t-err .hi{color:#fb7185}#t-err .mid{color:#fbbf24}
 #t-auth{max-width:340px;margin:60px auto;text-align:center}
 #t-auth input,#t-auth button{width:100%;margin-top:10px}
 /* 防複製：只鎖學生作答頁，班級／座號／姓名欄位與教師看板不受影響 */
@@ -114,6 +117,11 @@ th{background:#020617;color:#94a3b8;position:sticky;top:0}
       <div class="card">習作平均<b id="t-avg-workbook">-</b></div>
       <div class="card">課後練習平均<b id="t-avg-practice">-</b></div>
       <div class="card">數學統計平均<b id="t-avg-stats">-</b></div>
+    </div>
+    <div class="card">
+      <h2 style="margin-top:0">各題錯誤率（錯最多的在最上面）</h2>
+      <p><select id="t-cls"><option value="">全部班級</option></select>　<span id="t-err-n"></span></p>
+      <div class="scroll"><table><thead><tr><th>作答頁題號</th><th>錯誤率</th><th>答錯人數</th><th>題目</th><th>原題號</th></tr></thead><tbody id="t-err"></tbody></table></div>
     </div>
     <div class="card">
       <h2 style="margin-top:0">學生成績（各部分取最高分）</h2>
@@ -372,7 +380,31 @@ async function tRefresh(manual) {
   }
 }
 
+// 各題錯誤率：每位學生只算第一次繳交（繳交後會看到答案，重做的不算）
+function tErrors() {
+  const classes = [...new Set(tRows.map(r => r.className))].sort(), sel = $('t-cls'), cur = classes.includes(sel.value) ? sel.value : '';
+  sel.innerHTML = '<option value="">全部班級</option>' + classes.map(c => `<option>${esc(c)}</option>`).join('');
+  sel.value = cur;
+  const first = {}, who = new Set();
+  [...tRows].sort((a, b) => a.timestamp - b.timestamp).forEach(r => {
+    if (cur && r.className !== cur) return;
+    // 紀錄沒有寫當時出了哪些題，用題數判斷：只採計這次的版本，或全部題目都有出的版本
+    if (!ACTIVE.includes(r.part) || (r.total !== PICK[r.part].length && r.total !== flat(r.part).length)) return;
+    const s = [r.className, r.seatNo, r.studentName].join('|'), k = s + '|' + r.part;
+    if (!first[k]) { first[k] = r; who.add(s); }
+  });
+  const recs = Object.values(first), all = ACTIVE.flatMap(entries);
+  const choice = [...all.filter(e => e.it.o && !e.sec.intro), ...all.filter(e => e.it.o && e.sec.intro)], tfs = all.filter(e => !e.it.o);
+  const list = [...choice.map((e, k) => ({ ...e, no: '選擇 ' + (k + 1) })), ...tfs.map((e, k) => ({ ...e, no: '是非 ' + (k + 1) }))].map(e => {
+    const rs = recs.filter(r => r.part === e.p), bad = rs.filter(r => r.wrong.includes(e.i)).length;
+    return { ...e, n: rs.length, bad, rate: rs.length ? Math.round(100 * bad / rs.length) : 0 };
+  }).sort((a, b) => b.bad / (b.n || 1) - a.bad / (a.n || 1));
+  $('t-err-n').textContent = `採計 ${who.size} 位學生的第一次繳交`;
+  $('t-err').innerHTML = who.size ? list.map(e => `<tr><td>${e.no}</td><td class="r ${e.rate >= 50 ? 'hi' : e.rate >= 30 ? 'mid' : ''}">${e.rate}%</td><td>${e.bad} / ${e.n}</td><td class="qt">${e.it.q}${e.it.o ? `<small>${e.it.o.map((t, j) => `(${'ABCD'[j]}) ${t}`).join('　')}</small>` : ''}</td><td>${PAPERS[e.p].title} ${flat(e.p)[e.i].label}</td></tr>`).join('') : '<tr><td colspan="5">尚無資料</td></tr>';
+}
+
 function tRender() {
+  tErrors();
   const stu = {};
   [...tRows].sort((a, b) => a.timestamp - b.timestamp).forEach(r => {
     const k = [r.className, r.seatNo, r.studentName].join('|');
@@ -403,6 +435,7 @@ function tRender() {
 $('t-unlock').addEventListener('click', () => { tPw = $('t-pass').value; if (tPw) tRefresh(true); });
 $('t-pass').addEventListener('keydown', e => { if (e.key === 'Enter') $('t-unlock').click(); });
 $('t-filter').addEventListener('input', tRender);
+$('t-cls').addEventListener('change', tErrors);
 $('t-csv').addEventListener('click', () => {
   const rows = [['班級', '座號', '姓名', '習作', '課後練習', '數學統計', '總分', '繳交次數', '最後繳交'], ...tTable];
   const csv = '\uFEFF' + rows.map(r => r.map(c => {
