@@ -537,7 +537,7 @@ const TOP=5;
 /* 積分：每題幾分，依序是 D、C、B、A 級和 S 級。16×1＋13×2＋12×2＋7×2＋5×4＝100。答錯過才答對，那一題得一半 */
 const full=i=>i>15||i==='boss'?TOP*W().WT[4]:W().FL[i>>2][1][i%4].m*W().WT[i>>2];
 /* S 級委託：猜操作抽 3 題、陣列抽 2 題，每次都不同 */
-const BOSS=()=>shuf([...shuf([Z(1,0,0,1,2,3,4),Z(1,1,0,1,2),Z(1,2,0,1),Z(1,3,0,1,2),Z(2,0,0,1),Z(2,1,0,1),ONE]).slice(0,3).map(g=>({g})),...shuf([TELL2,BIG2,BIG3]).slice(0,2)]);
+const BOSS=()=>shuf([...shuf([...POOL[1][1],POOL[2][1][0],POOL[2][1][1],WHO,TREE]).slice(0,3),...shuf([TELL2,BIG2,BIG3]).slice(0,2)]);
 
 /* ===== 百年任務：Python 題庫 =====
    清單的名字：一維是 gear，二維是 tower。o 的 i 一律是「第幾項」（從 1 數），寫成 Python 時會自動減 1 */
@@ -639,12 +639,15 @@ const L15={
 /* 修復咒文 */
 const LINES=(o,log)=>`<div class="pyb">${o.map((l,k)=>`<button data-a="${k}" ${log&&log.includes(k)?'disabled':''}><b>${log?log.includes(k)?log.indexOf(k)+1:'':k+1}</b>${hl(l)}</button>`).join('')}</div>`;
 const L16={
- order(){const a=less(4),k=4+R(2),[goal,p,out]=pick([()=>['印出全部的總和',['total = 0','for g in gear:','    total = total + g','print(total)'],sumA(a)]])();let o;do o=shuf(p);while(key(o)===key(p));let log=[];
+ order(){const a=less(4),k=4+R(2),[goal,p,out]=pick([()=>['印出全部的總和',['total = 0','for g in gear:','    total = total + g','print(total)'],sumA(a)],()=>[`印出有幾個元素大於 ${k}`,['n = 0','for g in gear:',`    if g > ${k}:`,'        n = n + 1','print(n)'],a.filter(x=>x>k).length],()=>['印出最大的數字',['best = gear[0]','for g in gear:','    if g > best:','        best = g','print(best)'],Math.max(...a)]])();let o;do o=shuf(p);while(key(o)===key(p));let log=[];
   return{q:`咒文被打散了！依序點每一行，拼成「${goal}」的程式。`,view:()=>`${py(DEF(a))}<div class="ask">${LINES(o,log)}<div><button class="btn" data-a="re" ${log.length?'':'disabled'}>重來</button></div></div>`,tap(c){if(c==='re'){log=[];return;}log.push(+c);if(log.length<p.length)return;const i=log.findIndex((j,q)=>o[j]!==p[q]);if(i<0)return true;log=[];return i===0?'第 1 行要先準備好變數，迴圈才有東西可以用。':`前 ${i} 行是對的。第 ${i+1} 行，看看縮排的多寡，它應該在誰的裡面？`;},glow:()=>[log.every((j,q)=>o[j]===p[q])?''+o.indexOf(p[log.length]):'re'],tip:'順序是：準備變數、開始迴圈、縮排的動作、最後印出來。',end:`先準備變數，再用迴圈一個一個處理，最後印出 ${out}。`,t:{src:[DEF(a),...p].join('\n'),out:''+out}};},
  bug(){const a=less(5),s=sumA(a),D=DEF(a),[goal,ls,i,fix,out,why]=pick([
    ['印出總和',[D,'total = 1','for g in gear:','    total = total + g','print(total)'],1,'total = 0',s,'還沒開始加，total 應該是 0。從 1 開始，結果會多 1。'],
+   ['印出總和',[D,'total = 0','for i in range(len(gear) + 1):','    total = total + gear[i]','print(total)'],2,'for i in range(len(gear)):',s,'多做一輪，gear[5] 不存在，會出現 IndexError。改成 range(len(gear))。'],
+   ['印出總和',[D,'total = 0','for g in gear:','    total = g','print(total)'],3,'    total = total + g',s,'這樣每次都換掉，只會剩下最後一個。改成 total = total + g。'],
    ['印出每一個元素',[D,'for g in gear','    print(g)'],1,'for g in gear:',a.join('\n'),'for 的最後面少了冒號「:」，會出現 SyntaxError（語法錯誤）。'],
-   ['印出最後一個元素',[D,'print("最後一個是")','print(gear[len(gear)])'],2,'print(gear[len(gear) - 1])','最後一個是\n'+a[4],'len(gear) 是 5，可是索引最大只到 4。改成 gear[len(gear) - 1]。']]);
+   ['印出最後一個元素',[D,'print("最後一個是")','print(gear[len(gear)])'],2,'print(gear[len(gear) - 1])','最後一個是\n'+a[4],'len(gear) 是 5，可是索引最大只到 4。改成 gear[len(gear) - 1]。'],
+   ['印出最大的數字',[D,'best = gear[0]','for g in gear:','    if g < best:','        best = g','print(best)'],3,'    if g > best:',Math.max(...a),'小於符號會找到最小的。改成 g > best。']]);
   if(ls[3]==='    total = g'&&a[4]===s)return L16.bug();
   return{q:`這段咒文想要「${goal}」，但是有「一行」寫錯了。點出那一行！`,view:()=>LINES(ls),tap:c=>+c===i||`第 ${+c+1} 行沒有問題。${+c<i?'再往下看。':'再往上看。'}`,glow:()=>[''+i],tip:'檢查三件事：從哪裡開始、到哪裡結束、每一輪做了什麼。',end:`第 ${i+1} 行：${why}`,t:{src:ls.map((l,j)=>j===i?fix:l).join('\n'),out:''+out,bad:ls.join('\n')}};}
 };
@@ -663,20 +666,20 @@ const FL2=[
 ['五種咒文',[
  LV2('積木翻譯','寫入用「=」、添加用 append、插入用 insert、刪除用 pop、讀取用 gear[索引]。Scratch 的第幾項，減 1 就是索引。',[()=>s2p(0),()=>s2p(1),()=>s2p(2,1)]),
  LV2('施展咒文','一行咒文就是一種操作。insert 和 pop 的位置，也是從 0 開始數。',[()=>one(0),()=>one(1),()=>one(2)]),
- LV2('連續咒文','程式從上往下，一行一行執行。每做完一行，索引都要重新數。',[multi(2),multi(2),multi(2)]),
+ LV2('連續咒文','程式從上往下，一行一行執行。每做完一行，索引都要重新數。',[multi(2),multi(2),multi(3)]),
  LV2('雙胞胎咒文','pop(2) 拿掉「索引」是 2 的元素；remove(2) 拿掉「資料」是 2 的元素。',[Q8.rem,Q8.pop,Q8.dup])]],
 ['迴圈',[
  LV2('一個接一個','for 迴圈會讓變數輪流變成清單裡的每一個元素。有縮排的，就是每一輪要做的事。',[L9.each,L9.idx,L9.both]),
  LV2('數字產生器','range(5) 是 0、1、2、3、4。range(2, 5) 是 2、3、4。都不包含最後的數字。',[L10.end,or(L10.list,L10.times),L10.fill]),
- LV2('越加越多','先準備 total = 0，再用迴圈把每個元素加進去，這叫做「累加」。',[L11.trace,L11.sum,L11.sum]),
- LV2('挑出來','迴圈裡面加上 if，就能從清單裡挑出想要的元素。',[L12.cnt,L12.filt,L12.cnt])]],
+ LV2('越加越多','先準備 total = 0，再用迴圈把每個元素加進去，這叫做「累加」。',[L11.trace,L11.sum,L11.inner]),
+ LV2('挑出來','迴圈裡面加上 if，就能從清單裡挑出想要的元素。',[L12.cnt,L12.filt,L12.max])]],
 ['二維清單',[
  LV2('清單裡的清單','二維清單要用兩個中括號：tower[列][行]，兩個都從 0 開始數。',[L13.tap,L13.pin,or(L13.val,L13.row)]),
- LV2('有幾列幾行','len(tower) 是有幾列，len(tower[0]) 是每一列有幾個。',[L14.len,L14.last,L14.len]),
- LV2('雙層迴圈','外面的迴圈每做一輪，裡面的迴圈就會從頭到尾做一次。',[L15.cnt,L15.cnt]),
+ LV2('有幾列幾行','len(tower) 是有幾列，len(tower[0]) 是每一列有幾個。',[L14.len,L14.last,L14.total]),
+ LV2('雙層迴圈','外面的迴圈每做一輪，裡面的迴圈就會從頭到尾做一次。',[or(L15.cnt,L15.kth),L15.line]),
  LV2('修復咒文','先看縮排，再看從哪裡開始、到哪裡結束。每一行都有它的位置。',[L16.order,L16.bug])]]
 ];
-const BOSS2=()=>shuf([...shuf([()=>one(R(4)),L16.bug,L16.order,multi(2)]).slice(0,3),...shuf([L12.cnt,L15.cnt,L13.pin,Y.sfill,L11.sum]).slice(0,2)]).map(g=>({g}));
+const BOSS2=()=>shuf([...shuf([WHO2,L16.bug,L16.order,multi(3)]).slice(0,3),...shuf([L12.filt,L15.line,L13.pin,Y.sfill,L11.inner]).slice(0,2)]).map(g=>({g}));
 
 /* 時鐘守門人「歸零」：戴著齒輪光環的機關人偶 */
 const zero=m=>{const u='z'+(++gid),t=i=>`rotate(${i*30} 120 92)`;return`<svg class="rc" viewBox="0 0 240 224" aria-hidden="true">${faceDef(u,['#063b4a','#1fb4c4','#c4fff0'],['#fbf6f2','#e6c6c0'])}${gs(u+'h',['#e4fffa','#8fd8d6','#3a8f9e'])}${gs(u+'o',['#fff0b8','#d9a03c','#8a5414'])}${gs(u+'c',['#1f6b7c','#123a52','#081c30'])}${rg(u+'g','#5fe6dc',.5)}
