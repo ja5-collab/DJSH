@@ -4,7 +4,7 @@
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>星燈魔法公會</title>
-<meta name="claude:search" content="國中資訊科技陣列單元的魔法公會闖關遊戲，以 Scratch 清單為主，一節課可以完成。玩家是騎掃帚的魔法學徒，在冒險地圖上沿路接下 D 到 A 級共 16 張委託，回答二維陣列的維度、位置和大小，再比對水晶架清單前後的變化，猜出讀取、寫入、添加、插入或刪除，最後挑戰 S 級委託。有開場故事、積分、金幣、造型、魔法重播、目前戰績和魔導士證書。答錯有分層提示。">
+<meta name="claude:search" content="國中資訊科技陣列單元的魔法公會闖關遊戲，以 Scratch 清單為主，一節課可以完成。玩家是騎掃帚的魔法學徒，在冒險地圖上沿路接下 D 到 A 級共 16 張委託，回答二維陣列的維度、位置和大小，再比對水晶架清單前後的變化，猜出讀取、寫入、添加、插入或刪除，最後挑戰 S 級委託。同一關答錯三次會回到第一關。拿到 S 級證書後，開放第二輪「百年任務」，用 Python 清單、迴圈和二維清單再闖 16 關。有開場故事、積分、金幣、造型、魔法重播、目前戰績和魔導士證書。答錯有分層提示。">
 <link href="https://fonts.googleapis.com/css2?family=Huninn&family=Noto+Sans+TC:wght@400;500;700&display=swap" rel="stylesheet">
 <style>
 /* 星燈魔法公會：主題顏色在後面的樣式區 */
@@ -49,10 +49,10 @@ button,input{font:inherit;color:inherit}button{cursor:pointer}button:disabled{cu
 @media(max-width:560px){.fl{grid-template-columns:minmax(0,1fr)}.fl>div:first-child{display:flex;gap:10px;align-items:center;padding:5px 10px}.fl>div b{font-size:24px}.slot{font-size:13px;min-height:88px}.slots{gap:4px;padding:4px}}
 </style>
 <main id="map"><div class="wrap">
-  <section class="lead"><h1>星燈魔法公會</h1><span id="cone0" style="display:contents"></span>
-    <p>沿著地圖完成委託，從墨影手中搶回 16 顆水晶，重新點亮星燈！每題第一次就答對拿滿分，答錯過再答對拿一半。</p>
+  <section class="lead"><h1 id="mapH">星燈魔法公會</h1><span id="cone0" style="display:contents"></span>
+    <p id="mapP"></p>
     
-    <button class="btn go" id="cont"></button><div class="ch"><button class="btn" id="shop">魔法衣櫥</button></div></section>
+    <button class="btn go" id="cont"></button><div class="ch"><button class="btn" id="shop">魔法衣櫥</button><button class="btn" id="cen"></button></div></section>
   <section class="world" id="tower" aria-label="關卡地圖"></section>
 </div><div class="road"></div></main>
 
@@ -60,7 +60,7 @@ button,input{font:inherit;color:inherit}button{cursor:pointer}button:disabled{cu
 /* 關卡 */
 .bar{background:var(--blue);color:#fff;position:sticky;top:0;z-index:5}.bar .wrap{display:flex;flex-wrap:wrap;gap:6px 16px;align-items:center;padding-block:8px}.bar .btn{color:#1b1f26;background:#fff;border-color:#fff}
 #pT:focus{outline:0;box-shadow:none}
-.bar h2{font-size:clamp(20px,2.6vw,27px);flex:1 1 200px}.dots{display:flex;flex-wrap:wrap;gap:6px}.dots i{width:24px;height:14px;border-radius:4px;border:2px solid #fff}.dots i.y{background:var(--y);border-color:var(--y)}.dots i.c{background:#fff}
+.bar h2{font-size:clamp(20px,2.6vw,27px);flex:1 1 200px}#hL{font-weight:700;color:#ffd9d9;letter-spacing:1px;white-space:nowrap}.dots{display:flex;flex-wrap:wrap;gap:6px}.dots i{width:24px;height:14px;border-radius:4px;border:2px solid #fff}.dots i.y{background:var(--y);border-color:var(--y)}.dots i.c{background:#fff}
 #play .wrap{padding-block:18px 60px}#play .bar .wrap{padding-block:8px}
 .know{display:grid;grid-template-columns:auto minmax(0,1fr);gap:4px 12px;background:var(--soft);border-radius:12px;padding:12px 16px;margin-bottom:16px}.know b{color:light-dark(#5a2ea6,#8fc0ff)}
 .q{font-size:clamp(20px,2.4vw,25px);font-weight:700;line-height:1.45;margin-bottom:14px;text-wrap:pretty}
@@ -141,7 +141,7 @@ table.gr{border-collapse:collapse;margin:auto}table.gr th{color:var(--y);font-si
 #q{scroll-margin-top:200px}#talk{scroll-margin-bottom:96px}@media(max-width:480px){.hud{height:78px}.hud .me{width:62px;bottom:6px}.hud .th{width:66px;bottom:6px;left:calc(100% - 72px)}.hud .th .rc{left:16px;top:-22px;width:36px}.hud .bubble{right:88px;font-size:13px}.cam{padding:5px 6px 8px}.cs{gap:2px}.rp{height:58px}}
 </style>
 <main id="play" hidden>
-  <div class="bar"><div class="wrap"><button class="btn" id="back">回公會</button><h2 id="pT" tabindex="-1"></h2><div class="dots" id="dots" role="img"></div></div></div>
+  <div class="bar"><div class="wrap"><button class="btn" id="back">回公會</button><h2 id="pT" tabindex="-1"></h2><div class="dots" id="dots" role="img"></div><span id="hL" role="img"></span></div></div>
   <div class="wrap"><div class="know" id="know"></div><div class="hud" id="hud"><div class="city"></div><div class="ln"></div><div class="sc"><span class="cb" id="hB"></span></div><div class="bubble" id="hT" hidden></div><div class="me" id="me"></div><div class="th" id="th"></div></div><div id="game"><p class="q" id="q"></p><div id="scene"></div><div class="talk" id="talk"><span id="cone1" style="display:contents"></span><div class="say" id="say" role="status"></div></div></div><div id="ban"></div><section id="res" class="res" hidden></section></div>
 </main>
 
@@ -217,7 +217,7 @@ body{background:#150d2b}.lead{color:#fff}.lead .btn{color:#2a1254;background:#ff
 @media(max-width:600px){.act{bottom:226px}.dlg{min-height:190px;padding:26px 18px 40px}.pick2{bottom:90px}.pick2 button{font-size:17px;min-height:50px;padding-inline:18px}}
 </style>
 <div id="story" role="dialog" aria-modal="true" aria-label="開場故事" hidden></div>
-<aside id="rec" aria-label="目前戰績"><dl><h2>目前戰績<small id="r_k"></small></h2><div><dt>搶回水晶</dt><dd id="r_c"></dd></div><div><dt>積分</dt><dd id="r_s"></dd></div><div><dt>一次答對</dt><dd id="r_o"></dd></div><div><dt>最長連續</dt><dd id="r_b"></dd></div><div><dt>金幣</dt><dd id="r_g"></dd></div></dl></aside>
+<aside id="rec" aria-label="目前戰績"><dl><h2>目前戰績<small id="r_k"></small></h2><div><dt id="r_l"></dt><dd id="r_c"></dd></div><div><dt>積分</dt><dd id="r_s"></dd></div><div><dt>一次答對</dt><dd id="r_o"></dd></div><div><dt>最長連續</dt><dd id="r_b"></dd></div><div><dt>金幣</dt><dd id="r_g"></dd></div></dl></aside>
 <script>
 /* ===== 小工具與圖 ===== */
 const R=n=>Math.floor(Math.random()*n),pick=a=>a[R(a.length)],shuf=a=>{a=a.slice();for(let i=a.length;i>1;){const j=R(i--);[a[i],a[j]]=[a[j],a[i]];}return a;},seq=(a,b)=>Array.from({length:b-a+1},(_,i)=>a+i),J=a=>a.join('、');
@@ -237,7 +237,7 @@ const nv='<svg viewBox="0 0 100 60" aria-hidden="true"><path d="M20 4h60l18 26-1
 /* 五種操作對應的魔法 */
 const SP={say:['透視術','#7cc8ff'],set:['變身術','#ff9d3c'],add:['召喚術','#6fe0a0'],ins:['空間術','#ffcf4a'],del:['消除術','#ff6b7a']};
 /* 魔導士等級：看積分 */
-const RANK=[[0,'魔法學徒'],[20,'初級魔導士'],[45,'中級魔導士'],[70,'高級魔導士'],[90,'大魔導士']],rank=n=>RANK.filter(r=>n>=r[0]).pop()[1];
+const RANK=[[0,'魔法學徒'],[20,'初級魔導士'],[45,'中級魔導士'],[70,'高級魔導士'],[90,'大魔導士']],rank=n=>W().RANK.filter(r=>n>=r[0]).pop()[1];
 const tok=x=>`<span class="tk">${nv}<b><span>${x}</span></b></span>`,cam=(l,a)=>`<figure class="cam"><figcaption><i></i>${l}</figcaption>${mon(LN,a,6)}</figure>`;
 const plate=()=>{const L='ABCDEFGHJKLMNPQRSTUVWXYZ';return Array.from({length:3},()=>pick(L)).join('')+'-'+(100+R(900));};
 const plates=n=>{const s=new Set();while(s.size<n)s.add(plate());return[...s];},nums=(n,no=[])=>{const s=new Set();while(s.size<n){const x=10+R(89);if(!no.includes(x))s.add(x);}return[...s];};
@@ -433,54 +433,261 @@ const house=(x,y,s,c)=>`<g transform="translate(${x} ${y}) scale(${s})"><ellipse
 const peak=(x,y,w,h,c,d,lava)=>`<path d="M${x-w} ${y}L${x-w*.16} ${y-h}h${w*.32}L${x+w} ${y}z" fill="${c}"/><path d="M${x} ${y-h}h${w*.16}L${x+w} ${y}H${x+w*.12}z" fill="${d}"/>${lava?`<path d="M${x-w*.17} ${y-h}h${w*.34}l-${w*.08} ${h*.16}l${w*.05} ${h*.3}l-${w*.12}-${h*.12}l-${w*.05} ${h*.22}l-${w*.06}-${h*.38}z" fill="#ff7a2a"/><ellipse cx="${x}" cy="${y-h}" rx="${w*.17}" ry="7" fill="#ffd24a"/>`:`<path d="M${x-w*.16} ${y-h}h${w*.32}l${w*.14} ${h*.16}l-${w*.16}-${h*.05}l-${w*.12} ${h*.1}l-${w*.14}-${h*.09}l-${w*.18} ${h*.04}z" fill="#fff" opacity=".85"/>`}`;
 const castle='<g transform="translate(500 170)"><path d="M-120 0v-62h26v-18h16v18h22v-60l28-36 28 36v60h22v-18h16v18h26V0z" fill="#1b0f38"/><path d="M0-158l28 36v60h22v-18h16v18h26V0H0z" fill="#120824"/><path d="M-120-62l13-30 13 30zM68-62l13-30 13 30z" fill="#4a2a86"/><path d="M-10 0v-26q10-14 20 0V0z" fill="#ff5c7a"/><path d="M-9-104h18v16H-9zM-104-44h10v12h-10zM88-44h10v12H88z" fill="#ffd84a"/></g>';
 const seg=(a,b,p,n)=>{const f=.18;return`M${a}C${a[0]+(b[0]-p[0])*f} ${a[1]+(b[1]-p[1])*f} ${b[0]-(n[0]-a[0])*f} ${b[1]-(n[1]-a[1])*f} ${b}`;};
-function world(st,nx,open,boss){
-  const P=[...PT.flat(),[430,262]],at=i=>P[Math.max(0,Math.min(P.length-1,i))],S2=P.slice(1).map((b,i)=>seg(P[i],b,at(i-1),at(i+2)));
-  const pads=PT.flat().map(([x,y],i)=>`<ellipse cx="${x}" cy="${y+34}" rx="74" ry="24" fill="${['#8fd06a','#3f8f5c','#f0dca0','#5d3a3a'][i>>2]}"/><ellipse cx="${x}" cy="${y+30}" rx="66" ry="19" fill="${['#b2e588','#5cb077','#fff0c2','#7d4f49'][i>>2]}"/>`).join('');
-  return`<svg viewBox="0 0 1000 1200" preserveAspectRatio="none" aria-hidden="true"><path fill="#241250" d="M0 0h1000v400H0z"/><circle cx="820" cy="92" r="50" fill="#fff3c9"/><circle cx="800" cy="80" r="44" fill="#241250" opacity=".35"/>${[[70,60],[180,130],[300,50],[250,190],[690,60],[930,180],[600,30],[110,220],[740,190]].map(([x,y])=>`<path d="M${x} ${y-7}l2 5 5 2-5 2-2 5-2-5-5-2 5-2z" fill="#fff"/>`).join('')}
+const land1=()=>`<path fill="#241250" d="M0 0h1000v400H0z"/><circle cx="820" cy="92" r="50" fill="#fff3c9"/><circle cx="800" cy="80" r="44" fill="#241250" opacity=".35"/>${[[70,60],[180,130],[300,50],[250,190],[690,60],[930,180],[600,30],[110,220],[740,190]].map(([x,y])=>`<path d="M${x} ${y-7}l2 5 5 2-5 2-2 5-2-5-5-2 5-2z" fill="#fff"/>`).join('')}
   ${peak(120,330,190,190,'#3b2466','#2c1a50')}${peak(900,340,210,200,'#3b2466','#2c1a50')}${wave(262,'#3a2160')}${castle}
   ${wave(318,'#5a2f3c')}${peak(250,372,130,150,'#7a4144','#5b2d35',1)}${peak(748,372,150,176,'#7a4144','#5b2d35',1)}${peak(500,356,84,80,'#6b383e','#50272f')}${wave(384,'#6d3a40',8)}<path d="M0 520Q140 470 260 512T520 500 780 516 1000 486v26Q860 540 760 534T500 522 240 534 0 544z" fill="#ff7a2a"/><path d="M0 527Q140 480 260 520T520 508 780 524 1000 494v8Q860 534 760 528T500 516 240 528 0 536z" fill="#ffd24a"/>
   ${wave(545,'#e9d39a')}${wave(562,'#2f8fc4',6)}${wave(610,'#3aa3d8')}${[[250,588],[500,574],[740,590],[60,700],[260,706],[500,690],[760,706],[950,690]].map(([x,y])=>`<path d="M${x-30} ${y}q15-10 30 0t30 0" fill="none" stroke="#bfe8fa" stroke-width="5" stroke-linecap="round"/>`).join('')}${[[500,628],[250,660],[748,664],[960,560]].map(([x,y],i)=>`<g transform="translate(${x} ${y}) scale(.8)"><path d="M0-46l18 18V6H-18v-34z" fill="${['#b58cf5','#7fe3f0','#ff9fc0','#b58cf5'][i]}"/><path d="M0-46l18 18V6H0z" fill="#0002"/></g>`).join('')}
   ${wave(762,'#e9d39a')}${wave(776,'#1f6245')}${[[60,800,.9],[250,806,1],[330,790,.7],[500,800,1.05],[560,786,.7],[900,800,.9]].map(a=>tree(...a)).join('')}${wave(824,'#2a7a52',4)}${[[250,900,.95],[500,884,.9],[748,904,1],[40,962,.8],[300,962,.75],[960,968,.9],[520,960,.8]].map(a=>tree(...a)).join('')}
-  ${wave(985,'#5fae55')}${wave(1020,'#76c462',6)}${house(250,1078,.95,'#d9503f')}${house(505,1064,1.05,'#5a78d8')}${house(748,1086,.9,'#e08a2c')}${tree(40,1052,.7,'#3f9a5a','#2f7d48')}${tree(960,1040,.75,'#3f9a5a','#2f7d48')}${[[70,1180],[260,1170],[430,1186],[520,1160],[720,1178],[900,1184],[790,1160]].map(([x,y],i)=>`<circle cx="${x}" cy="${y}" r="6" fill="${['#ffd24a','#ff9fc0','#fff'][i%3]}"/><circle cx="${x+16}" cy="${y+6}" r="5" fill="${['#fff','#ffd24a','#ff9fc0'][i%3]}"/>`).join('')}
-  ${pads}${S2.map((d,i)=>`<path d="${d}" fill="none" stroke="#3a2412" stroke-width="20" stroke-linecap="round" opacity=".45"/>`).join('')}${S2.map((d,i)=>`<path d="${d}" fill="none" stroke="${st[i]?'#ffcf4a':'#f3e3b8'}" stroke-width="${st[i]?11:9}" stroke-linecap="round" stroke-dasharray="${st[i]?'none':'2 22'}"/>`).join('')}</svg>
-  ${LAND.map(([n,x,y],k)=>`<div class="flag${x?'':' rt'}" style="top:${y}%"><b>${'DCBA'[k]}</b>${n}・${FL[k][0]}</div>`).join('')}
-  <button id="boss" class="${boss&&!st.boss?'now':''}" style="left:50%;top:${PB[1]/12}%" ${boss?'':'disabled'}>${st.boss?`封印墨影 ${S_().pt.boss} / ${full('boss')} 分`:boss?'S 級委託：封印墨影':'S 級：搶回 16 顆水晶才開放'}</button>
-  ${PT.flat().map(([x,y],i)=>{const s=st[i],o=open(i),l=FL[i>>2][1][i%4];return`<button class="nd${s?' done':''}${i===nx?' now':''}${i===fresh?' new':''}" data-l="${i}" style="left:${x/10}%;top:${y/12}%" ${o?'':'disabled'} aria-label="${'DCBA'[i>>2]} 級委託 ${i%4+1} ${l.n}，${l.m} 題${s?`，得 ${S_().pt[i]} 分，滿分 ${full(i)} 分`:o?'':'，還沒開放'}"><span class="o">${s?side(CN[(i*3+(i>>2))%8]):`<b>${i%4+1}</b>`}</span><span class="st">${s?`${S_().pt[i]} / ${full(i)} 分`:l.m+' 題'}</span><span class="nm">${l.n}</span></button>`;}).join('')}
+  ${wave(985,'#5fae55')}${wave(1020,'#76c462',6)}${house(250,1078,.95,'#d9503f')}${house(505,1064,1.05,'#5a78d8')}${house(748,1086,.9,'#e08a2c')}${tree(40,1052,.7,'#3f9a5a','#2f7d48')}${tree(960,1040,.75,'#3f9a5a','#2f7d48')}${[[70,1180],[260,1170],[430,1186],[520,1160],[720,1178],[900,1184],[790,1160]].map(([x,y],i)=>`<circle cx="${x}" cy="${y}" r="6" fill="${['#ffd24a','#ff9fc0','#fff'][i%3]}"/><circle cx="${x+16}" cy="${y+6}" r="5" fill="${['#fff','#ffd24a','#ff9fc0'][i%3]}"/>`).join('')}`;
+function world(st,nx,open,boss){
+  const P=[...PT.flat(),[430,262]],at=i=>P[Math.max(0,Math.min(P.length-1,i))],S2=P.slice(1).map((b,i)=>seg(P[i],b,at(i-1),at(i+2)));
+  const pads=PT.flat().map(([x,y],i)=>`<ellipse cx="${x}" cy="${y+34}" rx="74" ry="24" fill="${W().pad[0][i>>2]}"/><ellipse cx="${x}" cy="${y+30}" rx="66" ry="19" fill="${W().pad[1][i>>2]}"/>`).join('');
+  return`<svg viewBox="0 0 1000 1200" preserveAspectRatio="none" aria-hidden="true">${act===2?land2():land1()}
+  ${pads}${S2.map((d,i)=>`<path d="${d}" fill="none" stroke="#3a2412" stroke-width="20" stroke-linecap="round" opacity=".45"/>`).join('')}${S2.map((d,i)=>`<path d="${d}" fill="none" stroke="${i<nx||nx<0?'#ffcf4a':'#f3e3b8'}" stroke-width="${i<nx||nx<0?11:9}" stroke-linecap="round" stroke-dasharray="${i<nx||nx<0?'none':'2 22'}"/>`).join('')}</svg>
+  ${W().LAND.map(([n,x,y],k)=>`<div class="flag${x?'':' rt'}" style="top:${y}%"><b>${'DCBA'[k]}</b>${n}・${W().FL[k][0]}</div>`).join('')}
+  <button id="boss" class="${boss&&!st.boss?'now':''}" style="left:50%;top:${PB[1]/12}%" ${boss?'':'disabled'}>${st.boss?`${W().bossT} ${S_().pt.boss} / ${full('boss')} 分`:boss?`S 級委託：${W().bossT}`:'S 級：闖過 16 關才開放'}</button>
+  ${PT.flat().map(([x,y],i)=>{const s=st[i],o=open(i),l=W().FL[i>>2][1][i%4];return`<button class="nd${s?' done':''}${i===nx?' now':''}${i===fresh?' new':''}" data-l="${i}" style="left:${x/10}%;top:${y/12}%" ${o?'':'disabled'} aria-label="${'DCBA'[i>>2]} 級委託 ${i%4+1} ${l.n}，${l.m} 題${s?`，得 ${S_().pt[i]} 分，滿分 ${full(i)} 分`:''}${o?'':'，還沒開放'}"><span class="o">${s?W().prize(CN[(i*3+(i>>2))%8]):`<b>${i%4+1}</b>`}</span><span class="st">${s?`${S_().pt[i]} / ${full(i)} 分`:l.m+' 題'}</span><span class="nm">${l.n}</span></button>`;}).join('')}
   ${nx>=0?`<div class="hero" style="left:${(nx<16?PT.flat()[nx][0]:500)/10}%;top:${(nx<16?PT.flat()[nx][1]:110)/12}%">${patrol(S_().skin)}</div>`:''}`;
 }
 let fresh=-1,S_=()=>({skin:0,pt:{}});
-const CNT=FL.map(f=>f[1].map(l=>l.m)),TOP=5;
+const TOP=5;
 /* 積分：每題幾分，依序是 D、C、B、A 級和 S 級。16×1＋13×2＋12×2＋7×2＋5×4＝100。答錯過才答對，那一題得一半 */
-const WT=[1,2,2,2,4],full=i=>i>15||i==='boss'?TOP*WT[4]:CNT[i>>2][i%4]*WT[i>>2];
+const full=i=>i>15||i==='boss'?TOP*W().WT[4]:W().FL[i>>2][1][i%4].m*W().WT[i>>2];
 /* S 級委託：猜操作抽 3 題、陣列抽 2 題，每次都不同 */
 const BOSS=()=>shuf([...shuf([...POOL[1][1],POOL[2][1][0],POOL[2][1][1],WHO,TREE]).slice(0,3),...shuf([TELL2,BIG2,BIG3]).slice(0,2)]);
+</script>
+<style>
+/* ===== 百年任務（第二輪）：天空、黃銅齒輪和 Python 咒文 ===== */
+.a2 #map{background:radial-gradient(#fff 1.4px,transparent 2.2px) 0 0/130px 110px,linear-gradient(#0b1b3d,#1d5673 65%,#e39a6b)}.a2 .world{border-color:#8a5f22;box-shadow:0 0 0 4px #e8c06a,0 14px 30px #0007;background:#0e2146}
+.a2 .road{background:repeating-linear-gradient(90deg,#1d4a5e 0 58px,#143645 58px 62px);border-top-color:#8a5f22}.a2 .bar,.a2 #rec{background:#124457}.a2 #play{background:radial-gradient(900px 520px at 80% 0,#1f5f78,transparent),#0b1729;--soft:#14304a;--line:#3f6f88;--bg:#0f2238}
+.a2 .hud{border-color:#3f6f88;background:radial-gradient(circle at 24% 30%,#fff6d0 0 13px,transparent 14px),radial-gradient(#fff 1.4px,transparent 2px) 0 0/70px 50px,linear-gradient(#0b1b3d,#2f7d92)}.a2 .hud .city{opacity:.4}
+.a2 .lot{background:#4a3413}.a2 .bay,.a2 table.gr td{background:#231805}.a2 .bay.pin,.a2 .cell.pin{background:#c42f2a}
+.py{margin:0;background:#0a1220;color:#e8f0fa;border:3px solid #3f6f88;border-radius:12px;padding:12px 16px;overflow-x:auto;font:600 clamp(16px,2.3vw,20px)/1.75 Consolas,Menlo,"DejaVu Sans Mono","Courier New",monospace;text-align:left}
+.py .l{display:block;white-space:pre;width:max-content;min-width:100%}.py .l>b{display:inline-block;width:1.7em;color:#8fa6bd;font-weight:400;user-select:none}
+.pc{display:inline-block;max-width:100%;overflow-x:auto;white-space:pre;background:#0a1220;color:#e8f0fa;border:1.5px solid #3f6f88;border-radius:7px;padding:2px 10px;font:600 .95em/1.6 Consolas,Menlo,"DejaVu Sans Mono","Courier New",monospace;text-align:left;vertical-align:middle}
+.k1{color:#ff9fc6}.k2{color:#7fd4ff}.k3{color:#ffd67a}.k4{color:#a3b8c9}
+.pyb{display:grid;gap:6px}.pyb button{border:2px solid var(--line);border-radius:9px;background:#0a1220;color:#e8f0fa;min-height:46px;padding:4px 12px;text-align:left;font:600 clamp(15px,2.2vw,19px)/1.6 Consolas,Menlo,"DejaVu Sans Mono","Courier New",monospace;white-space:pre;overflow-x:auto}.pyb button:hover:not(:disabled){border-color:var(--y)}.pyb button b{display:inline-block;width:1.7em;color:#8fa6bd;font-weight:400}.pyb button:disabled{opacity:.75}.pyb button.glow{opacity:1}
+.a2 .opt .pc{border:0;background:none;color:inherit;font-size:clamp(16px,2.2vw,19px);padding:0}.a2 .expr .pc{border:0;background:none;font-size:1em}.a2 .expr{font-family:Consolas,Menlo,"DejaVu Sans Mono",monospace;font-weight:600}
+.dlg .who.z{background:#8fe3d2}.a2 .jail::after{display:none}
+/* 追逐畫面：齒輪縮小，歸零站在上面 */
+.a2 .hud .th>svg:first-child{display:block;width:46px;margin:0 auto}.a2 .hud .th .rc{left:14px;top:-50px;width:56px}
+@media(max-width:480px){#rec dd{font-size:16px!important}.a2 .hud .th>svg:first-child{width:32px}.a2 .hud .th .rc{left:9px;top:-36px;width:40px}.py{padding:10px 8px}.a2 .cell{width:50px}.a2 .bay svg{max-width:100%}.a2 .bay .v{width:32px;font-size:16px;line-height:24px}}
+</style>
+<script>
+/* ===== 百年任務：Python 題庫 =====
+   清單的名字：一維是 gear，二維是 tower。o 的 i 一律是「第幾項」（從 1 數），寫成 Python 時會自動減 1 */
+const esc=s=>String(s).replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;');
+const hl=s=>esc(s).replace(/(#.*)|\b(for|in|if|else)\b|\b(print|len|range|append|insert|pop|remove)\b|\b(\d+)\b/g,(m,c,k,f,n)=>`<span class="${c?'k4':k?'k1':f?'k2':'k3'}">${m}</span>`);
+const py=s=>`<div class="py">${s.split('\n').map((l,i)=>`<span class="l"><b>${i+1}</b>${hl(l)}</span>`).join('')}</div>`;
+const pc=s=>`<span class="pc">${hl(s)}</span>`,LS=a=>`[${a.join(', ')}]`,DEF=a=>`gear = ${LS(a)}`;
+const opPy=o=>({say:()=>`print(gear[${o.i-1}])`,set:()=>`gear[${o.i-1}] = ${o.x}`,add:()=>`gear.append(${o.x})`,ins:()=>`gear.insert(${o.i-1}, ${o.x})`,del:()=>`gear.pop(${o.i-1})`})[o.t]();
+const OPN={say:'讀取',set:'寫入',add:'添加',ins:'插入',del:'刪除'},or=(...f)=>()=>pick(f)(),less=n=>shuf(seq(1,9)).slice(0,n),sumA=a=>a.reduce((x,y)=>x+y,0);
+const GEARC=['黃','藍','橘','綠','紫','紅','粉'];
+/* 齒輪圖 */
+const gear=c=>{const[a,b]=COL[c];return`<svg viewBox="0 0 100 100" role="img" aria-label="${c}色齒輪"><g fill="${b}">${seq(0,7).map(i=>`<path d="M41 3h18l4 18H37z" transform="rotate(${i*45} 50 50)"/>`).join('')}</g><circle cx="50" cy="50" r="37" fill="${b}"/><circle cx="50" cy="48" r="32" fill="${a}"/><path d="M24 40a28 28 0 0 1 40-17" fill="none" stroke="#fff" stroke-width="5" stroke-linecap="round" opacity=".55"/><circle cx="50" cy="50" r="12" fill="${b}"/><circle cx="50" cy="51" r="7" fill="#1b1f26"/></svg>`;};
+/* 齒輪架。ix：要不要寫出索引；pin：發光的索引 */
+const rack=(a,o={})=>lot('gear',a.map((x,j)=>bay(j,o.ix?`[${j}]`:'',(gear(GEARC[j%7])+`<span class="v"${o.ix?'':' style="top:38px"'}>${x}</span>`),{a:o.tap?'c'+j:'',c:o.pin===j?'pin':''})));
+/* 印出結果的選擇題。ws：[錯的結果, 原因]，和正解一樣或重複的會自動拿掉 */
+const PO=(q,src,out,ws,tip,end,rep)=>{const s=new Set([out+'']),w=ws.filter(([x])=>!s.has(x+'')&&s.add(x+'')).slice(0,3);return Object.assign(C(q,py(src),[[pc(out)],...w.map(([x,y])=>[pc(x),y])],tip,end,[out+'',...w.map(x=>x[0]+'')].some(x=>x.split('\n')[0].length>15)),{rep,t:{src,out:out+'',n:w.length}});};
+/* 選程式碼的選擇題 */
+const PC=(q,scene,good,ws,tip,end,rep,t)=>{const s=new Set([good]),w=ws.filter(([x])=>!s.has(x)&&s.add(x)).slice(0,3);return Object.assign(C(q,scene,[[pc(good)],...w.map(([x,y])=>[pc(x),y])],tip,end,1),{rep,t:{...t,opts:[good,...w.map(x=>x[0])],n:w.length}});};
+const rp2=(a,ops)=>[a,ops.map(o=>({...o,py:o.py||opPy(o)}))],ptr=(ops,a,s=2)=>ops.map((o,k)=>`第 ${k+s} 行做完是 ${LS(run(ops.slice(0,k+1),a))}`).join('；');
+/* 一維：從 0 開始 */
+const Y={
+ tap(){const a=nums(5),i=1+R(3);let done=0;return{q:`點出 ${pc(`gear[${i}]`)}。`,view:()=>rack(a,{tap:1,ix:done}),tap(c){c=+c.slice(1);if(c===i)return done=1,true;return c===i-1?`你從 1 開始數了。Python 從 0 開始，這個是 gear[${c}]。`:`這個是 gear[${c}]。從左邊開始數：0、1、2……`;},glow:()=>['c'+i],tip:'手指放在最左邊，嘴巴先說「0」，再往右數。',end:`gear[${i}] 是 ${a[i]}，它是第 ${i+1} 個。`,t:{src:`${DEF(a)}\nprint(gear[${i}])`,out:''+a[i]}};},
+ val(){const a=nums(5),i=1+R(3);return PO('這段咒文會印出什麼？',`${DEF(a)}\nprint(gear[${i}])`,a[i],[[a[i-1],`${a[i-1]} 是第 ${i} 個，它的索引是 ${i-1}。Python 從 0 開始數。`],[a[i+1],`${a[i+1]} 的索引是 ${i+1}，多數了一格。`],[i,`${i} 是索引，不是裡面的資料。`]],'在每個數字下面寫上索引：0、1、2、3、4。',`gear[${i}] 是第 ${i+1} 個，就是 ${a[i]}。`,rp2(a,[{t:'say',i:i+1}]));},
+ pin(){const a=nums(5),i=R(5);return Object.assign(F('發紅光的齒輪，用 Python 要怎麼寫？',rack(a,{pin:i}),[['索引',seq(0,5),i]],v=>`gear[${v[0]}]`,v=>v[0]===i+1?`它是第 ${i+1} 個沒錯，可是索引從 0 開始，要再減 1。`:'從最左邊的 0 開始數，數到發紅光的那一個。','第一個是 0，第二個是 1，第三個是 2。',`它是第 ${i+1} 個，索引是 ${i}，寫成 gear[${i}]。`),{t:{src:`${DEF(a)}\nprint(gear[${i}])`,out:''+a[i]}});},
+ s2p0(){const i=2+R(4);return PC(`Scratch 的「gear 的第 ${i} 項」，換成 Python 要怎麼寫？`,'',`gear[${i-1}]`,[[`gear[${i}]`,`gear[${i}] 是第 ${i+1} 個。Scratch 從 1 開始數，Python 從 0 開始數。`],[`gear[${i+1}]`,`方向反了。Python 從 0 開始，數字會比 Scratch 小。`],[`gear(${i-1})`,'數字對了，可是取出元素要用中括號 [ ]。']],'Scratch 的第 1 項，就是 Python 的 gear[0]。',`第 ${i} 項的索引是 ${i} － 1 ＝ ${i-1}。`,null,{});},
+ len(){const n=4+R(4),a=nums(n);return PO('這段咒文會印出什麼？',`${DEF(a)}\nprint(len(gear))`,n,[[n-1,`${n-1} 是最後一個元素的索引。len 是問「有幾個」。`],[a[n-1],`${a[n-1]} 是最後一個元素的資料。len 是問「有幾個」。`],[n+1,'多算了一個，再數一次。']],'len 是 length（長度）的縮寫，就是 Scratch 的「清單長度」。',`gear 有 ${n} 個元素，len(gear) 是 ${n}。`);},
+ last(){const n=6+R(6);return PC(`${pc('len(gear)')} 是 ${n}。哪一個是「最後一個」元素？`,'',`gear[${n-1}]`,[[`gear[${n}]`,`索引從 0 到 ${n-1}，沒有 ${n}，會出現 IndexError（索引超出範圍）。`],[`gear[${n-2}]`,'這是倒數第二個。'],['gear[0]','這是第一個。']],`${n} 個元素，從 0 開始數，會數到多少？`,`有 ${n} 個元素，索引是 0 到 ${n-1}。`,null,{src:`gear = list(range(${n}))`,out:''+(n-1),pr:1});},
+ err(){const n=4+R(3),a=nums(n);return PC('哪一行咒文會失敗，出現 IndexError（索引超出範圍）？',py(DEF(a)),`print(gear[${n}])`,[['print(gear[0])',`gear[0] 是第一個元素，會印出 ${a[0]}。`],[`print(gear[${n-1}])`,`gear[${n-1}] 是最後一個元素，會印出 ${a[n-1]}。`],['print(gear[len(gear) - 1])',`len(gear) - 1 是 ${n-1}，剛好是最後一個元素。`]],'先數有幾個元素，再想最大的索引是多少。',`有 ${n} 個元素，最大的索引是 ${n-1}，沒有 gear[${n}]。`,null,{src:DEF(a),err:1});},
+ ntap(){const a=nums(6),k=2+R(2),i=6-k;let done=0;return{q:`點出 ${pc(`gear[-${k}]`)}。`,view:()=>rack(a,{tap:1,ix:done}),tap(c){c=+c.slice(1);if(c===i)return done=1,true;return c===k?`這是 gear[${k}]。前面有負號，要從右邊往回數。`:c===i-1?'多數了一格。最右邊的就是 -1，不是 0。':`這是 gear[-${6-c}]。從最右邊開始數：-1、-2、-3……`;},glow:()=>['c'+i],tip:'最右邊的是 -1，再往左是 -2。',end:`gear[-${k}] 是倒數第 ${k} 個，就是 ${a[i]}。`,t:{src:`${DEF(a)}\nprint(gear[-${k}])`,out:''+a[i]}};},
+ nval(){const a=nums(6),k=1+R(2);return PO('這段咒文會印出什麼？',`${DEF(a)}\nprint(gear[-${k}])`,a[6-k],[[a[k],`${a[k]} 是 gear[${k}]。有負號，要從後面數。`],[a[5-k],`${a[5-k]} 是 gear[-${k+1}]，多數了一格。`],[a[k-1],`${a[k-1]} 在前面。有負號，要從後面數。`]],'負的索引從最後面數回來：-1 是最後一個。',`gear[-${k}] 是倒數第 ${k} 個，就是 ${a[6-k]}。`,rp2(a,[{t:'say',i:7-k,py:`print(gear[-${k}])`}]));},
+ nyn(){const a=nums(4+R(3));return pick([()=>YN(`${pc('gear[-1]')} 和 ${pc('gear[len(gear) - 1]')} 是同一個元素。`,py(DEF(a)),true,`len(gear) 是 ${a.length}，減 1 是 ${a.length-1}。gear[${a.length-1}] 在哪裡？`,'兩個都找找看，是不是都在最右邊？',`兩個都是最後一個元素 ${a[a.length-1]}。`),()=>YN(`${pc('gear[-1]')} 會出錯，因為沒有「負的」格子。`,py(DEF(a)),false,'剛剛才用過負的索引，它是從哪一邊開始數的？','-1 是有意思的，想想倒數。',`gear[-1] 不會出錯，它是最後一個元素 ${a[a.length-1]}。`)])();},
+ slice(){const a=nums(6),s=1+R(2),e=s+2+R(2);return PO('這段咒文會印出什麼？',`${DEF(a)}\nprint(gear[${s}:${e}])`,LS(a.slice(s,e)),[[LS(a.slice(s,e+1)),`多拿了 gear[${e}]。冒號後面的 ${e} 是終點，拿到它的前一個就停。`],[LS(a.slice(s-1,e)),`gear[${s-1}] 不用拿。從 0 開始數，gear[${s}] 是 ${a[s]}。`],[LS([a[s],a[e]]),'冒號是「從哪裡到哪裡」，中間的也要拿。']],'先在每個數字下面寫索引，再圈出開始和結束。',`從 gear[${s}] 拿到 gear[${e-1}]，共 ${e} － ${s} ＝ ${e-s} 個。`);},
+ sfill(){const a=nums(6),s=1+R(2),e=s+2+R(2);return Object.assign(F(`想拿出 ${pc(LS(a.slice(s,e)))}，要怎麼切？`,rack(a,{ix:1}),[['開始',seq(0,6),s],['結束',seq(0,6),e]],v=>`gear[${v[0]}:${v[1]}]`,v=>v[0]!==s?`第一個要拿的是 ${a[s]}，它的索引是多少？`:v[1]===e-1?`gear[${s}:${e-1}] 不包含 gear[${e-1}]，會少拿最後一個。`:`開始對了。最後要拿的是 ${a[e-1]}，結束要寫它的下一個索引。`,'「結束」那一格不會被拿到，所以要多寫 1。',`gear[${s}:${e}] 會拿索引 ${J(seq(s,e-1))}。`),{t:{src:`${DEF(a)}\nprint(gear[${s}:${e}])`,out:LS(a.slice(s,e))}});},
+ pre(){const a=nums(6),k=2+R(2);return PO('冒號前面沒有寫數字，就是從頭開始。會印出什麼？',`${DEF(a)}\nprint(gear[:${k}])`,LS(a.slice(0,k)),[[LS(a.slice(0,k+1)),`多拿了 gear[${k}]。終點不包含在內。`],[LS(a.slice(k)),`這是 gear[${k}:]，從 ${k} 拿到最後。`],[`[${a[k]}]`,`這只有 gear[${k}] 一個。冒號代表一整段。`]],`gear[:${k}] 就是 gear[0:${k}]。`,`拿出前 ${k} 個：索引 ${J(seq(0,k-1))}。`);}
+};
+/* 五種操作 */
+let ordY=['say','set','add','ins','del'],ordZ=['set','ins','add','del'];
+const s2p=(k,back)=>{if(k===0)ordY=shuf(ordY);const t=ordY[k],i=2+R(2),a=nums(5),x=nums(1,a)[0],o={t,i,x},ts=shuf(Object.keys(OPN).filter(z=>z!==t));
+  if(back){const ok=['add'].includes(t)?[]:[[{t,i:i-1,x},`索引 ${i-1} 是第 ${i} 項，因為 Python 從 0 開始數。`]];return Object.assign(C('這行 Python 咒文，和哪一塊 Scratch 積木一樣？',py(opPy(o)),[[blk(o,'gear')],...[...ok,...ts.map(z=>[{t:z,i,x},`這塊是「${OPN[z]}」。看看英文：${{say:'print 是印出來',set:'等號是把右邊的資料放進左邊',add:'append 是加在後面',ins:'insert 是插入',del:'pop 是拿出來'}[t]}。`])].slice(0,3).map(([z,w])=>[blk(z,'gear'),w])],'先看英文是哪一種操作，再把索引加 1，變成第幾項。',`${opPy(o)} 是「${OPN[t]}」${t==='add'?'，放在最後面':`，索引 ${i-1} 就是第 ${i} 項`}。`,1),{rep:rp2(a,[o]),t:{n:3}});}
+  const bad=t==='add'?[]:[[opPy({t,i:i+1,x}),`操作對了，位置不對。索引 ${i} 是第 ${i+1} 項，Python 的索引要減 1。`]];
+  return PC('這塊 Scratch 積木，換成 Python 要怎麼寫？',`<div class="flow">${blk(o,'gear')}</div>`,opPy(o),[...bad,...ts.map(z=>[opPy({t:z,i,x}),`這行是「${OPN[z]}」，不是「${OPN[t]}」。`])],'append 添加、insert 插入、pop 刪除、等號是寫入、print 是印出來。',`${OPN[t]}：${opPy(o)}。`,rp2(a,[o]),{src:DEF(a),goal:[LS(run([o],a)),t==='say'?''+a[i-1]:'']});};
+const one=k=>{if(k===0)ordZ=shuf(ordZ);const t=ordZ[k],a=nums(4),i=2+R(2),x=nums(1,a)[0],o={t,i,x},r=(...p)=>LS(run(p,a));
+  return PO('執行之後，會印出什麼？',`${DEF(a)}\n${opPy(o)}\nprint(gear)`,r(o),({
+   set:()=>[[r({t:'set',i:i-1,x}),`換錯位置了。gear[${i-1}] 是 ${a[i-1]}，從 0 開始數。`],[r({t:'ins',i,x}),'等號是「換掉」，不會多一個元素。'],[r({t:'set',i:i+1,x}),`gear[${i-1}] 是 ${a[i-1]}，不是 ${a[i]}。`]],
+   ins:()=>[[r({t:'ins',i:i-1,x}),`${x} 的索引要是 ${i-1}，從 0 開始數，它前面會有 ${i-1} 個。`],[r({t:'set',i,x}),'insert 是擠進去，原本的資料會往後移，不會不見。'],[r({t:'add',x}),`有寫位置 ${i-1}，不是放在最後面。`]],
+   add:()=>[[r({t:'ins',i:1,x}),'append 是加在最後面，不是最前面。'],[r({t:'set',i:4,x}),'append 是多一個元素，不會換掉原本的。'],[LS(a),'append 會改變 gear，多一個元素。']],
+   del:()=>[[r({t:'del',i:i-1}),`索引 ${i-1} 是 ${a[i-1]}，從 0 開始數。`],[r({t:'del',i:4}),`pop() 沒寫數字才會拿掉最後一個，這裡寫了 ${i-1}。`],[r({t:'set',i,x:0}),'拿掉之後，後面的會往前補，不會留下 0。']]})[t](),
+   '先把索引 0、1、2、3 寫在數字下面，再動手做。',`${OPN[t]}之後是 ${r(o)}。`,rp2(a,[o]));};
+const multi=n=>()=>{let a,ops,G,w;do{a=nums(4);ops=[];for(let k=0;k<n;k++)ops.push(rop(run(ops,a),k===n-1?['set','ins','del','add']:['set','ins','del'],ops.map(o=>o.x)));ops.forEach((o,k)=>{if(o.x)o.x=nums(1,[...a,...ops.slice(0,k).map(z=>z.x)])[0];});G=run(ops,a);const c=[];
+   ops.forEach((o,k)=>{for(const d of[-1,1])if(o.i&&o.i+d>0)c.push(run(ops.map((y,j)=>j===k?{...y,i:y.i+d}:y),a));like(run(ops.slice(0,k),a),o).forEach(z=>c.push(run(ops.map((y,j)=>j===k?z:y),a)));});w=uniq(G,c.filter(v=>Math.abs(v.length-G.length)<2),v=>v,3);}while(w.length<3||new Set(ops.map(o=>o.t)).size<2);
+  return PO('執行之後，會印出什麼？',`${DEF(a)}\n${ops.map(opPy).join('\n')}\nprint(gear)`,LS(G),w.map(v=>[LS(v),`第 2 行做完應該是 ${LS(run(ops.slice(0,1),a))}。從這裡接著做第 3 行，索引要重新數。`]),'拿紙筆把每一行做完的 gear 寫下來。每次都從 0 開始數。',ptr(ops,a)+'。',rp2(a,ops));};
+const popOf=x=>{let a;do a=shuf([1,2,3,4,5]);while(a[x]===x);return a;};
+const Q8={
+ rem(){const x=1+R(3),a=popOf(x),k=a.indexOf(x),d=i=>LS(a.filter((_,j)=>j!==i));return PO('執行之後，會印出什麼？',`${DEF(a)}\ngear.remove(${x})\nprint(gear)`,d(k),[[d(x),`這是 pop(${x}) 的結果。remove 是找「資料是 ${x}」的那一個。`],[d(x-1),`拿掉的是 ${a[x-1]}。remove(${x}) 要拿掉的是 ${x} 這個數字。`],...shuf(seq(0,4)).map(i=>[d(i),`拿掉的是 ${a[i]}。remove(${x}) 要拿掉的是 ${x} 這個數字。`])],'remove 看資料，pop 看索引。',`remove(${x}) 拿掉資料是 ${x} 的元素，剩下 ${d(k)}。`,rp2(a,[{t:'del',i:k+1,py:`gear.remove(${x})`}]));},
+ pop(){const x=1+R(3),a=popOf(x),k=a.indexOf(x),d=i=>LS(a.filter((_,j)=>j!==i));return PO('執行之後，會印出什麼？',`${DEF(a)}\ngear.pop(${x})\nprint(gear)`,d(x),[[d(k),`這是 remove(${x}) 的結果。pop 是拿掉「索引 ${x}」的那一個。`],[d(x-1),`${a[x-1]} 的索引是 ${x-1}，從 0 開始數。`],...shuf(seq(0,4)).map(i=>[d(i),`${a[i]} 的索引是 ${i}。pop(${x}) 要拿掉索引 ${x}。`])],'remove 看資料，pop 看索引。',`索引 ${x} 是 ${a[x]}，拿掉之後剩下 ${d(x)}。`,rp2(a,[{t:'del',i:x+1}]));},
+ dup(){const[v,w,u]=nums(3),a=pick([[v,w,v,u],[w,v,u,v],[w,v,v,u]]),k=a.indexOf(v),l=a.lastIndexOf(v),r=LS(a.filter((_,j)=>j!==k));return PO(`gear 裡有兩個 ${v}。執行之後，會印出什麼？`,`${DEF(a)}\ngear.remove(${v})\nprint(gear)`,r,[[LS([...a.filter(y=>y!==v)]),'remove 一次只會拿掉一個，不會全部拿掉。'],[LS(a.filter((_,j)=>j!==l)),`有兩個 ${v} 的時候，拿掉的是最前面的那一個。`],[LS(a),`gear 裡找得到 ${v}，一定會拿掉一個。`],[LS(a.filter(y=>y!==w)),`拿掉的是 ${w}，要拿掉的是 ${v}。`]],'remove 從索引 0 開始找，找到第一個就拿掉，然後停下來。',`只拿掉第一個 ${v}，剩下 ${r}。`,rp2(a,[{t:'del',i:k+1,py:`gear.remove(${v})`}]));}
+};
+/* 迴圈 */
+const L9={
+ each(){const a=nums(3);return PO('這段咒文會印出什麼？',`${DEF(a)}\nfor g in gear:\n    print(g)`,a.join('\n'),[['0\n1\n2','這是索引。g 會拿到 gear 裡的「資料」。'],[''+a[0],'迴圈會一直做，直到每個元素都輪過一次。'],[LS(a),'g 一次只拿一個元素，print 會做 3 次。']],'g 輪流變成 gear 裡的每一個元素，每輪一次就做一次縮排的那一行。',`g 依序是 ${J(a)}，每次印一行。`);},
+ idx(){const n=3+R(2),a=nums(n);return PO('這段咒文會印出什麼？',`${DEF(a)}\nfor i in range(len(gear)):\n    print(i)`,seq(0,n-1).join('\n'),[[seq(1,n).join('\n'),'range 從 0 開始，不是從 1 開始。'],[a.join('\n'),'印的是 i（索引），不是 gear[i]（資料）。'],[seq(0,n).join('\n'),`range(${n}) 只有 ${n} 個數字，不包含 ${n}。`]],`len(gear) 是 ${n}，所以是 range(${n})。`,`range(${n}) 是 ${J(seq(0,n-1))}。`);},
+ both(){const a=nums(3),f=(g)=>a.map(g).join('\n');return PO('這段咒文會印出什麼？',`${DEF(a)}\nfor i in range(len(gear)):\n    print(i, gear[i])`,f((x,i)=>i+' '+x),[[f((x,i)=>i+1+' '+x),'索引從 0 開始，i 第一次是 0。'],[f((x,i)=>x+' '+i),'順序反了，先印 i，再印 gear[i]。'],[f((x,i)=>i+' '+i),'gear[i] 是資料，不是索引。']],'把 i 換成 0，寫下印出的那一行；再換成 1、2。',`i 是 0 的時候印出「0 ${a[0]}」，每一輪換下一個。`);}
+};
+const L10={
+ end(){const n=5+R(5);return PO('「最後一次」會印出哪一個數字？',`for i in range(${n}):\n    print(i)`,n-1,[[n,`range(${n}) 不包含 ${n}，會停在前一個。`],[n+1,`range(${n}) 只有 ${n} 個數字，從 0 開始。`],[0,'0 是第一次印的。']],`從 0 開始數 ${n} 個數字，會停在哪裡？`,`range(${n}) 是 0 到 ${n-1}，共 ${n} 個。`);},
+ list(){const s=1+R(4),e=s+3+R(2);return PO('這段咒文會印出什麼？',`print(list(range(${s}, ${e})))`,LS(seq(s,e-1)),[[LS(seq(s,e)),`終點 ${e} 不包含在內。`],[LS(seq(0,e-1)),`有寫起點 ${s}，就從 ${s} 開始。`],[LS([s,e]),'range 是一段連續的數字，中間的也要。']],'和切片一樣：包含開頭，不包含結尾。',`從 ${s} 開始，到 ${e} 的前一個：${e-1}。`);},
+ fill(){const s=2+R(4),n=3+R(2),e=s+n;return Object.assign(F(`想印出 ${J(seq(s,e-1))}，range 要怎麼填？`,py('for i in range(？, ？):\n    print(i)'),[['起點',seq(0,8),s],['終點',seq(3,12),e]],v=>`range(${v[0]}, ${v[1]})`,v=>v[0]!==s?`第一個印出的是 ${s}，起點要寫多少？`:v[1]===e-1?`range(${s}, ${e-1}) 只會印到 ${e-2}，因為不包含終點。`:'起點對了。最後要印的數字，再多 1 就是終點。','包含起點，不包含終點。',`range(${s}, ${e}) 會印出 ${J(seq(s,e-1))}。`),{t:{src:`print(list(range(${s}, ${e})))`,out:LS(seq(s,e-1))}});}
+};
+L10.times=()=>{const s=2+R(4),n=3+R(4),e=s+n;return PO('會印出幾次「滴答」？',`for i in range(${s}, ${e}):\n    print("滴答")`,n,[[n+1,`終點 ${e} 不算，再數一次。`],[e,`起點是 ${s}，不是 0。`],[n-1,`起點 ${s} 有算，再數一次。`],[n+2,`把 i 的數字從 ${s} 開始寫出來，再數一次。`]],`把 i 的數字寫出來：${s}、${s+1}……到 ${e} 的前一個。`,`${e} － ${s} ＝ ${n} 次。`);};
+const L11={
+ sum(){let a;do a=less(4);while(sumA(a)<10);const s=sumA(a);return PO('這段咒文會印出什麼？',`${DEF(a)}\ntotal = 0\nfor g in gear:\n    total = total + g\nprint(total)`,s,[[a[3],`${a[3]} 是最後一個元素。total 會記住之前加的，不會重來。`],[s-a[3],`最後一輪的 ${a[3]} 還沒加進去。`],[s-a[0],`第一輪的 ${a[0]} 忘記加了。`],[s+1,'再加一次。']],'每輪一次，就把 g 加進 total，寫下 total 變成多少。',`${a.join(' ＋ ')} ＝ ${s}。這叫做「累加」。`);},
+ trace(){const a=less(3),c=[a[0],a[0]+a[1],sumA(a)],o=[...new Set([...c,...a,0])].sort((x,y)=>x-y);return Object.assign(F('每一輪做完，total 是多少？',py(`${DEF(a)}\ntotal = 0\nfor g in gear:\n    total = total + g`),c.map((x,i)=>[`第 ${i+1} 輪`,o,x]),null,v=>{const i=v.findIndex((x,j)=>x!==c[j]);return i===0?`total 一開始是 0，第 1 輪的 g 是 ${a[0]}，加起來是多少？`:`第 ${i+1} 輪開始之前，total 是 ${c[i-1]}，這一輪的 g 是 ${a[i]}。`;},'新的 total ＝ 舊的 total ＋ g。',`total 依序是 ${J(c)}。`),{t:{src:`${DEF(a)}\ntotal = 0\nr = []\nfor g in gear:\n    total = total + g\n    r.append(total)\nprint(r)`,out:LS(c)}});},
+ inner(){let a;do a=less(4);while(sumA(a)<12);const s=sumA(a);return PO('小心！「total = 0」的位置不一樣了。會印出什麼？',`${DEF(a)}\nfor g in gear:\n    total = 0\n    total = total + g\nprint(total)`,a[3],[[s,'每一輪都會先把 total 變回 0，加不起來。'],[0,'變回 0 之後，還會再加 g。'],[a[0],`${a[0]} 是第一輪的結果，後面還有 3 輪。`]],'有縮排的每一行，每一輪都會重新做一次。',`每一輪都歸零，最後只剩下最後一個元素 ${a[3]}。`);}
+};
+const L12={
+ cnt(){const a=nums(6),k=a.slice().sort((x,y)=>x-y)[1+R(2)],n=a.filter(x=>x>k).length;return PO('這段咒文會印出什麼？',`${DEF(a)}\nn = 0\nfor g in gear:\n    if g > ${k}:\n        n = n + 1\nprint(n)`,n,[[n+1,`${k} 沒有大於 ${k}，不能算進去。`],[6-n,'這是沒有通過條件的個數。'],[6,'要通過 if 的條件，n 才會加 1。'],[n-1,'漏掉一個，再比一次。']],`一個一個比，大於 ${k} 的打勾，再數有幾個勾。`,`大於 ${k} 的有 ${J(a.filter(x=>x>k))}，共 ${n} 個。`);},
+ filt(){let a,k,g;do{a=nums(5);k=a.slice().sort((x,y)=>x-y)[1];g=a.filter(x=>x>k);}while(key(g)===key(g.slice().sort((x,y)=>x-y)));return PO('這段咒文會印出什麼？',`${DEF(a)}\nbig = []\nfor g in gear:\n    if g > ${k}:\n        big.append(g)\nprint(big)`,LS(g),[[LS(a.filter(x=>x>=k)),`${k} 沒有大於 ${k}，不會放進去。`],[LS(g.slice().sort((x,y)=>x-y)),'append 是照順序放在後面，不會自動排大小。'],[LS(a.filter(x=>x<=k)),'這些是沒有通過條件的。']],'big 一開始是空的，通過條件的才放進去。',`大於 ${k} 的，依照原本的順序放進 big。`);},
+ max(){let a;do a=nums(5);while([0,4].includes(a.indexOf(Math.max(...a))));const m=Math.max(...a);return PO('這段咒文會印出什麼？',`${DEF(a)}\nbest = gear[0]\nfor g in gear:\n    if g > best:\n        best = g\nprint(best)`,m,[[a[4],`${a[4]} 是最後一個。它有比當時的 best 大嗎？`],[a[0],'best 一開始是它，但是後面有更大的，會被換掉。'],[Math.min(...a),'這是最小的。條件是 g > best。'],[a[1],'後面還有更大的，會再被換掉。'],...a.slice(2).map(x=>[x,`再比一次，有比 ${x} 更大的。`])],'best 是「目前最大」。每次遇到更大的，就換掉。',`這是「找最大值」的咒文，最大的是 ${m}。`);}
+};
+/* 二維清單 */
+const mat=(r,c)=>{const n=nums(r*c);return seq(0,r-1).map(i=>n.slice(i*c,i*c+c));},T2=m=>`tower = [\n${m.map(r=>'    '+LS(r)).join(',\n')}\n]`,TV=(m,o={})=>`<div class="lot"><h3>tower</h3>${grid(m,o)}</div>`,RH=n=>seq(0,n-1).map(i=>`[${i}]`),rc=()=>{let r,c;do{r=R(3);c=R(3);}while(r===c);return[r,c];};
+const L13={
+ tap(){const m=mat(3,4),[r,c]=rc();let done=0;return{q:`點出 ${pc(`tower[${r}][${c}]`)}。`,view:()=>TV(m,{tap:1,...(done?{rh:RH(3),ch:RH(4)}:{})}),tap(x){const[p,q]=x.split(',').map(y=>y-1);if(p===r&&q===c)return done=1,true;return p===c&&q===r?'順序反了。先看第幾列（橫的），再看第幾行（直的）。':p===r-1&&q===c-1?'你從 1 開始數了。兩個索引都從 0 開始。':`這是 tower[${p}][${q}]。`;},glow:()=>[`${r+1},${c+1}`],tip:'第一個中括號選列，第二個中括號選行，都從 0 開始數。',end:`tower[${r}][${c}] 是第 ${r+1} 列、第 ${c+1} 行，就是 ${m[r][c]}。`,t:{src:`${T2(m)}\nprint(tower[${r}][${c}])`,out:''+m[r][c]}};},
+ pin(){const m=mat(3,4),[r,c]=rc();return Object.assign(F('發紅光的格子，用 Python 要怎麼寫？',TV(m,{pin:[r+1,c+1]}),[['第一個索引',seq(0,4),r],['第二個索引',seq(0,4),c]],v=>`tower[${v[0]}][${v[1]}]`,v=>v[0]===c&&v[1]===r?'數字對了，順序反了。先寫列，再寫行。':v[0]===r+1||v[1]===c+1?`它在第 ${r+1} 列、第 ${c+1} 行。可是 Python 從 0 開始，都要減 1。`:v[0]!==r?'先看左邊，它在第幾列？再減 1。':'列對了。再看上面，它在第幾行？再減 1。','先找第幾列、第幾行，兩個數字都減 1。',`第 ${r+1} 列、第 ${c+1} 行，寫成 tower[${r}][${c}]。`),{t:{src:`${T2(m)}\nprint(tower[${r}][${c}])`,out:''+m[r][c]}});},
+ val(){const m=mat(3,3),[r,c]=pick([[1,2],[2,1]]);return PO('這段咒文會印出什麼？',`${T2(m)}\nprint(tower[${r}][${c}])`,m[r][c],[[m[r-1][c-1],`這是 tower[${r-1}][${c-1}]。兩個索引都從 0 開始數。`],[m[c][r],'順序反了。先選列，再選行。'],[m[1][1],'這是 tower[1][1]，正中間那一格。']],`先找 tower[${r}] 是哪一列，再從那一列找索引 ${c}。`,`tower[${r}] 是 ${LS(m[r])}，裡面索引 ${c} 的是 ${m[r][c]}。`);},
+ row(){const m=mat(3,3),r=1+R(2),c=0;return PO('只寫一個索引，會印出什麼？',`${T2(m)}\nprint(tower[${r}])`,LS(m[r]),[[LS(m[r-1]),`這是 tower[${r-1}]，從 0 開始數。`],[LS(m.map(x=>x[r])),'這是直的一行。一個索引選到的是橫的一整列。'],[m[r][c],'只寫一個索引，會拿到一整列，不是一個數字。']],'tower 的每一個元素，本身就是一個清單。',`tower[${r}] 是一整列：${LS(m[r])}。`);}
+};
+const RCS=[[2,3],[3,4],[4,3],[3,2],[2,4],[4,2]];
+const L14={
+ len(){const[r,c]=pick(RCS),m=mat(r,c),z=R(2),g=z?c:r;return PO('這段咒文會印出什麼？',`${T2(m)}\nprint(len(tower${z?'[0]':''}))`,g,[[z?r:c,z?'len(tower[0]) 是問第一列裡面有幾個。':'len(tower) 是問 tower 裡面有幾列。'],[r*c,'這是全部的格子。len 只數最外面那一層。'],[r+c,'不用加起來。'],[r*c+1,'再數一次。']],'tower 是裝著好幾個清單的清單。',z?`tower[0] 是第一列 ${LS(m[0])}，有 ${c} 個。`:`tower 裡面有 ${r} 列，len(tower) 是 ${r}。`);},
+ last(){let r,c;do{r=3+R(4);c=3+R(4);}while(r===c);return Object.assign(F(`tower 有 ${r} 列，每列 ${c} 個。最後一個元素怎麼寫？`,'',[['第一個索引',seq(1,7),r-1],['第二個索引',seq(1,7),c-1]],v=>`tower[${v[0]}][${v[1]}]`,v=>v[0]===r&&v[1]===c?`會出現 IndexError！索引從 0 開始，最大只到 ${r-1} 和 ${c-1}。`:v[0]===c-1&&v[1]===r-1?'順序反了。先寫列，再寫行。':'列數減 1、行數減 1，再試一次。','最後一個的索引，會比個數少 1。',`tower[${r-1}][${c-1}]。`),{t:{src:`tower = [[y * 10 + x for x in range(${c})] for y in range(${r})]\nprint(tower[-1][-1])`,out:''+((r-1)*10+c-1)}});},
+ total(){let r,c;do{r=2+R(4);c=3+R(5);}while(r===c);const p=(r+1)*(c+1);return Object.assign(F(`最後一個元素是 ${pc(`tower[${r}][${c}]`)}。tower 共有幾個元素？`,'',[['元素個數',[...new Set([p,r*c,r+c,(r+1)*c,p+3])].sort((x,y)=>x-y),p]],null,v=>v[0]===r*c?`${r} × ${c} 少算了。從 0 數到 ${r}，總共有幾列？`:v[0]===r+c?'要用乘的，不是用加的。':v[0]===(r+1)*c?`列數對了。從 0 數到 ${c}，每列有幾個？`:'先算有幾列、每列幾個，再相乘。','和第一輪不一樣！這次從 0 開始，列和行都要先加 1。',`${r+1} 列 × ${c+1} 個 ＝ ${p}。`),{t:{src:`print(len([0 for a in range(${r+1}) for b in range(${c+1})]))`,out:''+p}});}
+};
+const L15={
+ cnt(){const[r,c]=pick([[2,3],[3,4],[4,3],[3,5],[2,5],[4,5]]);return PO('這段咒文會印出什麼？',`n = 0\nfor r in range(${r}):\n    for c in range(${c}):\n        n = n + 1\nprint(n)`,r*c,[[r+c,'要用乘的。外面每一輪，裡面都會從頭做一次。'],[c,'外面的迴圈不只做一輪。'],[r,'裡面的迴圈也會做好幾次。']],`外面做 ${r} 輪，每一輪裡面做 ${c} 次。`,`${r} × ${c} ＝ ${r*c}。`);},
+ kth(){const c=2+R(2),k=c+1+R(2),f=i=>Math.floor(i/c)+' '+i%c;return PO(`「第 ${k} 行」會印出什麼？`,`for r in range(3):\n    for c in range(${c}):\n        print(r, c)`,f(k-1),[[f(k),'多數了一行。第 1 行是「0 0」。'],[(k-1)%c+' '+Math.floor((k-1)/c),'裡面的 c 變得比較快，外面的 r 要等裡面做完才換。'],['0 '+(k-1),`c 只有 0 到 ${c-1}，做完就要換下一個 r。`],[f(k-2),'少數了一行。第 1 行是「0 0」。'],[f(k+1),'第 1 行是「0 0」，慢慢往下寫。']],'從「0 0」開始，一行一行寫下來。',`前幾行是：${seq(0,k-1).map(i=>'「'+f(i)+'」').join('、')}。`);}
+ ,line(){let m,k,z,row,col,all,g;do{const n=[...less(9)];m=[n.slice(0,3),n.slice(3,6),n.slice(6,9)];k=1+R(2);z=R(2);row=sumA(m[k]);col=sumA(m.map(x=>x[k]));g=z?col:row;all=[row,col,sumA(m[k-1]),45];}while(new Set(all).size<4);return PO('這段咒文會印出什麼？',`${T2(m)}\ntotal = 0\nfor i in range(3):\n    total = total + tower${z?`[i][${k}]`:`[${k}][i]`}\nprint(total)`,g,[[z?row:col,z?`第一個索引 i 一直變，第二個固定是 ${k}，加的是直的一行。`:`第一個索引固定是 ${k}，加的是橫的一列。`],[all[2],'從 0 開始數，加錯列了。'],[45,'這是全部加起來，迴圈只做 3 次。']],'把 i 換成 0、1、2，寫出加了哪三格。',`加的是 ${(z?m.map(x=>x[k]):m[k]).join(' ＋ ')} ＝ ${g}。`);}
+};
+/* 修復咒文 */
+const LINES=(o,log)=>`<div class="pyb">${o.map((l,k)=>`<button data-a="${k}" ${log&&log.includes(k)?'disabled':''}><b>${log?log.includes(k)?log.indexOf(k)+1:'':k+1}</b>${hl(l)}</button>`).join('')}</div>`;
+const L16={
+ order(){const a=less(4),k=4+R(2),[goal,p,out]=pick([()=>['印出全部的總和',['total = 0','for g in gear:','    total = total + g','print(total)'],sumA(a)],()=>[`印出有幾個元素大於 ${k}`,['n = 0','for g in gear:',`    if g > ${k}:`,'        n = n + 1','print(n)'],a.filter(x=>x>k).length],()=>['印出最大的數字',['best = gear[0]','for g in gear:','    if g > best:','        best = g','print(best)'],Math.max(...a)]])();let o;do o=shuf(p);while(key(o)===key(p));let log=[];
+  return{q:`咒文被打散了！依序點每一行，拼成「${goal}」的程式。`,view:()=>`${py(DEF(a))}<div class="ask">${LINES(o,log)}<div><button class="btn" data-a="re" ${log.length?'':'disabled'}>重來</button></div></div>`,tap(c){if(c==='re'){log=[];return;}log.push(+c);if(log.length<p.length)return;const i=log.findIndex((j,q)=>o[j]!==p[q]);if(i<0)return true;log=[];return i===0?'第 1 行要先準備好變數，迴圈才有東西可以用。':`前 ${i} 行是對的。第 ${i+1} 行，看看縮排的多寡，它應該在誰的裡面？`;},glow:()=>[log.every((j,q)=>o[j]===p[q])?''+o.indexOf(p[log.length]):'re'],tip:'順序是：準備變數、開始迴圈、縮排的動作、最後印出來。',end:`先準備變數，再用迴圈一個一個處理，最後印出 ${out}。`,t:{src:[DEF(a),...p].join('\n'),out:''+out}};},
+ bug(){const a=less(5),s=sumA(a),D=DEF(a),[goal,ls,i,fix,out,why]=pick([
+   ['印出總和',[D,'total = 0','for i in range(1, len(gear)):','    total = total + gear[i]','print(total)'],2,'for i in range(len(gear)):',s,`從 1 開始，會漏掉 gear[0]。改成 range(len(gear))。`],
+   ['印出總和',[D,'total = 0','for i in range(len(gear) + 1):','    total = total + gear[i]','print(total)'],2,'for i in range(len(gear)):',s,'多做一輪，gear[5] 不存在，會出現 IndexError。改成 range(len(gear))。'],
+   ['印出總和',[D,'total = 0','for g in gear:','    total = g','print(total)'],3,'    total = total + g',s,'這樣每次都換掉，只會剩下最後一個。改成 total = total + g。'],
+   ['印出每一個元素',[D,'for g in gear','    print(g)'],1,'for g in gear:',a.join('\n'),'for 的最後面少了冒號「:」，會出現 SyntaxError（語法錯誤）。'],
+   ['印出最後一個元素',[D,'n = len(gear)','print(gear[n])'],2,'print(gear[n - 1])',a[4],'n 是 5，可是索引最大只到 4。改成 gear[n - 1]。'],
+   ['印出最大的數字',[D,'best = gear[0]','for g in gear:','    if g < best:','        best = g','print(best)'],3,'    if g > best:',Math.max(...a),'小於符號會找到最小的。改成 g > best。']]);
+  if(ls[3]==='    total = g'&&a[4]===s)return L16.bug();
+  return{q:`這段咒文想要「${goal}」，但是有「一行」寫錯了。點出那一行！`,view:()=>LINES(ls),tap:c=>+c===i||`第 ${+c+1} 行沒有問題。${+c<i?'再往下看。':'再往上看。'}`,glow:()=>[''+i],tip:'檢查三件事：從哪裡開始、到哪裡結束、每一輪做了什麼。',end:`第 ${i+1} 行：${why}`,t:{src:ls.map((l,j)=>j===i?fix:l).join('\n'),out:''+out,bad:ls.join('\n')}};}
+};
+/* 最終關才有：是哪兩行做的 */
+const WHO2=()=>{let a,S,G,w;const pp=z=>z.map(opPy).join('\n');do{a=nums(5);S=[rop(a,['ins','del','set'])];S.push(rop(run(S,a),['ins','del','set'],[S[0].x]));S.forEach((o,k)=>{if(o.x)o.x=nums(1,[...a,...S.slice(0,k).map(z=>z.x)])[0];});G=run(S,a);
+   const c=[[S[1],S[0]],...S.flatMap((o,k)=>[-1,1].filter(d=>o.i+d>0).map(d=>S.map((z,j)=>j===k?{...z,i:z.i+d}:z))),...like(a,S[0]).map(z=>[z,S[1]])].filter(z=>run(z,a).length===G.length&&z.every(o=>!o.i||o.i<=a.length));w=uniq(G,c,z=>run(z,a),3);}while(w.length<3||key(G)===key(a));
+  return PC('是哪兩行咒文做的？',`<div class="ask">${['施法前','施法後'].map((l,i)=>`<div class="fr"><span>${l}</span><div>${pc(LS(i?G:a))}</div></div>`).join('')}</div>`,pp(S),w.map(z=>[pp(z),`執行它會得到 ${LS(run(z,a))}。`]),'先找不見的數字和新的數字，再用 0 開始數位置。',ptr(S,a,1)+'。',rp2(a,S),{src:DEF(a),goal:[LS(G),'']});};
+const LV2=(n,k,qs)=>LV(n,k,qs);
+/* ===== 百年任務 16 關。要增減題目，改中括號裡的內容 ===== */
+const FL2=[
+['從 0 開始',[
+ LV2('從 0 數起','Python 的索引從 0 開始：gear[0] 是第一個，gear[1] 是第二個。',[Y.tap,Y.val,or(Y.pin,Y.s2p0)]),
+ LV2('有幾個齒輪','len(gear) 是元素的個數。最後一個元素的索引，是個數減 1。',[Y.len,Y.last,Y.err]),
+ LV2('倒著數','負的索引從後面數回來：gear[-1] 是最後一個，gear[-2] 是倒數第二個。',[Y.ntap,Y.nval,Y.nyn]),
+ LV2('切一段','gear[1:4] 會拿索引 1、2、3。包含開頭，不包含結尾。',[Y.slice,Y.pre,Y.sfill])]],
+['五種咒文',[
+ LV2('積木翻譯','寫入用「=」、添加用 append、插入用 insert、刪除用 pop、讀取用 gear[索引]。Scratch 的第幾項，減 1 就是索引。',[()=>s2p(0),()=>s2p(1),()=>s2p(2,1)]),
+ LV2('施展咒文','一行咒文就是一種操作。insert 和 pop 的位置，也是從 0 開始數。',[()=>one(0),()=>one(1),()=>one(2)]),
+ LV2('連續咒文','程式從上往下，一行一行執行。每做完一行，索引都要重新數。',[multi(2),multi(2),multi(3)]),
+ LV2('雙胞胎咒文','pop(2) 拿掉「索引」是 2 的元素；remove(2) 拿掉「資料」是 2 的元素。',[Q8.rem,Q8.pop,Q8.dup])]],
+['迴圈',[
+ LV2('一個接一個','for 迴圈會讓變數輪流變成清單裡的每一個元素。有縮排的，就是每一輪要做的事。',[L9.each,L9.idx,L9.both]),
+ LV2('數字產生器','range(5) 是 0、1、2、3、4。range(2, 5) 是 2、3、4。都不包含最後的數字。',[L10.end,or(L10.list,L10.times),L10.fill]),
+ LV2('越加越多','先準備 total = 0，再用迴圈把每個元素加進去，這叫做「累加」。',[L11.trace,L11.sum,L11.inner]),
+ LV2('挑出來','迴圈裡面加上 if，就能從清單裡挑出想要的元素。',[L12.cnt,L12.filt,L12.max])]],
+['二維清單',[
+ LV2('清單裡的清單','二維清單要用兩個中括號：tower[列][行]，兩個都從 0 開始數。',[L13.tap,L13.pin,or(L13.val,L13.row)]),
+ LV2('有幾列幾行','len(tower) 是有幾列，len(tower[0]) 是每一列有幾個。',[L14.len,L14.last,L14.total]),
+ LV2('雙層迴圈','外面的迴圈每做一輪，裡面的迴圈就會從頭到尾做一次。',[or(L15.cnt,L15.kth),L15.line]),
+ LV2('修復咒文','先看縮排，再看從哪裡開始、到哪裡結束。每一行都有它的位置。',[L16.order,L16.bug])]]
+];
+const BOSS2=()=>shuf([...shuf([WHO2,L16.bug,L16.order,multi(3)]).slice(0,3),...shuf([L12.filt,L15.line,L13.pin,Y.sfill,L11.inner]).slice(0,2)]).map(g=>({g}));
+
+/* 時鐘守門人「歸零」 */
+const zero=m=>`<svg class="rc" viewBox="0 0 120 112" aria-hidden="true"><path d="M42 92l-8 16h16zM78 92l8 16H70z" fill="#8a5f22"/><path d="M12 56q-12 6-8 22M108 56q12 6 8 22" fill="none" stroke="#c99b4a" stroke-width="7" stroke-linecap="round"/><path d="M50 4h20v10H50z" fill="#8a5f22"/><circle cx="60" cy="56" r="46" fill="#8a5f22"/><circle cx="60" cy="54" r="42" fill="#e8c06a"/><circle cx="60" cy="54" r="34" fill="#f4fbf8"/>${seq(0,11).map(i=>`<path d="M58.6 23h2.8v6h-2.8z" fill="#2b5563" transform="rotate(${i*30} 60 54)"/>`).join('')}<path d="M60 40V28" stroke="#c42f2a" stroke-width="4" stroke-linecap="round"/>${m==='joy'?'<path d="M40 54q6-9 12 0M68 54q6-9 12 0" fill="none" stroke="#143645" stroke-width="4" stroke-linecap="round"/><path d="M48 64q12 15 24 0z" fill="#143645"/>':`<circle cx="46" cy="52" r="6.5" fill="#143645"/><circle cx="74" cy="52" r="6.5" fill="#143645"/><circle cx="48" cy="50" r="2" fill="#fff"/><circle cx="76" cy="50" r="2" fill="#fff"/>${m==='sad'?'<path d="M50 72q10-9 20 0" fill="none" stroke="#143645" stroke-width="4" stroke-linecap="round"/><path d="M80 60q-5 8 0 11t0-11z" fill="#59b4e8"/>':'<path d="M36 43l14 3M84 43l-14 3" stroke="#143645" stroke-width="4" stroke-linecap="round"/><path d="M52 69h16" stroke="#143645" stroke-width="4" stroke-linecap="round"/>'}`}</svg>`;
+
+/* 百年任務的地圖：雲海港口 → 齒輪森林 → 沙漏沙漠 → 浮空書庫 → 零時鐘塔 */
+const LANDB=[['雲海港口',4,83.3],['齒輪森林',0,64.6],['沙漏沙漠',4,45.3],['浮空書庫',0,26.6]];
+const cloud=(x,y,s,c='#fff')=>`<g transform="translate(${x} ${y}) scale(${s})" fill="${c}"><ellipse rx="58" ry="17"/><circle cx="-22" cy="-13" r="19"/><circle cx="12" cy="-21" r="25"/><circle cx="36" cy="-9" r="15"/></g>`;
+const cog=(x,y,r,c,d)=>`<g transform="translate(${x} ${y})"><g fill="${c}">${seq(0,7).map(i=>`<path d="M${-r*.2} ${-r*1.25}h${r*.4}l${r*.1} ${r*.4}h${-r*.6}z" transform="rotate(${i*45})"/>`).join('')}</g><circle r="${r}" fill="${c}"/><circle r="${r*.62}" fill="${d}"/><circle r="${r*.26}" fill="${c}"/></g>`;
+const cogTree=(x,y,s,c,d)=>`<g transform="translate(${x} ${y}) scale(${s})"><ellipse cx="0" cy="4" rx="26" ry="6" fill="#0003"/><path d="M-6-44H6V4H-6z" fill="#7a5426"/>${cog(0,-62,27,c,d)}</g>`;
+const balloon=(x,y,s,c)=>`<g transform="translate(${x} ${y}) scale(${s})"><path d="M-14-22l5 22M14-22L9 0" stroke="#5a3a18" stroke-width="2.5"/><path d="M-12-2h24l-3 17H-9z" fill="#8a5f22"/><path d="M0-92c32 0 38 34 24 54L14-22h-28l-10-16C-38-58-32-92 0-92z" fill="${c}"/><path d="M0-92c13 0 15 46 5 70h-10C-15-46-13-92 0-92z" fill="#fff" opacity=".45"/></g>`;
+const sandg=(x,y,s)=>`<g transform="translate(${x} ${y}) scale(${s})"><ellipse cx="0" cy="3" rx="34" ry="7" fill="#0003"/><path d="M-20-72h40q0 24-15 34 15 10 15 34h-40q0-24 15-34-15-10-15-34z" fill="#e9fbff" opacity=".9"/><path d="M-14-56h28q-2 10-14 18-12-8-14-18zM-17-6q2-16 17-18 15 2 17 18z" fill="#f0a63a"/><path d="M-27-80h54v9h-54zM-27-6h54V4h-54z" fill="#8a5f22"/></g>`;
+const isle=(x,y,s,c)=>`<g transform="translate(${x} ${y}) scale(${s})"><path d="M-58 0h116L22 44 4 62-16 42z" fill="#4a3a6b"/><ellipse rx="60" ry="13" fill="#7fc9a0"/><path d="M-34-46h26V-2h-26z" fill="${c}"/><path d="M-34-46h6V-2h-6z" fill="#0003"/><path d="M-5-58h20V-2H-5z" fill="#e8c06a"/><path d="M-5-58h5V-2h-5z" fill="#0003"/><path d="M18-40h18v38H18z" fill="#5aa9d6"/></g>`;
+const clockT=lit=>`<g transform="translate(500 172)"><path d="M-46 0v-104h92V0z" fill="${lit?'#dcb670':'#3b3f5c'}"/><path d="M0-104h46V0H0z" fill="#0002"/><path d="M-58-102L0-164l58 62z" fill="${lit?'#1f7f86':'#26294a'}"/><circle cy="-64" r="33" fill="#8a5f22"/><circle cy="-64" r="27" fill="${lit?'#fffbe0':'#cfd6e6'}"/><path d="M0-64v-20${lit?'M0-64l13 8':''}" stroke="#c42f2a" stroke-width="5" stroke-linecap="round"/><path d="M-96 0v-52l18-24 18 24V0zM60 0v-52l18-24 18 24V0z" fill="${lit?'#b98a3e':'#2c2f50'}"/><path d="M-11 0v-22q11-13 22 0V0z" fill="#ffd76a"/></g>`;
+const land2=()=>`<path fill="#0e2146" d="M0 0h1000v400H0z"/><circle cx="500" cy="118" r="190" fill="#8fe3d2" opacity=".13"/><circle cx="500" cy="118" r="120" fill="#8fe3d2" opacity=".14"/>${[[70,60],[180,130],[300,50],[250,190],[690,60],[930,180],[840,80],[110,220],[740,190],[610,36],[390,120]].map(([x,y])=>`<path d="M${x} ${y-7}l2 5 5 2-5 2-2 5-2-5-5-2 5-2z" fill="#fff"/>`).join('')}
+  ${wave(225,'#1b3a66')}${clockT(0)}${cloud(330,200,.8,'#8fb4cf')}${cloud(680,206,.85,'#8fb4cf')}${wave(318,'#3d3a78')}${isle(250,350,.85,'#d9503f')}${isle(748,350,.9,'#6fbf73')}${isle(500,330,.6,'#b58cf5')}${wave(400,'#4f4a92',8)}${cloud(500,474,.8,'#8f8bd0')}${cloud(250,478,.65,'#8f8bd0')}${cloud(752,474,.7,'#8f8bd0')}
+  ${wave(545,'#f0b45e')}${wave(575,'#f5c678',10)}${wave(690,'#ecaf57',6)}${sandg(250,668,.8)}${sandg(750,676,.95)}${sandg(500,618,.55)}${[[60,560],[930,566],[500,716],[60,726],[940,730]].map(([x,y])=>`<path d="M${x-46} ${y}q46-40 92 0" fill="none" stroke="#d98f38" stroke-width="6" stroke-linecap="round"/>`).join('')}
+  ${wave(762,'#1c5a58')}${wave(782,'#256f69')}${[[60,802,.85,'#c9862e','#ffd98a'],[250,812,.95,'#3f9a8c','#a6e8d8'],[500,802,1,'#b5622e','#ffc28a'],[750,816,.9,'#3f9a8c','#a6e8d8'],[940,798,.8,'#c9862e','#ffd98a']].map(a=>cogTree(...a)).join('')}${wave(830,'#2f8278',4)}${[[250,918,.9,'#c9862e','#ffd98a'],[500,912,.8,'#3f9a8c','#a6e8d8'],[750,920,.95,'#b5622e','#ffc28a'],[40,966,.7,'#3f9a8c','#a6e8d8'],[960,968,.75,'#c9862e','#ffd98a']].map(a=>cogTree(...a)).join('')}
+  ${wave(985,'#7fc4e6')}${wave(1030,'#a9dcf2',6)}${balloon(250,1080,.85,'#e0563f')}${balloon(503,1066,.8,'#5a78d8')}${balloon(748,1086,.9,'#e08a2c')}${[[60,1010,.8],[940,1012,.85],[60,1186,1.1],[260,1178,1],[470,1192,1.2],[700,1182,1.1],[930,1190,1.2]].map(a=>cloud(...a)).join('')}`;
+const towerArt=lit=>`<svg viewBox="0 0 1200 800" preserveAspectRatio="xMidYMid slice" aria-hidden="true"><path fill="${lit?'#1d5673':'#0b1530'}" d="M0 0h1200v800H0z"/><path fill="${lit?'#e39a6b':'#16294d'}" opacity=".75" d="M0 420h1200v380H0z"/>${Array.from({length:40},(_,i)=>`<circle cx="${(i*137)%1200}" cy="${(i*89)%380}" r="${1.4+i%3*.8}" fill="#fff" opacity="${lit?.8:.5}"/>`).join('')}<circle cx="600" cy="270" r="260" fill="#ffe9a8" opacity="${lit?.25:.06}"/><g transform="translate(-650 90) scale(2.5)">${clockT(lit)}</g>${[[150,560,2],[420,620,2.2],[800,620,2.4],[1080,560,2],[600,700,3],[200,740,3],[1000,740,3]].map(([x,y,s])=>cloud(x,y,s,lit?'#fff1dc':'#2b4470')).join('')}</svg>`;
+const letterArt=()=>`<svg viewBox="0 0 1200 800" preserveAspectRatio="xMidYMid slice" aria-hidden="true"><path fill="#1d1140" d="M0 0h1200v800H0z"/><circle cx="600" cy="320" r="420" fill="#8fe3d2" opacity=".1"/><circle cx="600" cy="320" r="270" fill="#ffcf4a" opacity=".12"/><g transform="rotate(-4 600 320)"><path d="M400 90h400v440H400z" fill="#f3e3b8"/><path d="M400 90h400v440H400z" fill="none" stroke="#c99b4a" stroke-width="10"/><text x="600" y="172" text-anchor="middle" font-size="52" fill="#5a1f3a" font-family="Huninn,sans-serif">百年任務</text><g font-family="Consolas,Menlo,DejaVu Sans Mono,monospace" font-size="24" fill="#2b4a63" font-weight="700"><text x="440" y="240">gear = [ ]</text><text x="440" y="284">for i in range(16):</text><text x="488" y="328">gear.append(i)</text><text x="440" y="372">print(gear[0])</text></g><circle cx="600" cy="462" r="40" fill="#c42f2a"/><text x="600" y="478" text-anchor="middle" font-size="44" fill="#ffe9a8" font-weight="700">0</text></g></svg>`;
+
+/* ===== 兩輪各自的文字、圖和關卡 ===== */
+const ACT={
+1:{FL,LAND,WT:[1,2,2,2,4],RANK,BOSS,pad:[['#8fd06a','#3f8f5c','#f0dca0','#5d3a3a'],['#b2e588','#5cb077','#fff0c2','#7d4f49']],prize:side,foe:coon,item:'水晶',got:'搶回水晶',S:'',
+  h1:'星燈魔法公會',lead:'沿著地圖完成委託，從墨影手中搶回 16 顆水晶，重新點亮星燈！',first:'接下第一張委託',bossT:'封印墨影',cert:'看魔導士證書',
+  bossK:'墨影吸收了水晶的力量！5 題各種題型都有，每猜對一題就追近一步。',go:c=>`${c}色水晶被偷了，快追！`,more:'墨影又施了魔法，繼續追！',hi:'嘿嘿，看得穿我的魔法嗎？',lose:['嘿嘿，猜錯了！','差得遠呢！','再見啦！','你追不到我！'],hit:'可惡！',fin:'不可能！被看穿了！',
+  back:'墨影的倒轉魔法',win:c=>`搶回${c}色水晶！`,run:'墨影丟下水晶逃走了……下一張委託再追！',rp:'重播：墨影施的魔法',
+  licT:'魔導士證書',licK:'墨影被封印，16 顆水晶都回來了，星燈再次亮起！',licP:'通過二維陣列與 Scratch 清單試煉，封印墨影',licF:()=>`<div class="jail">${coon('sad')}</div>`},
+2:{FL:FL2,LAND:LANDB,WT:[1,2,2,2,4],RANK:[[0,'見習咒文師'],[20,'初級咒文師'],[45,'中級咒文師'],[70,'高級咒文師'],[90,'百年魔導士']],BOSS:BOSS2,pad:[['#8fb9d6','#1f6a5e','#d99a44','#4a3a6b'],['#e6f6ff','#58b39c','#ffe0a3','#8a7fc4']],prize:gear,foe:zero,item:'齒輪',got:'找回齒輪',S:'c',
+  h1:'百年任務',lead:'飛上天空，解開古代咒文「Python」，找回 16 個時間齒輪，讓停了一百年的零時鐘塔再次走動！',first:'接下百年任務',bossT:'喚醒零時鐘塔',cert:'看百年魔導士證書',
+  bossK:'歸零站在鐘塔的大門前。5 題古代咒文，全部解開，時間就會再次走動！',go:c=>`歸零帶走了${c}色齒輪，快追！`,more:'歸零又寫下一段咒文，繼續追！',hi:'滴答。你，會從 0 開始數嗎？',lose:['滴答。數錯了。','時間不等人。','再從 0 數一次。','齒輪，我帶走了。'],hit:'……答對了。',fin:'鐘聲……響了。',
+  back:'時間歸零',win:c=>`找回${c}色齒輪！`,run:'歸零放下齒輪，滴答滴答地走遠了……下一關再追！',rp:'重播：咒文做了什麼',
+  licT:'百年魔導士證書',licK:'16 個齒輪都歸位了，零時鐘塔再次走動！',licP:'通過 Python 清單、迴圈與二維清單試煉，完成百年任務',licF:()=>`<div style="width:130px">${zero('joy')}</div>`}};
+let act=1;const W=()=>ACT[act];
 </script>
 <script>
 {
 const $=i=>document.getElementById(i),KEY='array-parking-v4',N=16;
+/* 老師可以改的設定 */
+const MAXW=3,      /* 同一關答錯幾次，就回到第一關 */
+      RELOCK=true, /* true：回到第一關後，後面的關卡要重新闖；false：走過的關卡仍然可以直接進去 */
+      PREVIEW=false;/* 改成 true：全部關卡和百年任務直接開放，方便老師試玩 */
 let S={st:{},ok:0,ans:0,top:0,coin:0,own:[0],skin:0};/* 舊版的金幣和車子留著 */
 try{const g=k=>JSON.parse(localStorage.getItem(k)||'null'),o=g('array-parking-v3')||g('array-parking-v2');if(o)S={...S,coin:o.coin||0,own:o.own||[0],skin:o.skin||0};}catch(e){}
 try{S={...S,...JSON.parse(localStorage.getItem(KEY)||'{}')};}catch(e){}
 /* 舊紀錄只有星星：三顆換滿分、兩顆約 75%、一顆一半 */
 if(!S.pt){S.pt={};for(const k in S.st)S.pt[k]=Math.floor(full(k==='boss'?k:+k)*[0,.5,.75,1][S.st[k]]*2)/2;}
 if(!S.seen)S.seen={};
+/* go：目前走到第幾關；w：每一關累計答錯幾次；b：百年任務的紀錄 */
+const front=o=>{const i=seq(0,N-1).findIndex(i=>!o.st[i]);return i>=0?i:o.st.boss?N+1:N;};
+if(S.go==null)S.go=front(S);if(!S.w)S.w={};if(!S.b)S.b={st:{},pt:{},ok:0,ans:0,top:0,go:0,w:{}};
+const G=()=>act===2?S.b:S,bonusOpen=()=>PREVIEW||!!S.st.boss,setAct=n=>{act=n;S.act=n;document.body.classList.toggle('a2',n===2);};
+setAct(S.act===2&&bonusOpen()?2:1);
 const keep=()=>{try{localStorage.setItem(KEY,JSON.stringify(S));}catch(e){}};
-const lv=i=>FL[Math.floor(i/4)][1][i%4],cnt=i=>CNT[Math.floor(i/4)][i%4],step=(l,t,k)=>{const m=l.m||6;if(t===m)return k;return t<=m?Math.round(k*(m-1)/(t-1)):Math.floor(k*m/t);},open=i=>i===0||S.st[i]||S.st[i-1],bossOpen=()=>seq(0,N-1).every(i=>S.st[i]);
-const hud=(t,c='')=>{$('hB').textContent=streak>1?`連續 ${streak} 題！`:'';const p=Math.max(0,(rd+(ended?1:0))/tot-Math.min(.12,wrong*.04*(ended?0:1)));$('me').style.left=`calc(${(3+p*64).toFixed(1)}% )`;$('hT').hidden=!t;$('hT').textContent=t||'';$('hT').style.animation='none';void $('hT').offsetWidth;$('hT').style.animation='';$('hud').classList.toggle('hit',c==='hit');},pop=t=>{const e=document.createElement('span');e.className='pop';e.textContent=t;e.style.left=$('me').style.left;$('hud').append(e);setTimeout(()=>e.remove(),1200);},banner=t=>{$('ban').innerHTML=`<div class="ban">${t}</div>`;setTimeout(()=>$('ban').innerHTML='',1800);};
+const lv=i=>W().FL[i>>2][1][i%4],cnt=i=>lv(i).m,step=(l,t,k)=>{const m=l.m||6;if(t===m)return k;return t<=m?Math.round(k*(m-1)/(t-1)):Math.floor(k*m/t);},open=i=>PREVIEW||i<=G().go,bossOpen=()=>open(N);
+const hearts=()=>{const n=MAXW-(G().w[cur]||0);$('hL').innerHTML='機會 '+'♥'.repeat(n)+'♡'.repeat(MAXW-n);$('hL').setAttribute('aria-label',`還有 ${n} 次機會`);},CC=i=>CN[(i*3+(i>>2))%8];
+const hud=(t,c='')=>{$('hB').textContent=streak>1?`連續 ${streak} 題！`:'';const p=Math.max(0,(rd+(ended&&!lost?1:0))/tot-Math.min(.12,wrong*.04*(ended?0:1)));$('me').style.left=`calc(${(3+p*64).toFixed(1)}% )`;$('hT').hidden=!t;$('hT').textContent=t||'';$('hT').style.animation='none';void $('hT').offsetWidth;$('hT').style.animation='';$('hud').classList.toggle('hit',c==='hit');},pop=t=>{const e=document.createElement('span');e.className='pop';e.textContent=t;e.style.left=$('me').style.left;$('hud').append(e);setTimeout(()=>e.remove(),1200);},banner=t=>{$('ban').innerHTML=`<div class="ban">${t}</div>`;setTimeout(()=>$('ban').innerHTML='',1800);};
 let streak=0,gain=0,best=0,pts=0;
 /* 目前戰績：ok 一次就答對的題數、ans 答完的題數、top 最長連續 */
-const total=()=>Object.values(S.pt).reduce((a,b)=>a+b,0);
-const rec=()=>{const v={r_c:`${seq(0,N-1).filter(i=>S.st[i]).length} / ${N}`,r_s:`${total()} / 100`,r_o:`${S.ok} / ${S.ans} 題`,r_b:`${S.top} 題`,r_g:''+S.coin,r_k:rank(total())};for(const k in v){const e=$(k);if(e.textContent&&e.textContent!==v[k]){e.classList.remove('up');void e.offsetWidth;e.classList.add('up');}e.textContent=v[k];}};
+const total=()=>Object.values(G().pt).reduce((a,b)=>a+b,0);
+const rec=()=>{const v={r_l:W().got,r_c:`${seq(0,N-1).filter(i=>G().st[i]).length} / ${N}`,r_s:`${total()} / 100`,r_o:`${G().ok} / ${G().ans} 題`,r_b:`${G().top} 題`,r_g:''+S.coin,r_k:rank(total())};for(const k in v){const e=$(k);if(e.textContent&&e.textContent!==v[k]){e.classList.remove('up');void e.offsetWidth;e.classList.add('up');}e.textContent=v[k];}};
 const confetti=n=>{if(matchMedia('(prefers-reduced-motion:reduce)').matches)return;for(let i=0;i<n;i++){const c=document.createElement('i');c.className='conf';c.style.cssText=`left:${R(100)}vw;background:${pick(['#5a2ea6','#ffcf4a','#e04536','#3aa655','#ff7a22'])};animation-delay:${Math.random()*.8}s;--x:${R(160)-80}px`;document.body.append(c);setTimeout(()=>c.remove(),3600);}};
 
 /* 地圖 */
-S_=()=>S;
-const nextLv=()=>{const i=seq(0,N-1).findIndex(i=>!S.st[i]);return i<0?(S.st.boss?-1:N):i;};
+S_=()=>({skin:S.skin,pt:G().pt});
+const nextLv=()=>G().go>N?-1:G().go;
 function map(){
   $('play').hidden=true;$('map').hidden=false;const nx=nextLv();
   rec();
-  $('cont').textContent=nx<0?'看魔導士證書':nx===N?'接下 S 級委託':nx===0?'接下第一張委託':`繼續委託：${lv(nx).n}`;
-  $('tower').innerHTML=world(S.st,nx,open,bossOpen());
+  $('cont').textContent=nx<0?W().cert:nx===N?'接下 S 級委託':nx===0?W().first:`繼續委託：${lv(nx).n}`;
+  $('mapH').textContent=W().h1;$('mapP').textContent=`${W().lead}每題第一次就答對拿滿分，答錯過再答對拿一半。同一關答錯 ${MAXW} 次，就要回到第一關。`;
+  $('cen').disabled=!bonusOpen();$('cen').textContent=act===2?'回到水晶冒險':bonusOpen()?'進入百年任務':'百年任務（拿到 S 級證書才開放）';$('cen').classList.toggle('go',act===1&&bonusOpen()&&nx<0);
+  $('tower').innerHTML=world(G().st,nx,open,bossOpen());
   fresh=-1;
 }
 $('tower').addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;b.id==='boss'?start(N):start(+b.dataset.l);});
@@ -489,24 +696,24 @@ $('back').onclick=()=>{map();toNow();};
 const toNow=()=>{const e=document.querySelector('.nd.now');if(e)e.scrollIntoView({block:'center'});else scrollTo(0,0);};
 
 /* 進行一關 */
-let cur=0,rd=0,tot=3,Q=null,wrong=0,miss=0,ended=false,list=[];const seen=new Set();
+let cur=0,rd=0,tot=3,Q=null,wrong=0,ended=false,lost=false,list=[];const seen=new Set();
 function show(){requestAnimationFrame(()=>document.documentElement.style.setProperty('--bh',document.querySelector('.bar').offsetHeight+'px'));$('map').hidden=true;$('play').hidden=false;$('res').hidden=true;$('game').hidden=false;}
 function start(i){
-  if(i&&i%4===0&&!S.seen[i/4])return tell(i/4,()=>start(i));
-  cur=i;rd=0;miss=0;streak=0;gain=0;best=0;pts=0;show();$('hud').hidden=false;$('me').innerHTML=patrol(S.skin);$('th').innerHTML=side(i===N?'黃':CN[(i*3+Math.floor(i/4))%8])+coon();document.querySelectorAll('.conf').forEach(c=>c.remove());const B=i===N;tot=B?TOP:cnt(i);seen.clear();list=B?BOSS():[];
-  $('pT').textContent=B?'S 級委託　封印墨影':`${"DCBA"[i>>2]} 級委託 ${i%4+1}　${lv(i).n}`;
-  $('know').innerHTML=B?'<b>最後挑戰</b><span>墨影吸收了水晶的力量！5 題各種題型都有，每猜對一題就追近一步。</span>':`<b>魔法筆記</b><span>${lv(i).k}</span>`;
-  ask();banner(B?'S 級委託！封印墨影！':`${CN[(i*3+Math.floor(i/4))%8]}色水晶被偷了，快追！`);scrollTo(0,0);$('pT').focus({preventScroll:true});
+  const sk=W().S+i/4;if(i&&i%4===0&&!S.seen[sk])return tell(sk,()=>start(i));
+  cur=i;rd=0;streak=0;gain=0;best=0;pts=0;show();$('hud').hidden=false;$('me').innerHTML=patrol(S.skin);$('th').innerHTML=W().prize(i===N?'黃':CC(i))+W().foe();document.querySelectorAll('.conf').forEach(c=>c.remove());const B=i===N;tot=B?TOP:cnt(i);seen.clear();list=B?W().BOSS():[];
+  $('pT').textContent=B?`S 級委託　${W().bossT}`:`${"DCBA"[i>>2]} 級委託 ${i%4+1}　${lv(i).n}`;
+  $('know').innerHTML=B?'<b>最後挑戰</b><span>'+W().bossK+'</span>':`<b>魔法筆記</b><span>${lv(i).k}</span>`;
+  ask();banner(B?`S 級委託！${W().bossT}！`:W().go(CC(i)));scrollTo(0,0);$('pT').focus({preventScroll:true});
 }
 function ask(){
-  wrong=0;ended=false;for(let k=0;k<12;k++){Q=cur===N?list[rd].g(R(4)):lv(cur).g(step(lv(cur),tot,rd));const id=Q.q+Q.end;if(!seen.has(id)){seen.add(id);break;}}
-  draw();talk('',`第 ${rd+1} 個線索，共 ${tot} 個`,rd?'墨影又施了魔法，繼續追！':'看清楚線索，猜對就能追近一步。');hud(rd?'':'嘿嘿，看得穿我的魔法嗎？');
+  wrong=0;ended=lost=false;hearts();for(let k=0;k<12;k++){Q=cur===N?list[rd].g(R(4)):lv(cur).g(step(lv(cur),tot,rd));const id=Q.q+Q.end;if(!seen.has(id)){seen.add(id);break;}}
+  draw();talk('',`第 ${rd+1} 個線索，共 ${tot} 個`,rd?W().more:`看清楚線索，猜對就能追近一步。這一關總共有 ${MAXW} 次機會。`);hud(rd?'':W().hi);
 }
 function draw(){
   if(!ended)$('q').innerHTML=Q._q||Q.q;const f=document.activeElement&&document.activeElement.dataset?document.activeElement.dataset.a:null,sx=[...$('scene').querySelectorAll('.lot')].map(x=>x.scrollLeft);
   $('scene').innerHTML=Q.view();$('scene').querySelectorAll('.lot').forEach((x,i)=>x.scrollLeft=sx[i]||0);
-  $('dots').innerHTML=seq(0,tot-1).map(i=>`<i class="${i<rd||i===rd&&ended?'y':i===rd?'c':''}"></i>`).join('');$('dots').setAttribute('aria-label',`第 ${rd+1} 題，共 ${tot} 題`);
-  if(wrong>2&&!ended)Q.glow().forEach(a=>$('scene').querySelectorAll(`[data-a="${a}"]`).forEach(e=>e.classList.add('glow')));
+  $('dots').innerHTML=seq(0,tot-1).map(i=>`<i class="${i<rd||i===rd&&ended&&!lost?'y':i===rd?'c':''}"></i>`).join('');$('dots').setAttribute('aria-label',`第 ${rd+1} 題，共 ${tot} 題`);
+  if(lost)Q.glow().forEach(a=>$('scene').querySelectorAll(`[data-a="${a}"]`).forEach(e=>e.classList.add('glow')));
   if(ended)$('scene').querySelectorAll('button').forEach(b=>b.disabled=true);
   if(f){const e=$('scene').querySelector(`[data-a="${f}"]:not(:disabled)`);if(e)e.focus({preventScroll:true});}
 }
@@ -514,21 +721,28 @@ function talk(c,h,p,btn=''){$('cone1').innerHTML=cone(c);$('say').className='say
 const see=e=>{const r=e.getBoundingClientRect();if(r.bottom>innerHeight-$('rec').offsetHeight||r.top<$('hud').getBoundingClientRect().bottom)e.scrollIntoView({block:r.height>innerHeight-80?'start':'end',behavior:'smooth'});};
 $('scene').addEventListener('click',e=>{
   const b=e.target.closest('[data-a]');if(!b||ended)return;const before=Q._q,r=Q.tap(b.dataset.a);
-  if(r===true){ended=true;streak=wrong?0:streak+1;best=Math.max(best,streak);S.ans++;if(!wrong)S.ok++;S.top=Math.max(S.top,streak);const co=wrong?4:10+Math.min(streak-1,5)*2;gain+=co;S.coin+=co;const pw=WT[cur===N?4:cur>>2]*(wrong?.5:1);pts+=pw;keep();rec();draw();hud(rd===tot-1?'不可能！被看穿了！':'可惡！','hit');pop(`+${pw} 分`);talk('g',wrong?'做到了！':streak>2?`連續 ${streak} 題猜對！`:pick(['一眼看穿！','漂亮！','追近一步！']),Q.end,`<button class="btn go" id="nx">${rd<tot-1?'繼續追':'完成委託！'}</button>`);$('nx').onclick=next;$('nx').focus({preventScroll:true});replay(Q.rep);see($('talk'));return;}
-  if(typeof r==='string'){wrong++;miss++;streak=0;draw();hud(pick(['嘿嘿，猜錯了！','差得遠呢！','再見啦！','你追不到我！']));$('hud').classList.remove('oops');void $('hud').offsetWidth;$('hud').classList.add('oops');talk('b','再想一下',r+(wrong>1?`</p><p><b>訣竅：</b>${Q.tip}`:'')+(wrong>2?'</p><p>發黃光的地方就是下一步，點下去，再想想為什麼。':''));see($('talk'));return;}
+  if(r===true){ended=true;streak=wrong?0:streak+1;best=Math.max(best,streak);G().ans++;if(!wrong)G().ok++;G().top=Math.max(G().top,streak);const co=wrong?4:10+Math.min(streak-1,5)*2;gain+=co;S.coin+=co;const pw=W().WT[cur===N?4:cur>>2]*(wrong?.5:1);pts+=pw;keep();rec();draw();hud(rd===tot-1?W().fin:W().hit,'hit');pop(`+${pw} 分`);talk('g',wrong?'做到了！':streak>2?`連續 ${streak} 題猜對！`:pick(['一眼看穿！','漂亮！','追近一步！']),Q.end,`<button class="btn go" id="nx">${rd<tot-1?'繼續追':'完成委託！'}</button>`);$('nx').onclick=next;$('nx').focus({preventScroll:true});replay(Q.rep);see($('talk'));return;}
+  if(typeof r==='string'){wrong++;streak=0;const w=G().w,left=MAXW-(w[cur]=(w[cur]||0)+1);if(left<=0)return fail(r);keep();hearts();draw();hud(pick(W().lose));shake();talk('b','再想一下',r+(left<2?`</p><p><b>訣竅：</b>${Q.tip}`:'')+`</p><p>這一關還有 ${left} 次機會${left<2?'，再錯就要回到第一關了':''}。`);see($('talk'));return;}
   if(wrong||Q._q!==before)if($('say').classList.contains('b')||Q._q!==before)talk('','繼續',Q._q&&Q._q!==before?'很好，看看上面的下一步。':'這樣對了，繼續下去。');
   draw();
 });
+const shake=()=>{$('hud').classList.remove('oops');void $('hud').offsetWidth;$('hud').classList.add('oops');};
+/* 機會用完：回到第一關。每一關的最高分、水晶、金幣都留著。先存檔，重新整理也一樣 */
+function fail(why){
+  ended=lost=true;const g=G();g.ans++;hearts();g.w={};if(RELOCK)g.go=0;keep();rec();draw();hud(pick(W().lose));shake();
+  talk('b',`答錯 ${MAXW} 次，${W().back}！`,`${why}</p><p><b>訣竅：</b>${Q.tip}</p><p>往上看，發黃光的就是正確的那一步。看懂了，再從第一關出發！已經拿到的分數、${W().item}和金幣都不會不見。`,'<button class="btn go" id="nx">回到第一關</button>');
+  $('nx').onclick=()=>{rpN++;start(0);};$('nx').focus({preventScroll:true});see($('talk'));
+}
 /* 答對之後，讓水晶把整個過程做一次 */
 let rpN=0;
 async function replay(rep){
   if(!rep)return;const me=++rpN,[a,ops]=rep,box=document.createElement('figure'),wait=ms=>new Promise(f=>setTimeout(f,ms)),alive=()=>me===rpN&&box.isConnected;
-  box.className='cam';box.style.marginTop='12px';box.innerHTML='<figcaption><i></i>重播：墨影施的魔法</figcaption><div class="rpc"></div><div class="rp"></div>';$('scene').append(box);
+  box.className='cam';box.style.marginTop='12px';box.innerHTML='<figcaption><i></i>'+W().rp+'</figcaption><div class="rpc"></div><div class="rp"></div>';$('scene').append(box);
   const rp=box.querySelector('.rp'),cap=box.querySelector('.rpc'),w=Math.min(96,(rp.clientWidth-4)/7),mk=(x,c)=>{const d=document.createElement('div');d.innerHTML=tok(x);const e=d.firstChild;e.style.width=w-4+'px';if(c)e.classList.add(c);rp.append(e);return e;};
   rp.style.height=w*.6+18+'px';let L=a.map(x=>({x,e:mk(x)}));const lay=()=>L.forEach((o,i)=>o.e.style.left=i*w+'px');lay();
   const enter=async(x,i)=>{const o={x,e:mk(x,'dn')};o.e.style.left=(i-1)*w+'px';void o.e.offsetWidth;return o;};
   await wait(500);
-  for(const o of ops){if(!alive())return;cap.innerHTML=blk(o)+`<span class="sp" style="color:${SP[o.t][1]}">${SP[o.t][0]}！</span>`;{const z=document.createElement('i');z.className='mc';z.style.cssText=`--mc:${SP[o.t][1]};width:${w}px;height:${w}px;top:${8+w*.3-w/2}px;left:${((o.i||L.length+1)-1)*w-2}px`;rp.append(z);setTimeout(()=>z.remove(),950);}await wait(600);if(!alive())return;const x=o.x&&typeof o.x==='object'?L[o.x.r-1].x:o.x;
+  for(const o of ops){if(!alive())return;cap.innerHTML=(o.py?pc(o.py):blk(o))+`<span class="sp" style="color:${SP[o.t][1]}">${SP[o.t][0]}！</span>`;{const z=document.createElement('i');z.className='mc';z.style.cssText=`--mc:${SP[o.t][1]};width:${w}px;height:${w}px;top:${8+w*.3-w/2}px;left:${((o.i||L.length+1)-1)*w-2}px`;rp.append(z);setTimeout(()=>z.remove(),950);}await wait(600);if(!alive())return;const x=o.x&&typeof o.x==='object'?L[o.x.r-1].x:o.x;
     if(o.t==='say'){L[o.i-1].e.classList.add('see');await wait(500);L[o.i-1].e.classList.remove('see');}
     if(o.t==='del'||o.t==='set'){const k=L[o.i-1];k.e.classList.add('up');await wait(450);k.e.remove();if(o.t==='del'){L.splice(o.i-1,1);lay();}else{L[o.i-1]=await enter(x,o.i);L[o.i-1].e.classList.remove('dn');}}
     if(o.t==='ins'){L.forEach((k,i)=>{if(i>=o.i-1)k.e.style.left=(i+1)*w+'px';});await wait(480);const n=await enter(x,o.i);L.splice(o.i-1,0,n);n.e.classList.remove('dn');}
@@ -537,27 +751,30 @@ async function replay(rep){
 }
 function next(){rpN++;if(++rd<tot){ask();see($('q'));return;}finish();}
 function finish(){
-  const mx=full(cur),k=cur===N?'boss':cur,first=!S.st[k];const old=S.pt[k]||0;S.st[k]=1;S.pt[k]=Math.max(pts,old);const bonus=cur===N?150:Math.round(30*pts/mx);gain+=bonus;S.coin+=bonus;keep();rec();confetti(cur===N?140:50);
-  if(cur===N)return S.seen.end?licence():tell('end',licence);
+  const mx=full(cur),k=cur===N?'boss':cur,g=G(),first=!g.st[k],old=g.pt[k]||0;g.st[k]=1;g.pt[k]=Math.max(pts,old);delete g.w[cur];g.go=Math.max(g.go,cur+1);const bonus=cur===N?150:Math.round(30*pts/mx);gain+=bonus;S.coin+=bonus;keep();rec();confetti(cur===N?140:50);
+  if(cur===N)return S.seen[W().S+'end']?licence():tell(W().S+'end',licence);
   fresh=first?cur:-1;$('game').hidden=true;$('res').hidden=false;const up=cur%4===3,last=cur===N-1;
-  $('hud').hidden=true;$('res').innerHTML=`<div class="catch">${patrol(S.skin)}${side(CN[(cur*3+Math.floor(cur/4))%8])}${coon('sad')}</div><h2>${up?`${"DCBA"[cur>>2]} 級委託全部完成！`:`搶回${CN[(cur*3+Math.floor(cur/4))%8]}色水晶！`}</h2><p>墨影丟下水晶逃走了……下一張委託再追！</p><div class="stars">${pts} / ${mx} 分</div><p>${pts===mx?`${tot} 題全部一次答對，滿分！`:`有些題目答錯過才答對，只得一半的分數。再玩一次可以挑戰滿分，積分只保留最高的一次${first?'':`（目前最高 ${S.pt[k]} 分）`}。`}</p><p><b>獲得 ${gain} 金幣</b>（過關獎勵 ${bonus}）　最長連續 ${best} 題</p><div class="ch"><button class="btn go" id="r1">${last?bossOpen()?'接下 S 級委託':'回公會':up?`挑戰 ${"DCBA"[(cur>>2)+1]} 級委託`:'下一關'}</button><button class="btn" id="r2">再玩一次</button><button class="btn" id="r3">看冒險地圖</button><button class="btn" id="r4">魔法衣櫥</button></div>`;$('r4').onclick=garage;
+  $('hL').textContent='';$('hud').hidden=true;$('res').innerHTML=`<div class="catch">${patrol(S.skin)}${W().prize(CC(cur))}${W().foe('sad')}</div><h2>${up?`${"DCBA"[cur>>2]} 級委託全部完成！`:W().win(CC(cur))}</h2><p>${W().run}</p><div class="stars">${pts} / ${mx} 分</div><p>${pts===mx?`${tot} 題全部一次答對，滿分！`:`有些題目答錯過才答對，只得一半的分數。再玩一次可以挑戰滿分，積分只保留最高的一次${first?'':`（目前最高 ${g.pt[k]} 分）`}。`}</p><p><b>獲得 ${gain} 金幣</b>（過關獎勵 ${bonus}）　最長連續 ${best} 題</p><div class="ch"><button class="btn go" id="r1">${last?bossOpen()?'接下 S 級委託':'回公會':up?`挑戰 ${"DCBA"[(cur>>2)+1]} 級委託`:'下一關'}</button><button class="btn" id="r2">再玩一次</button><button class="btn" id="r3">看冒險地圖</button><button class="btn" id="r4">魔法衣櫥</button></div>`;$('r4').onclick=garage;
   $('r1').onclick=()=>last&&!bossOpen()?(map(),toNow()):start(cur+1);$('r2').onclick=()=>start(cur);$('r3').onclick=()=>{map();toNow();};$('r1').focus({preventScroll:true});scrollTo(0,0);
 }
 function licence(){
-  cur=N;show();$('game').hidden=true;$('res').hidden=false;$('pT').textContent='魔導士證書';$('know').innerHTML='<b>恭喜</b><span>墨影被封印，16 顆水晶都回來了，星燈再次亮起！</span>';$('hud').hidden=true;$('dots').innerHTML='';const sum=total();
-  $('res').innerHTML=`<div class="lic"><h2>星燈魔法公會　魔導士證書</h2><div class="catch"><div style="width:120px">${cone('')}</div><div class="jail">${coon('sad')}</div></div><input id="who" aria-label="班級、座號、姓名" placeholder="班級、座號、姓名" autocomplete="off"><p>通過二維陣列與 Scratch 清單試煉，封印墨影</p><div class="stars">積分 ${sum}</div><p>滿分 100 分　階級：<b>${rank(sum)}</b></p><p>${new Date().toLocaleDateString('zh-TW')}</p></div><div class="ch"><button class="btn go" id="r3">看冒險地圖</button><button class="btn" id="r2">再挑戰一次</button></div>`;
+  cur=N;show();$('game').hidden=true;$('res').hidden=false;$('pT').textContent=W().licT;$('know').innerHTML=`<b>恭喜</b><span>${W().licK}</span>`;$('hud').hidden=true;$('dots').innerHTML=$('hL').textContent='';const sum=total();
+  $('res').innerHTML=`<div class="lic"><h2>星燈魔法公會　${W().licT}</h2><div class="catch"><div style="width:120px">${cone('')}</div>${W().licF()}</div><input id="who" aria-label="班級、座號、姓名" placeholder="班級、座號、姓名" autocomplete="off"><p>${W().licP}</p><div class="stars">積分 ${sum}</div><p>滿分 100 分　階級：<b>${rank(sum)}</b></p><p>${new Date().toLocaleDateString('zh-TW')}</p></div>${act===1?'<p>公會最舊的櫃子忽然打開了……裡面有一封寫著<b>『百年任務』</b>的信！</p>':''}<div class="ch">${act===1?'<button class="btn go" id="r5">進入百年任務</button>':''}<button class="btn${act===1?'':' go'}" id="r3">看冒險地圖</button><button class="btn" id="r2">再挑戰一次</button></div>`;if(act===1)$('r5').onclick=century;
   $('r3').onclick=()=>{map();scrollTo(0,0);};$('r2').onclick=()=>start(N);scrollTo(0,0);
 }
+/* 進入第二輪；第一次會先播故事 */
+function century(){setAct(2);keep();map();S.seen.copen?toNow():tell('copen',toNow);}
+$('cen').onclick=()=>{if(act===1)return century();setAct(1);keep();map();toNow();};
 /* 魔法衣櫥 */
 function garage(){
-  show();$('game').hidden=true;$('hud').hidden=true;$('res').hidden=false;$('dots').innerHTML='';$('pT').textContent='魔法衣櫥';$('know').innerHTML=`<b>金幣 ${S.coin}</b><span>猜對線索和過關都會得到金幣，連續猜對拿更多。買下的造型可以隨時換。</span>`;
+  show();$('game').hidden=true;$('hud').hidden=true;$('res').hidden=false;$('dots').innerHTML=$('hL').textContent='';$('pT').textContent='魔法衣櫥';$('know').innerHTML=`<b>金幣 ${S.coin}</b><span>猜對線索和過關都會得到金幣，連續猜對拿更多。買下的造型可以隨時換。</span>`;
   $('res').innerHTML=`<div class="shop">${SKIN.map((k,i)=>{const o=S.own.includes(i);return`<button data-k="${i}" class="${S.skin===i?'on':''}" ${!o&&S.coin<k[1]?'disabled':''}>${patrol(i)}<span>${k[0]}</span><span>${S.skin===i?'使用中':o?'換這件':k[1]+' 金幣'}</span></button>`;}).join('')}</div>`;scrollTo(0,0);
 }
 $('res').addEventListener('click',e=>{const b=e.target.closest('[data-k]');if(!b)return;const k=+b.dataset.k;if(!S.own.includes(k)){if(S.coin<SKIN[k][1])return;S.coin-=SKIN[k][1];S.own.push(k);confetti(40);}S.skin=k;keep();rec();garage();});
 $('shop').onclick=garage;
 new ResizeObserver(()=>document.documentElement.style.setProperty('--rh',$('rec').offsetHeight+'px')).observe($('rec'));
 /* ===== 標題畫面與故事 ===== */
-/* 台詞都在這裡。每一句：[誰, 台詞, 背景]；誰：n 旁白、l 小燈、m 墨影；ask 是讓學生選的回答 */
+/* 台詞都在這裡。每一句：[誰, 台詞, 背景]；誰：n 旁白、l 小燈、m 墨影、z 歸零；ask 是讓學生選的回答 */
 const TELL={
  open:[
   ['n','很久以前，魔法大陸上有一座小小的公會，名叫「星燈」。','lit'],
@@ -574,7 +791,25 @@ const TELL={
  2:[['l','哇，是水晶湖！湖面會照出水晶架被施法「之前」和「之後」的樣子，看仔細囉。','map2'],['m','看得再仔細，也猜不到我用了哪一招！嘻嘻嘻！','map2']],
  3:[['l','好、好燙！墨影把程式拆散，丟在火山裡了，我們得把積木拼回去。','map3'],['m','我自己拆的，連我都拼不回去！你怎麼可能會？','map3']],
  4:[['m','居然追到這裡來……好！我把剩下的力量，全部用上！','map4'],['l','16 顆水晶都在我們手上了。最後 5 題，一起上吧！','map4']],
- end:[['m','不可能……我的魔法，全部被看穿了……','map4'],['n','水晶一顆一顆回到架上。星燈，再次亮了起來。','lit'],['l','墨影，罰你把 16 顆水晶照編號排好！排錯要重來喔！','shelf'],['m','嗚嗚……1 號、2 號、3 號……我再也不敢了……','shelf'],['l','謝謝你！從今天起，你就是星燈公會正式的魔導士！','lit']]};
+ end:[['m','不可能……我的魔法，全部被看穿了……','map4'],['n','水晶一顆一顆回到架上。星燈，再次亮了起來。','lit'],['l','墨影，罰你把 16 顆水晶照編號排好！排錯要重來喔！','shelf'],['m','嗚嗚……1 號、2 號、3 號……我再也不敢了……','shelf'],['l','謝謝你！從今天起，你就是星燈公會正式的魔導士！','lit']],
+ /* 百年任務（第二輪）：c 開頭 */
+ copen:[
+  ['n','星燈重新亮起的那一晚，公會裡最舊的櫃子，「喀」的一聲，自己打開了。','lit'],
+  ['n','裡面只有一封信。信封上寫著四個字：『百年任務』。','letter'],
+  ['l','這、這是第一代會長留下的委託！一百年來，接下它的人，沒有一個完成……','letter'],
+  ['m','呃……因為很危險嗎？','letter'],
+  ['l','因為看不懂。整封信都是用古代咒文「Python」寫的。','letter'],
+  ['n','天空的盡頭，有一座零時鐘塔。一百年前，16 個時間齒輪散落在天空，鐘塔就再也沒有走動過。','clock'],
+  ['z','滴、答。我是守門人，歸零。在這裡，所有東西都從 0 開始數。數錯三次，就把時間歸零。','clock'],
+  ['m','從 0 開始？我昨天才把水晶從 1 號排到 16 號耶！','lit'],
+  ['ask',[['我接下百年任務！','不愧是正式的魔導士！五種操作你都會了，這次只是換一種寫法。'],['Python 是蛇嗎？','是蟒蛇的意思沒錯！不過這裡說的是一種程式語言，不會咬人，放心。']],'lit'],
+  ['m','我也去！我是說……反正我被罰排水晶，正好想出門透透氣。','map0'],
+  ['l','拿好掃帚，目標是天空的盡頭。百年任務，出發！','map0']],
+ c1:[['l','雲海港口的齒輪都找到了！前面是齒輪森林，每棵樹上都刻著一行咒文。','map1'],['z','滴答。你會數了。可是，你會「做」嗎？','map1']],
+ c2:[['m','哇，好多沙子！要一粒一粒數嗎？我的手會斷掉啦！','map2'],['l','這種時候就要用「迴圈」。同樣的事，寫一次，電腦就會幫你做很多次。','map2'],['z','滴答。沙漏翻過來，一切再來一次。','map2']],
+ c3:[['l','是浮空書庫！書架有好幾層，每一層又有好多本書。','map3'],['m','一個清單裡面，還裝著清單？這是誰想出來的，跟我一樣壞！','map3'],['z','滴答。先說哪一列，再說哪一行。兩個，都從 0 開始。','map3']],
+ c4:[['z','你帶著 16 個齒輪，走到這裡了。一百年來，你是第一個。','map4'],['l','最後 5 題！解開大門上的咒文，鐘塔就會醒過來！','map4'],['m','加油！我、我在後面幫你看門！','map4']],
+ cend:[['z','16 個齒輪，全部歸位。你，沒有停在 0。','clock'],['n','停了一百年的指針，輕輕動了一下。鐘聲傳遍整片天空。','clockon'],['z','第一代會長說過：「一百年後，會有一個不怕從 0 開始的人來。」我一直在等。','clockon'],['m','所以你不是壞人喔？早說嘛，害我緊張到墨水都流光了！','clockon'],['z','滴答。謝謝你。時間，可以往前走了。','clockon'],['l','百年任務，完成！從今天起，你就是傳說中的「百年魔導士」！','lit']]};
 const guildArt=lit=>`<svg viewBox="0 0 1200 800" preserveAspectRatio="xMidYMid slice" aria-hidden="true"><path fill="${lit?'#2a1a66':'#120a2c'}" d="M0 0h1200v800H0z"/><path fill="${lit?'#5b358f':'#1d1140'}" d="M0 330h1200v470H0z"/><path fill="${lit?'#8a4a9c':'#251650'}" d="M0 470h1200v330H0z"/>${Array.from({length:42},(_,i)=>`<circle cx="${(i*137)%1200}" cy="${(i*89)%360}" r="${1.5+i%3}" fill="#fff" opacity="${lit?.9:.35}"/>`).join('')}<circle cx="190" cy="140" r="62" fill="#fff3c9" opacity="${lit?1:.4}"/>
  ${lit?'<circle cx="600" cy="190" r="260" fill="#ffcf4a" opacity=".13"/><circle cx="600" cy="190" r="160" fill="#ffcf4a" opacity=".2"/><circle cx="600" cy="190" r="86" fill="#ffe9a8" opacity=".35"/>':''}
  <path d="M0 560Q220 440 470 540T900 520 1200 560v240H0z" fill="${lit?'#3b2a78':'#160d33'}"/><g><path d="M540 250h120v330H540z" fill="${lit?'#c9a878':'#3a2c52'}"/><path d="M600 250h60v330h-60z" fill="#0002"/><path d="M524 236h152v22H524z" fill="${lit?'#8a5a34':'#2a1d42'}"/><path d="M560 150h80v88h-80z" fill="${lit?'#ffe08a':'#2f2450'}"/><path d="M548 150l52-58 52 58z" fill="${lit?'#c42f2a':'#33204a'}"/><path d="M600 160l8 20 21 1-17 13 6 21-18-12-18 12 6-21-17-13 21-1z" fill="${lit?'#fff':'#4a3a72'}"/><path d="M575 330h50v60h-50zM575 430h50v60h-50z" fill="${lit?'#ffd76a':'#1a1030'}"/><path d="M410 460h380v140H410z" fill="${lit?'#dcc095':'#3a2c52'}"/><path d="M380 466l70-86h300l70 86z" fill="${lit?'#a8403a':'#33204a'}"/><path d="M566 510h68v90h-68z" fill="${lit?'#6b4226':'#1a1030'}"/><path d="M445 500h70v52h-70zM685 500h70v52h-70z" fill="${lit?'#ffd76a':'#1a1030'}"/></g>
@@ -583,7 +818,7 @@ const shelfArt=k=>`<svg viewBox="0 0 1200 800" preserveAspectRatio="xMidYMid sli
 const spellArt=()=>{const nar=innerWidth<innerHeight;return`<svg viewBox="0 0 ${nar?'560 900':'1200 800'}" preserveAspectRatio="xMidYMid meet" aria-hidden="true">${['say','set','add','ins','del'].map((k,i)=>{const[x,y]=nar?[[150,150],[410,150],[280,340],[150,530],[410,530]][i]:[170+i*215,i%2?210:300];return`<g transform="translate(${x} ${y})"><circle r="92" fill="${SP[k][1]}" opacity=".2"/><circle r="74" fill="none" stroke="${SP[k][1]}" stroke-width="6" stroke-dasharray="16 10"><animateTransform attributeName="transform" type="rotate" to="360" dur="9s" repeatCount="indefinite"/></circle><text y="2" text-anchor="middle" font-size="42" fill="#fff" font-family="Huninn,sans-serif">${KIND[k]}</text><text y="38" text-anchor="middle" font-size="25" fill="${SP[k][1]}" font-weight="700">${SP[k][0]}</text></g>`;}).join('')}</svg>`;};
 /* 各地區的背景直接取冒險地圖的一段 */
 const mapArt=k=>{const w=document.querySelector('.world>svg').innerHTML,y=[900,700,480,250,0][k];return`<svg viewBox="0 ${y} 1000 300" preserveAspectRatio="xMidYMid slice" aria-hidden="true">${w}</svg>`;};
-const BGS={lit:()=>guildArt(1),out:()=>guildArt(0)+`<div class="flick" style="position:absolute;inset:0">${guildArt(1).replace('<svg ','<svg width="100%" height="100%" ')}</div>`,dark:()=>guildArt(0),shelf:()=>shelfArt(0),steal:()=>shelfArt(1),spell:spellArt};
+const BGS={lit:()=>guildArt(1),out:()=>guildArt(0)+`<div class="flick" style="position:absolute;inset:0">${guildArt(1).replace('<svg ','<svg width="100%" height="100%" ')}</div>`,dark:()=>guildArt(0),shelf:()=>shelfArt(0),steal:()=>shelfArt(1),spell:spellArt,letter:letterArt,clock:()=>towerArt(0),clockon:()=>towerArt(1)};
 
 const lock=b=>{for(const e of[$('map'),$('play'),$('rec')])e.inert=b;document.body.style.overflow=b?'hidden':'';$('story').hidden=!b;if(!b){$('story').innerHTML='';}};
 function tell(key,then){
@@ -592,28 +827,29 @@ function tell(key,then){
   const plan=(ms,f)=>{clearTimeout(at);due=[ms,f];if(!stopd)at=setTimeout(()=>document.hidden?plan(800,f):(due=null,f()),ms);},rest=()=>{$('sN').textContent='點一下快轉 ▶▶';plan(1200+full.length*75,step);};
   const over=()=>{clearInterval(tm);clearTimeout(at);S.seen[key]=1;keep();lock(false);then();};
   lock(true);box.innerHTML='<div class="bg" id="sBg"></div><div class="dim"></div><div class="act l" id="sL"></div><div class="act r" id="sM"></div><div id="sP"></div><button class="dlg" id="sD"><span class="who" id="sW"></span><span id="sT" aria-hidden="true"></span><span id="sR" role="status" style="position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%)"></span><span class="nxt" id="sN"></span></button><div class="stl"><button class="btn" id="pauS">暫停</button><button class="btn" id="skipS">跳過故事</button></div>';
-  const seenM=()=>L.slice(0,i+1).some(x=>x[0]==='m'&&x[2]===L[i][2]),seenL=()=>L.slice(0,i+1).some(x=>x[0]==='l'&&x[2]===L[i][2]);
+  /* 右邊站的是同一個場景裡，最後說話的墨影或歸零 */
+  const seenM=()=>(L.slice(0,i+1).filter(x=>'mz'.includes(x[0])&&x[2]===L[i][2]).pop()||[])[0],seenL=()=>L.slice(0,i+1).some(x=>x[0]==='l'&&x[2]===L[i][2]);
   const say=t=>{full=t;clearInterval(tm);$('sR').textContent=t;let k=calm?t.length:0;const put=()=>{$('sT').textContent=t.slice(0,k);if(k>=t.length){clearInterval(tm);rest();}else $('sN').textContent='';k+=1;};if(!calm)tm=setInterval(put,38);put();};
   const step=()=>{
     if($('sT').textContent.length<full.length){clearInterval(tm);$('sT').textContent=full;rest();return;}
     clearTimeout(at);
     if(++i>=L.length)return over();const[w,t,b]=L[i];
     if(b!==bg){bg=b;const o=$('sBg'),n=o.cloneNode(false);n.innerHTML=b.startsWith('map')?mapArt(+b[3]):BGS[b]();o.replaceWith(n);}
-    const m=w==='m',l=w==='l'||w==='ask';$('sM').innerHTML=seenM()?coon(key==='end'?'sad':''):'';$('sL').innerHTML=seenL()||l?cone(''):'';
+    const z=w==='z',m=w==='m'||z,l=w==='l'||w==='ask',sm=seenM();$('sM').innerHTML=sm==='z'?zero(b==='clockon'?'joy':''):sm?coon(key==='end'?'sad':''):'';$('sL').innerHTML=seenL()||l?cone(''):'';
     $('sM').className='act r '+(m?'on':'off');$('sL').className='act l '+(l?'on':'off');
     if(w==='ask'){full='';$('sT').textContent='';$('sR').textContent='';$('sD').hidden=true;$('sP').innerHTML=`<div class="pick2">${t.map((x,j)=>`<button data-j="${j}">${x[0]}</button>`).join('')}</div>`;$('sP').querySelector('button').focus();
       plan(6000,()=>$('sP').querySelector('button').click());
       $('sP').onclick=e=>{const q=e.target.closest('[data-j]');if(!q)return;clearTimeout(at);$('sP').innerHTML='';$('sD').hidden=false;$('sL').className='act l';void $('sL').offsetWidth;$('sL').className='act l on';$('sW').className='who';$('sW').textContent='小燈';$('sW').hidden=false;say(t[+q.dataset.j][1]);$('sD').focus();};return;}
-    $('sD').classList.toggle('n',w==='n');$('sW').hidden=w==='n';$('sW').className='who '+(m?'m':'');$('sW').textContent=m?'墨影':'小燈';say(t);
+    $('sD').classList.toggle('n',w==='n');$('sW').hidden=w==='n';$('sW').className='who '+(z?'z':m?'m':'');$('sW').textContent=z?'歸零':m?'墨影':'小燈';say(t);
   };
   $('sD').onclick=step;$('skipS').onclick=over;$('pauS').onclick=()=>{stopd=!stopd;$('pauS').textContent=stopd?'繼續播放':'暫停';clearTimeout(at);if(!stopd&&due)plan(...due);};step();$('sD').focus({preventScroll:true});
 }
 /* 標題畫面：每次打開都會出現，故事只有第一次自動播放 */
 function title(){
-  const old=S.seen.open;lock(true);
-  $('story').innerHTML=`<div class="bg">${guildArt(1)}</div><div class="flyer">${patrol(S.skin)}</div><div class="ttl"><h2>星燈魔法公會</h2><p>Scratch 清單大冒險</p><button class="btn go" id="tGo">${old?'繼續冒險':'開始冒險'}</button>${old?'<button class="btn" id="tRe">重看開場故事</button>':''}</div>`;
-  const go=()=>{lock(false);map();if(Object.keys(S.st).length)toNow();$('cont').focus({preventScroll:true});};
-  $('tGo').onclick=()=>old?go():tell('open',go);if(old)$('tRe').onclick=()=>tell('open',go);$('tGo').focus({preventScroll:true});
+  const old=S.seen.open,ok=act===2?'copen':'open';lock(true);
+  $('story').innerHTML=`<div class="bg">${act===2?towerArt(1):guildArt(1)}</div><div class="flyer">${patrol(S.skin)}</div><div class="ttl"><h2>${act===2?'百年任務':'星燈魔法公會'}</h2><p>${act===2?'星燈魔法公會　Python 古代咒文篇':'Scratch 清單大冒險'}</p><button class="btn go" id="tGo">${old?'繼續冒險':'開始冒險'}</button>${old?'<button class="btn" id="tRe">重看開場故事</button>':''}</div>`;
+  const go=()=>{lock(false);map();if(Object.keys(G().st).length)toNow();$('cont').focus({preventScroll:true});};
+  $('tGo').onclick=()=>old?go():tell('open',go);if(old)$('tRe').onclick=()=>tell(ok,go);$('tGo').focus({preventScroll:true});
 }
 $('cone0').innerHTML=cone('');map();title();
 //TEST
