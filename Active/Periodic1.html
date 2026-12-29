@@ -5,6 +5,13 @@
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
 <title>大橋國中一年級資訊科技第三次實作評量</title>
 <script src="https://cdn.tailwindcss.com"></script>
+<style>
+/* 防複製：只鎖學生作答頁，班級／座號／姓名欄位與教師看板不受影響 */
+#student-view{-webkit-user-select:none;user-select:none;-webkit-touch-callout:none}
+#student-view input{-webkit-user-select:text;user-select:text}
+/* 列印或另存 PDF 時不顯示題目 */
+@media print{#paper{display:none}}
+</style>
 </head>
 <body class="bg-slate-100 text-slate-800 min-h-screen pb-10" style="font-family:'Microsoft JhengHei',sans-serif">
 
@@ -831,6 +838,11 @@ function teacherRender() {
       <td class="py-2.5 px-3 text-slate-400">${fmt(text)}</td></tr>`;
   }).join('');
 }
+
+// ---------- 防複製（只限學生作答頁，身分欄位除外） ----------
+['copy', 'cut', 'contextmenu', 'dragstart'].forEach(t => $('student-view').addEventListener(t, e => {
+  if (!e.target.closest || !e.target.closest('#idbar input')) e.preventDefault();
+}));
 
 // ---------- 依網址切換：#TEACHER → 教師看板；否則 → 學生作答頁 ----------
 function route() {
