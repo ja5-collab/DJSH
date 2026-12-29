@@ -71,6 +71,11 @@ th{background:#020617;color:#94a3b8;position:sticky;top:0}
 #teacher-view input{background:#020617;border:1px solid #334155;color:#fff;border-radius:10px;padding:9px 12px}
 #t-auth{max-width:340px;margin:60px auto;text-align:center}
 #t-auth input,#t-auth button{width:100%;margin-top:10px}
+/* 防複製：只鎖學生作答頁，班級／座號／姓名欄位與教師看板不受影響 */
+#student-view{-webkit-user-select:none;user-select:none;-webkit-touch-callout:none}
+#student-view input{-webkit-user-select:text;user-select:text}
+/* 列印或另存 PDF 時不顯示題目 */
+@media print{#paper{display:none}}
 </style>
 </head>
 <body>
@@ -398,6 +403,11 @@ $('t-csv').addEventListener('click', () => {
   a.href = URL.createObjectURL(new Blob([csv], { type: 'text/csv' }));
   a.download = '課堂作業成績.csv'; a.click();
 });
+
+/* ---------- 防複製（只限學生作答頁，輸入欄位除外） ---------- */
+['copy', 'cut', 'contextmenu', 'dragstart'].forEach(t => $('student-view').addEventListener(t, e => {
+  if (!e.target.closest || !e.target.closest('.ids input')) e.preventDefault();
+}));
 
 function route() {
   const t = location.hash.toLowerCase() === '#teacher';
