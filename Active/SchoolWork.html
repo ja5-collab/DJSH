@@ -210,7 +210,15 @@ const PAPERS = {
     ] }
   ] }
 };
+// ★ 這次要出的題目：數字是該份作業從頭數的題號（是非題接著選擇題、素養題，從 1 開始）
+//   想換題就改數字，Apps Script 裡的 PICK 也要改成一模一樣
+const PICK = {
+  workbook: [3, 4, 5, 6, 7, 8, 10, 11, 13, 14, 15, 16, 17, 18],
+  practice: [1, 2, 4, 7, 8, 11, 13, 14, 17, 18, 20],
+  stats: []   // 這次不出數學統計；想加回來就填題號，例如 [3, 4, 5]
+};
 const IDS = Object.keys(PAPERS);
+const ACTIVE = IDS.filter(p => PICK[p].length);   // 這次有出題的部分
 const flat = p => PAPERS[p].sections.flatMap(s => s.items.map((it, i) => ({ ...it, label: s.name.slice(2) + ' ' + (i + 1) })));
 
 const $ = id => document.getElementById(id);
@@ -221,19 +229,21 @@ const save = (k, v) => { try { sessionStorage.setItem(k, v); } catch (e) {} };
 /* ---------- 學生作答 ---------- */
 let busy = false;
 const answers = {}, done = {};
-IDS.forEach(p => {
+// 換過題目後，清掉瀏覽器裡舊版的繳交結果
+if (load('dq_pick') !== JSON.stringify(PICK)) { ACTIVE.forEach(p => save('dq_done_' + p, '')); save('dq_pick', JSON.stringify(PICK)); }
+ACTIVE.forEach(p => {
   answers[p] = []; 
   try { answers[p] = JSON.parse(load('dq_ans_' + p)) || []; done[p] = JSON.parse(load('dq_done_' + p)); } catch (e) {}
 });
 // 三個部分一起繳交；若只留有舊版的部分繳交紀錄，就當作尚未繳交
-if (!IDS.every(p => done[p])) IDS.forEach(p => { done[p] = null; });
+if (!ACTIVE.every(p => done[p])) ACTIVE.forEach(p => { done[p] = null; });
 
-const locked = () => IDS.every(p => done[p]);
+const locked = () => ACTIVE.every(p => done[p]);
 // 總分＝全部題目的答對率（和 Apps Script 一致）
 const totalOf = rs => { const c = rs.reduce((n, r) => n + r.correct, 0), t = rs.reduce((n, r) => n + r.total, 0); return { correct: c, total: t, score: Math.round(100 * c / t) }; };
 
 // 每一題附上它屬於哪份作業、第幾題（送出和評分用）
-const entries = p => PAPERS[p].sections.flatMap(sec => sec.items.map(it => ({ it, sec, p }))).map((e, i) => ({ ...e, i }));
+const entries = p => PAPERS[p].sections.flatMap(sec => sec.items.map(it => ({ it, sec, p }))).map((e, i) => ({ ...e, i })).filter(e => PICK[p].includes(e.i + 1));
 
 function card({ it, p, i }, no) {
   const d = done[p], a = answers[p], id = `${p}-${i}`, bad = d && d.wrong.includes(i);
@@ -249,7 +259,7 @@ function card({ it, p, i }, no) {
 
 // 全部班級：習作、課後練習、數學統計統整成一份，先選擇題、再是非題
 function paperHtml() {
-  const all = IDS.flatMap(entries);
+  const all = ACTIVE.flatMap(entries);
   const lit = all.filter(e => e.sec.intro), choice = all.filter(e => e.it.o && !e.sec.intro), tfs = all.filter(e => !e.it.o);
   return `<h2 class="part">第一部分：選擇題</h2>` + choice.map((e, k) => card(e, k + 1)).join('')
     + `<div class="intro">${lit[0].sec.intro}</div>` + lit.map((e, k) => card(e, choice.length + k + 1)).join('')
@@ -260,14 +270,14 @@ function render() {
   $('paper').innerHTML = paperHtml();
   $('result').classList.toggle('hidden', !locked());
   if (locked()) {
-    const t = totalOf(IDS.map(p => done[p]));
+    const t = totalOf(ACTIVE.map(p => done[p]));
     $('result').textContent = `✅ 作業已繳交：總分 ${t.score} 分（答對 ${t.correct} / ${t.total} 題）`;
     $('result').insertAdjacentHTML('beforeend', '<button class="btn" id="retry">🔁 再做一次</button>');
   }
   progress();
 }
 function progress() {
-  const total = IDS.reduce((n, p) => n + flat(p).length, 0), n = IDS.reduce((m, p) => m + answers[p].filter(Boolean).length, 0);
+  const total = ACTIVE.reduce((n, p) => n + entries(p).length, 0), n = ACTIVE.reduce((m, p) => m + entries(p).filter(e => answers[p][e.i]).length, 0);
   $('prog').textContent = `已作答 ${n} / ${total} 題`;
   $('submit').disabled = busy || locked();
   $('submit').textContent = busy ? '送出中，請稍候…' : locked() ? '🔒 已繳交' : '確認繳交';
@@ -297,7 +307,7 @@ $('submit').addEventListener('click', async () => {
   if (!/^\d{1,2}$/.test(seat)) return fail('seat', '座號請輸入 1 到 99 的數字。');
   if (!name) return fail('name', '請輸入姓名。');
 
-  const miss = IDS.flatMap(p => flat(p).map((_, i) => answers[p][i] ? null : `q-${p}-${i}`)).filter(Boolean);
+  const miss = ACTIVE.flatMap(p => entries(p).map(({ i }) => answers[p][i] ? null : `q-${p}-${i}`)).filter(Boolean);
   if (miss.length) {
     miss.forEach(id => $(id).classList.add('miss'));
     alert(`還有 ${miss.length} 題沒作答（已用黃色標示）。`);
@@ -307,12 +317,12 @@ $('submit').addEventListener('click', async () => {
   if (!SHEET_API_URL) return alert('老師尚未設定成績上傳網址，目前無法繳交。');
   if (!confirm(`${cls} 班 ${seat} 號 ${name}\n確定繳交作業嗎？`)) return;
 
-  const sent = IDS.map(p => flat(p).map((_, i) => answers[p][i]).join('')).join('');
+  const sent = ACTIVE.map(p => entries(p).map(({ i }) => answers[p][i]).join('')).join('');
   busy = true; render();
   try {
     const out = await fetch(SHEET_API_URL, {
       method: 'POST', headers: { 'Content-Type': 'text/plain;charset=utf-8' },
-      body: JSON.stringify({ className: cls, seatNo: seat, studentName: name, part: 'all', answers: sent })
+      body: JSON.stringify({ className: cls, seatNo: seat, studentName: name, part: 'all', pick: JSON.stringify(PICK), answers: sent })
     }).then(r => r.json());
     if (!out || !out.ok) throw new Error((out && out.error) || '伺服器沒有回應');
     out.results.forEach(r => {
@@ -329,15 +339,15 @@ $('submit').addEventListener('click', async () => {
 
 $('result').addEventListener('click', e => {
   if (e.target.id !== 'retry') return;
-  IDS.forEach(p => { answers[p] = []; done[p] = null; save('dq_ans_' + p, ''); save('dq_done_' + p, ''); });
+  ACTIVE.forEach(p => { answers[p] = []; done[p] = null; save('dq_ans_' + p, ''); save('dq_done_' + p, ''); });
   render(); scrollTo(0, 0);
 });
 
 // 共用電腦：換了另一位學生的資料，就清掉上一位的作答
 ['cls', 'seat', 'name'].forEach(f => $(f).addEventListener('change', () => {
   const who = [$('cls').value.trim(), $('seat').value.trim().replace(/^0+/, ''), $('name').value.trim()].join('|');
-  if (!IDS.some(p => done[p] && done[p].who !== who)) return;
-  IDS.forEach(p => { answers[p] = []; done[p] = null; save('dq_ans_' + p, ''); save('dq_done_' + p, ''); });
+  if (!ACTIVE.some(p => done[p] && done[p].who !== who)) return;
+  ACTIVE.forEach(p => { answers[p] = []; done[p] = null; save('dq_ans_' + p, ''); save('dq_done_' + p, ''); });
   render();
 }));
 
@@ -372,14 +382,14 @@ function tRender() {
   });
   const list = Object.values(stu).sort((a, b) => a.cls.localeCompare(b.cls) || Number(a.seat) - Number(b.seat) || a.name.localeCompare(b.name, 'zh-TW'));
   $('t-num').textContent = list.length;
-  // 舊紀錄沒有「數學統計」，就只用習作和課後練習計算總分
-  list.forEach(s => { s.total = s.workbook && s.practice ? totalOf(IDS.map(p => s[p]).filter(Boolean)).score : null; });
+  // 總分只算這次有出題的部分，和學生繳交後看到的分數一致
+  list.forEach(s => { s.total = s.workbook && s.practice ? totalOf(ACTIVE.map(p => s[p]).filter(Boolean)).score : null; });
   const mean = v => v.length ? (v.reduce((a, b) => a + b, 0) / v.length).toFixed(1) : '-';
   $('t-avg-total').textContent = mean(list.map(s => s.total).filter(x => x !== null));
   IDS.forEach(p => { $('t-avg-' + p).textContent = mean(list.filter(s => s[p]).map(s => s[p].score)); });
   const kw = $('t-filter').value.trim().toLowerCase();
   tTable = list.filter(s => `${s.cls} ${s.seat} ${s.name}`.toLowerCase().includes(kw)).map(s => {
-    const sc = IDS.map(p => s[p] ? s[p].score : null);
+    const sc = IDS.map(p => s[p] ? s[p].score : ACTIVE.includes(p) ? null : '－');
     return [s.cls, s.seat, s.name, ...sc.map(x => x === null ? '未交' : x), s.total === null ? '-' : s.total, s.times.size, tTime(s.last)];
   });
   $('t-body').innerHTML = tTable.map(r => `<tr>${r.map(c => `<td>${esc(c)}</td>`).join('')}</tr>`).join('') || '<tr><td colspan="9">尚無資料</td></tr>';
