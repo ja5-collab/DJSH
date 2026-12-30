@@ -49,6 +49,17 @@ button,input,textarea{font:inherit;color:inherit}button{cursor:pointer}
 .low .code{font-size:clamp(24px,3.4vw,38px);font-weight:700;line-height:1.2}
 .low p{margin:2px 0 0;font-size:15px;text-shadow:0 1px 6px #000}
 .i0{color:var(--d0)}.i1{color:var(--d1)}.i2{color:var(--d2)}
+/* 收合控制台：只藏起來、保留寬度，積木才量得到正確的字寬 */
+#fold{position:absolute;right:0;bottom:84px;z-index:2;width:44px;min-height:112px;padding:10px 0;border:2px solid #ffd76a;border-right:0;border-radius:12px 0 0 12px;background:#0b3f42;color:#ffe9a8;font-weight:700;font-size:15px;line-height:1.25;display:grid;justify-items:center;align-content:center;gap:6px}
+#fold span{writing-mode:vertical-rl;letter-spacing:.1em}#fold svg{width:18px;height:18px}
+/* 收起時，綠旗、停止和訊息搬到夜空下方 */
+#mini{position:absolute;right:128px;bottom:16px;z-index:2;display:flex;flex-wrap:wrap;justify-content:flex-end;gap:8px;width:236px;pointer-events:none}#app:not(.fold) #mini{display:none}
+#mini button{pointer-events:auto;width:60px;height:52px;border:2px solid #ffd76a;border-radius:12px;background:#fff3c9;padding:0;display:grid;place-items:center}#mini button svg{width:30px;height:30px}#mini #go.on{background:#bff0cd}
+#mini #msg{flex:0 1 auto;margin:0;padding:4px 12px;border-radius:10px;background:#062326d9;font-size:15px}#mini::before{content:'';order:1;flex-basis:100%;height:0;margin-top:-8px}#mini button{order:2}#mini .good{color:#6bdc95}#mini .bad{color:#ff9a90}
+@media(max-width:860px){#mini{right:16px;bottom:124px;width:260px}}
+#app.fold{grid-template-columns:minmax(0,1fr) 0;overflow:hidden}#app.fold #fold svg{transform:rotate(180deg)}
+#app.fold #side{visibility:hidden;overflow:hidden;width:clamp(440px,42vw,620px)}
+@media(max-width:860px){#fold{bottom:70px;width:auto;min-height:44px;padding:4px 14px;grid-auto-flow:column;align-items:center}#fold span{writing-mode:horizontal-tb;letter-spacing:0}#fold svg{transform:rotate(90deg)}#app.fold #fold svg{transform:rotate(-90deg)}#app.fold #stage{height:100vh;height:100dvh}#app.fold #side{width:auto;height:0;padding-block:0}}
 @media(max-width:860px){#app{display:block;height:auto}#stage{height:72vh;min-height:500px}.over{left:16px;right:16px}.top{top:14px}.modes{gap:6px;margin-top:8px}.size{gap:4px}.step button{width:31px}.step span{min-width:38px;font-size:15px}#total{display:none}.modes button{padding:4px 10px}}
 </style>
 <div id="app">
@@ -57,6 +68,8 @@ button,input,textarea{font:inherit;color:inherit}button{cursor:pointer}
   <div class="over top"><div class="title"><h1>點亮夜空</h1><button id="party"></button></div><div class="modes" id="modes"></div><div class="size" id="size" role="group" aria-label="調整陣列大小"></div></div>
   <div class="over low"><div class="code" id="where"></div><p id="tell"></p><button id="rehearse">彩排倒數</button></div>
   <div id="big" aria-hidden="true"></div>
+  <div id="mini"></div>
+  <button id="fold" aria-controls="side"><svg viewBox="0 0 18 18" aria-hidden="true"><path d="M6 3l6 6-6 6" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"/></svg><span></span></button>
 </section>
 
 <style>
@@ -190,6 +203,15 @@ const YEAR=new Date().getFullYear()+(new Date().getMonth()>5?1:0);
 const load=()=>{try{return JSON.parse(localStorage.getItem(KEY))||{};}catch(e){return {};}};
 const mem=Object.assign({blocks:{},last:{},mode:1,size:{1:[8],2:[8,8],3:[8,8,8]}},load());
 const save=()=>{try{localStorage.setItem(KEY,JSON.stringify(mem));}catch(e){}};
+/* 收合或展開右邊的控制台，下次打開會記得 */
+function fold(){
+  const f=!!mem.fold;$('app').classList.toggle('fold',f);$('side').inert=f;
+  $('fold').setAttribute('aria-expanded',!f);$('fold').setAttribute('aria-label',f?'展開控制台':'收起控制台');
+  $('fold').lastElementChild.textContent=f?'控制台':'收起';
+  if(f)$('mini').append($('msg'),$('go'),$('halt'));else{document.querySelector('.head').append($('go'),$('halt'));$('out').before($('msg'));}
+}
+fold();
+$('fold').onclick=()=>{mem.fold=!mem.fold;save();if(ws)Blockly.hideChaff();fold();};
 const D=()=>mem.size[mode],now=x=>typeof x==='function'?x(D()):x;
 let mode=mem.mode,item,sel=[2,2,5],running=false,stop=false;
 const blank=(m,d=mem.size[m])=>d.length===1?Array(d[0]).fill(0):Array.from({length:d[0]},()=>blank(m,d.slice(1)));
