@@ -11,6 +11,11 @@
 #student-view input{-webkit-user-select:text;user-select:text}
 /* 列印或另存 PDF 時不顯示題目 */
 @media print{#paper{display:none}}
+/* 離開視窗時遮住題目；浮水印蓋在題目上，不影響點選 */
+#paper{position:relative}
+#paper.shield{filter:blur(14px);pointer-events:none}
+#wm{position:absolute;inset:0;z-index:5;margin:0!important;pointer-events:none}
+#cpTip{position:fixed;left:50%;bottom:28px;transform:translateX(-50%);z-index:64;background:#be123c;color:#fff;font-weight:700;font-size:18px;padding:12px 22px;border-radius:14px;box-shadow:0 6px 20px #0005;text-align:center}
 </style>
 </head>
 <body class="bg-slate-100 text-slate-800 min-h-screen pb-10" style="font-family:'Microsoft JhengHei',sans-serif">
@@ -52,6 +57,9 @@
     <button onclick="$('leaveBox').classList.add('hidden')" class="mt-6 bg-orange-500 hover:bg-orange-600 text-white font-extrabold px-8 py-3 rounded-xl">繼續作答</button>
   </div>
 </div>
+
+<!-- ===== 防複製提示 ===== -->
+<div id="cpTip" class="hidden" role="status"></div>
 
 <!-- ===== 結束畫面 ===== -->
 <div id="ended" class="hidden fixed inset-0 z-[65] bg-slate-900 text-white flex flex-col items-center justify-center p-8 text-center">
@@ -451,6 +459,8 @@ const escH = s => String(s == null ? '' : s).replace(/[&<>"']/g, c => ({ '&': '&
 const SHUFFLE = true;      // 每位學生的題目順序不同（依班級＋座號固定，重新整理或換電腦都一樣）
 const LEAVE_LOG = true;    // 記錄學生離開考試頁面的次數和時間
 const LEAVE_MIN_SEC = 3;   // 離開幾秒以上才算一次
+const ANTI_COPY = true;    // 防複製：擋快速鍵、離開視窗時遮住題目
+const WATERMARK = true;    // 題目上顯示淡淡的班級、座號、姓名（拍照或截圖會留下是誰）
 
 function orderFor(list) {
   if (!SHUFFLE || !STU) return list;
@@ -659,6 +669,7 @@ function renderPaper() {
     const intro = sec.k === 'L' ? `<div class="bg-orange-50 border border-orange-200 rounded-2xl p-4 mb-3 leading-relaxed">${fmt(LIT_INTRO)}</div>` : '';
     return `<section><h2 class="text-lg font-black text-slate-700 mb-3">${NUM[si]}、${sec.name}題（每題 ${pt} 分，共 ${list.length * pt} 分）</h2>${intro}<div class="space-y-3">${cards}</div></section>`;
   }).join('');
+  addWatermark();
   $('submitBox').classList.remove('hidden');
   $('progress').classList.remove('hidden');
   updateProgress();
@@ -839,10 +850,47 @@ function teacherRender() {
   }).join('');
 }
 
-// ---------- 防複製（只限學生作答頁，身分欄位除外） ----------
-['copy', 'cut', 'contextmenu', 'dragstart'].forEach(t => $('student-view').addEventListener(t, e => {
-  if (!e.target.closest || !e.target.closest('#idbar input')) e.preventDefault();
+// ---------- 防複製（只限學生作答頁，身分欄位除外；教師看板不受影響） ----------
+const inIdBox = e => !!(e.target.closest && e.target.closest('#idbar input'));
+const onStudent = () => !$('student-view').classList.contains('hidden');
+let tipTimer = null;
+function copyTip(msg) {
+  $('cpTip').innerText = msg; $('cpTip').classList.remove('hidden');
+  clearTimeout(tipTimer); tipTimer = setTimeout(() => $('cpTip').classList.add('hidden'), 2500);
+}
+['copy', 'cut', 'contextmenu', 'dragstart', 'selectstart'].forEach(t => document.addEventListener(t, e => {
+  if (!onStudent() || inIdBox(e)) return;
+  e.preventDefault();
+  if (t === 'copy' || t === 'cut' || t === 'contextmenu') copyTip('考試中不能複製題目');
 }));
+// 快速鍵：複製、剪下、全選、存檔、列印、檢視原始碼、開發人員工具
+document.addEventListener('keydown', e => {
+  if (!ANTI_COPY || !onStudent()) return;
+  const k = e.key.toLowerCase(), c = e.ctrlKey || e.metaKey;
+  if (inIdBox(e) && c && !e.shiftKey && 'cxa'.includes(k)) return;
+  if (k === 'f12' || (c && ['c', 'x', 'a', 's', 'p', 'u'].includes(k)) || (c && (e.shiftKey || e.altKey) && ['i', 'j', 'c', 'k'].includes(k))) {
+    e.preventDefault(); e.stopPropagation(); copyTip('考試中不能使用這個快速鍵');
+  }
+}, true);
+// 按 PrintScreen：清掉剪貼簿裡的截圖（瀏覽器允許時才有效）
+document.addEventListener('keyup', e => {
+  if (!ANTI_COPY || !onStudent() || e.key !== 'PrintScreen') return;
+  try { navigator.clipboard.writeText('考試中不能截圖').catch(() => {}); } catch (x) {}
+  copyTip('考試中不能截圖');
+}, true);
+// 視窗失去焦點就遮住題目，回到頁面自動恢復
+function shield() { $('paper').classList.toggle('shield', ANTI_COPY && !awayMuted && (document.hidden || !document.hasFocus())); }
+['blur', 'focus'].forEach(t => window.addEventListener(t, shield));
+document.addEventListener('visibilitychange', shield);
+// 浮水印
+function addWatermark() {
+  if (!WATERMARK || !STU) return;
+  const svg = `<svg xmlns="http://www.w3.org/2000/svg" width="300" height="170"><text x="150" y="95" text-anchor="middle" transform="rotate(-22 150 85)" font-family="Microsoft JhengHei,PingFang TC,sans-serif" font-size="20" font-weight="700" fill="#0f172a" fill-opacity="0.09">${escH(`${STU.className} 班 ${STU.seatNo} 號 ${STU.studentName}`)}</text></svg>`;
+  const d = document.createElement('div');
+  d.id = 'wm'; d.setAttribute('aria-hidden', 'true');
+  d.style.backgroundImage = `url("data:image/svg+xml,${encodeURIComponent(svg)}")`;
+  $('paper').appendChild(d);
+}
 
 // ---------- 依網址切換：#TEACHER → 教師看板；否則 → 學生作答頁 ----------
 function route() {
