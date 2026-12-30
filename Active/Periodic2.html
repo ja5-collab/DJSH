@@ -5,6 +5,17 @@
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
 <title>大橋國中二年級資訊科技第三次實作評量</title>
 <script src="https://cdn.tailwindcss.com"></script>
+<style>
+/* 防複製：只鎖學生頁，輸入欄位與教師看板不受影響 */
+#student-view{-webkit-user-select:none;user-select:none;-webkit-touch-callout:none}
+#student-view input{-webkit-user-select:text;user-select:text}
+/* 列印或另存 PDF 時不顯示題目 */
+@media print{#paperWrap{display:none!important}}
+/* 離開視窗時遮住題目；浮水印蓋在題目上，不影響點選 */
+.shield{filter:blur(14px);pointer-events:none}
+.wm{position:absolute;inset:0;z-index:5;margin:0!important;pointer-events:none}
+#cpTip{position:fixed;left:50%;bottom:28px;transform:translateX(-50%);z-index:66;background:#be123c;color:#fff;font-weight:700;font-size:18px;padding:12px 22px;border-radius:14px;box-shadow:0 6px 20px #0005;text-align:center}
+</style>
 </head>
 <body class="bg-slate-100 text-slate-800 min-h-screen pb-24" style="font-family:'Microsoft JhengHei',sans-serif">
 
@@ -35,6 +46,9 @@
   </section>
 </div>
 
+<!-- ===== 防複製提示 ===== -->
+<div id="cpTip" class="hidden" role="status"></div>
+
 <!-- ===== 考試結束畫面 ===== -->
 <div id="ended" class="hidden fixed inset-0 z-[65] bg-slate-900 text-white flex flex-col items-center p-6 text-center overflow-auto">
   <div id="endIcon" class="text-7xl mb-6 mt-auto">✅</div>
@@ -44,7 +58,6 @@
     <p id="endWho" class="text-xl font-bold"></p>
     <p id="endSend" class="text-base text-slate-300"></p>
   </div>
-  <div id="resultBox" class="hidden mt-8 w-full max-w-3xl bg-white/10 rounded-2xl p-5"></div>
   <button id="retryBtn" onclick="trySubmit()" class="hidden mt-6 bg-amber-500 hover:bg-amber-400 text-slate-900 font-extrabold px-8 py-3 rounded-xl">重新送出</button>
   <p class="text-lg text-slate-400 mt-10 mb-auto">請停止操作，安靜等待老師的指示。</p>
 </div>
@@ -170,6 +183,8 @@ const SEAT_MAX = 99;                       // 座號：1 到 SEAT_MAX（Apps Scr
 const SAVE_PREFIX = 'array_exam_';         // localStorage 前綴
 const TIME_LIMIT_MIN = 40;                 // 作答時間（分鐘）
 const WARN_MIN = 5;                        // 剩幾分鐘時時鐘變紅色
+const ANTI_COPY = true;                    // 防複製（不需要時把 true 改成 false）
+const WATERMARK = true;                    // 題目上顯示淡淡的班級、座號、姓名（不需要時改成 false）
 
 // ---------- 題目（沒有答案；答案只在 Apps Script） ----------
 // type：'mc' 單選（opts 文字或 optImgs 圖片）、'tf' 是非、'multi' 複選（opts，A～E）
@@ -334,7 +349,6 @@ const clearStart = () => { try { localStorage.removeItem(startKey()); } catch (e
 // 答案一律存「原本」的題號與選項代號，所以 Apps Script 的標準答案和成績表都不用改。
 let ORDER = QUESTIONS.map((q, i) => i);    // 畫面上第 n 題 → 原本第 ORDER[n] 題
 let PERM = QUESTIONS.map(() => null);       // PERM[i][j]：畫面上第 j 個選項 → 原本第 PERM[i][j] 個選項
-const dispLetter = (i, v) => PERM[i] ? LETTERS[PERM[i].indexOf(LETTERS.indexOf(v))] : v;   // 原本代號 → 畫面上的代號
 function makeShuffle(seedStr) {
   let h = 2166136261;
   for (const c of seedStr) { h ^= c.charCodeAt(0); h = Math.imul(h, 16777619); }
@@ -395,6 +409,7 @@ function buildPaper() {
       ${imgs ? `<div class="flex flex-wrap gap-3 mt-3 items-start">${imgs}</div>` : ''}${choices}</div></div></section>`;
   });
   $('paper').innerHTML = html;
+  addWatermark('paperWrap', '#0f172a', 0.09);
 
   // 填充題：打字就暫存
   document.querySelectorAll('[data-fill]').forEach(el => el.addEventListener('input', () => {
@@ -532,7 +547,7 @@ async function confirmId(auto) {
   makeShuffle(`${STU.className}|${STU.seatNo}`); buildPaper();
   fillInputs(); paintAnswers();
 
-  if (out.submitted) { finished = true; clearStart(); endExam('done'); renderResult(out); return; }   // 伺服器說這個人已經繳交過
+  if (out.submitted) { finished = true; clearStart(); endExam('done'); return; }   // 伺服器說這個人已經繳交過
   startClock(out);
 }
 
@@ -551,46 +566,8 @@ function endExam(reason) {
   $('ended').classList.remove('hidden');
   clearSession();
   if (!STU) { $('endSend').innerText = ''; return; }
-  if (reason === 'done') { $('endSend').innerText = '✅ 成績已收到'; return; }
+  if (reason === 'done') { $('endSend').innerText = '✅ 答案已收到'; return; }
   trySubmit();
-}
-
-// 學生自己的答案轉成文字（結果畫面用）
-function answerText(i, a) {
-  const q = QUESTIONS[i];
-  if (!a) return '未作答';
-  if (q.type === 'tf') return a === 'O' ? '○ 對' : '╳ 錯';
-  if (q.type === 'mc') return q.opts ? `(${dispLetter(i, a)}) ${q.opts[LETTERS.indexOf(a)]}` : `(${dispLetter(i, a)})`;
-  if (q.type === 'multi') return a.split('').map(x => `(${x})`).join(' ');
-  if (q.type === 'fill') return a + (q.unit || '');
-  if (q.type === 'match') return a.split('').map((x, k) => `(${k + 1}) → ${x === '-' ? '未選' : `(${dispLetter(i, x)}) ${q.opts[LETTERS.indexOf(x)]}`}`).join('\n');
-  return a;
-}
-
-// 畫出學生自己每題的對錯（不顯示標準答案）
-function renderResult(o) {
-  if (!o || !o.flags || o.flags.length !== N || !Array.isArray(o.answers)) return;
-  const rows = ORDER.map((i, n) => {
-    const q = QUESTIONS[i], a = o.answers[i] || '', ok = o.flags[i] === '1', blank = !a;
-    const badge = ok ? 'bg-emerald-500 text-white' : blank ? 'bg-slate-500 text-white' : 'bg-rose-500 text-white';
-    const border = ok ? 'border-emerald-400' : blank ? 'border-slate-500' : 'border-rose-400';
-    const imgs = (q.imgs || []).map(k => `<img src="${IMG[k]}" alt="附圖" class="max-h-40 max-w-full object-contain bg-white rounded p-1">`).join('');
-    const opts = (q.type === 'mc' || q.type === 'multi') && q.opts ? `<div class="mt-2 text-sm text-slate-300 space-y-0.5">${(PERM[i] || q.opts.map((t, j) => j)).map((o, j) => `<div>(${LETTERS[j]}) ${esc(q.opts[o])}</div>`).join('')}</div>` : '';
-    const items = q.type === 'match' ? `<div class="mt-2 text-sm text-slate-300 space-y-1">${q.items.map((it, k) => `<div class="flex items-center gap-2">(${k + 1}) ${typeof it === 'string' ? esc(it) : `<img src="${IMG[it.img]}" alt="" class="max-h-10 bg-white rounded p-0.5">`}</div>`).join('')}</div>` : '';
-    return `<div class="border-2 ${border} rounded-xl p-4 bg-slate-900/40">
-      <div class="flex items-start gap-3"><div class="shrink-0 w-8 h-8 rounded-full bg-indigo-500 text-white font-black flex items-center justify-center">${n + 1}</div>
-      <div class="flex-1 min-w-0"><p class="font-bold leading-relaxed whitespace-pre-line">${esc(q.q)}</p>${imgs ? `<div class="flex flex-wrap gap-2 mt-2">${imgs}</div>` : ''}${opts}${items}
-      <p class="mt-2 text-sm text-slate-300 whitespace-pre-line">你的答案：<b class="text-white">${esc(answerText(i, a))}</b></p></div>
-      <div class="shrink-0 px-3 py-1 rounded-lg font-black whitespace-nowrap ${badge}">${ok ? '✔ 正確' : blank ? '未作答' : '✘ 錯誤'}</div></div></div>`;
-  }).join('');
-  $('resultBox').innerHTML = `<div class="text-center mb-4 text-slate-300 font-bold">各題作答結果</div><div class="space-y-3 text-left">${rows}</div>`;
-  $('resultBox').classList.remove('hidden');
-}
-async function fetchResult() {
-  try {
-    const out = await fetch(SHEET_API_URL, { method: 'POST', headers: { 'Content-Type': 'text/plain;charset=utf-8' }, body: JSON.stringify({ ...STU, action: 'start' }) }).then(x => x.json());
-    renderResult(out);
-  } catch (e) {}
 }
 
 async function trySubmit() {
@@ -604,13 +581,12 @@ async function trySubmit() {
     }).then(x => x.json());
     if (!out || !out.ok) throw new Error((out && out.error) || '伺服器沒有回應');
     finished = true;
-    $('endSend').innerText = '✅ 成績已送出';
-    renderResult(out);
+    $('endSend').innerText = '✅ 答案已送出';
     try { localStorage.removeItem(ansKey()); } catch (e) {}
     clearStart();
   } catch (e) {
     const m = e.message || '';
-    if (/已經繳交過/.test(m)) { finished = true; clearStart(); $('endSend').innerText = '✅ 你先前已經繳交過了'; fetchResult(); }
+    if (/已經繳交過/.test(m)) { finished = true; clearStart(); $('endSend').innerText = '✅ 你先前已經繳交過了'; }
     else {
       $('endSend').innerText = `❌ 送出失敗：${m || '網路問題'}。請檢查網路後按「重新送出」，或舉手請老師協助。`;
       $('retryBtn').classList.remove('hidden');
@@ -728,6 +704,54 @@ function teacherRender() {
       <td class="py-2 px-3 text-right text-slate-400">${hm(r.timestamp)}</td>
       <td class="py-2 px-3 font-bold text-rose-400">${esc(r.note || '')}</td></tr>`;
   }).join('') : `<tr><td colspan="7" class="py-10 text-center text-slate-500">${all.length ? '沒有符合的學生' : '尚無學生繳交紀錄...'}</td></tr>`;
+}
+
+// ---------- 防複製（只限學生頁；輸入欄位與教師看板不受影響） ----------
+const inField = e => !!(e.target.closest && e.target.closest('#student-view input'));
+const guardOn = () => ANTI_COPY && !$('student-view').classList.contains('hidden');
+let tipTimer = null;
+function copyTip(msg) {
+  $('cpTip').innerText = msg; $('cpTip').classList.remove('hidden');
+  clearTimeout(tipTimer); tipTimer = setTimeout(() => $('cpTip').classList.add('hidden'), 2500);
+}
+// 複製、剪下、右鍵、拖曳圖片、選取文字
+['copy', 'cut', 'contextmenu', 'dragstart', 'selectstart'].forEach(t => document.addEventListener(t, e => {
+  if (!guardOn() || inField(e)) return;
+  e.preventDefault();
+  if (t === 'copy' || t === 'cut' || t === 'contextmenu') copyTip('考試中不能複製題目');
+}));
+// 快速鍵：複製、剪下、全選、存檔、列印、檢視原始碼、開發人員工具
+document.addEventListener('keydown', e => {
+  if (!guardOn()) return;
+  const k = String(e.key || '').toLowerCase(), c = e.ctrlKey || e.metaKey;
+  if (inField(e) && c && !e.shiftKey && !e.altKey && ['c', 'x', 'a'].includes(k)) return;
+  if (k === 'f12' || (c && ['c', 'x', 'a', 's', 'p', 'u'].includes(k)) || (c && (e.shiftKey || e.altKey) && ['i', 'j', 'k'].includes(k))) {
+    e.preventDefault(); e.stopPropagation(); copyTip('考試中不能使用這個快速鍵');
+  }
+}, true);
+// 按 PrintScreen：清掉剪貼簿裡的截圖（瀏覽器允許時才有效）
+document.addEventListener('keyup', e => {
+  if (!guardOn() || e.key !== 'PrintScreen') return;
+  try { navigator.clipboard.writeText('考試中不能截圖').catch(() => {}); } catch (x) {}
+  copyTip('考試中不能截圖');
+}, true);
+// 視窗失去焦點就遮住題目，回到頁面自動恢復（倒數計時不會停）
+function shield() {
+  const on = guardOn() && !!STU && (document.hidden || !document.hasFocus());
+  $('paper').classList.toggle('shield', on);
+}
+['blur', 'focus'].forEach(t => window.addEventListener(t, shield));
+document.addEventListener('visibilitychange', shield);
+// 浮水印：拍照或截圖會留下是誰
+function addWatermark(boxId, color, alpha) {
+  if (!WATERMARK || !STU) return;
+  const box = $(boxId), old = box.querySelector('.wm');
+  if (old) old.remove();
+  const svg = `<svg xmlns="http://www.w3.org/2000/svg" width="300" height="170"><text x="150" y="95" text-anchor="middle" transform="rotate(-22 150 85)" font-family="Microsoft JhengHei,PingFang TC,sans-serif" font-size="20" font-weight="700" fill="${color}" fill-opacity="${alpha}">${esc(`${STU.className} 班 ${STU.seatNo} 號 ${STU.studentName}`)}</text></svg>`;
+  const d = document.createElement('div');
+  d.className = 'wm'; d.setAttribute('aria-hidden', 'true');
+  d.style.backgroundImage = `url("data:image/svg+xml,${encodeURIComponent(svg)}")`;
+  box.appendChild(d);
 }
 
 // ---------- 依網址切換：#teacher → 教師看板；否則 → 學生作答頁 ----------
