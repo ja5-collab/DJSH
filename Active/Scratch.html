@@ -4,7 +4,7 @@
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>聖誕樹不亮了</title>
-<meta name="claude:search" content="國中資訊科技 Scratch 清單單元的闖關遊戲。聖誕樹上的 16 個吊飾跑去搗蛋：左半邊抽籤機、右半邊訂位機各 8 關，學生用積木拼程式、真的在舞臺上執行，過關就抓回一個吊飾掛上樹，不看提示可拿金色版。左右兩邊都掛滿，才能進入把兩份名單接起來的合體關，點亮大星星，最後是聖誕跨年派對和修復證明。附操作教學、示範、提示與 Scratch 積木對照。">
+<meta name="claude:search" content="國中資訊科技 Scratch 清單單元的闖關遊戲。聖誕樹上的 16 個吊飾跑去搗蛋：左半邊抽籤機、右半邊訂位機各 8 關，學生用積木拼程式、真的在舞臺上執行，過關就抓回一個吊飾掛上樹，不看提示可拿金色版。左右兩邊都掛滿，才能進入把兩份名單接起來的合體關，點亮大星星，滿分 100 分，不看提示有加分，最後是聖誕跨年派對和修復證明。附操作教學、示範、提示與 Scratch 積木對照。">
 <link href="https://fonts.googleapis.com/css2?family=Huninn&family=Noto+Sans+TC:wght@400;500;700&display=swap" rel="stylesheet">
 <style>
 /* 雪夜裡的紅色派對機器和聖誕樹：每過一關抓回一個吊飾。白底、番茄紅、黃、青綠，跟陣列置物櫃同一套 */
@@ -20,6 +20,8 @@ p{margin:0}button,input,select{font:inherit;color:inherit}button{cursor:pointer}
 .btn{min-height:44px;padding:6px 16px;border:1.5px solid var(--line);border-radius:10px;background:var(--bg);font-weight:500}
 .btn.go{background:var(--ok);border-color:var(--ok);color:var(--bg);font-weight:700}.btn.pri{background:var(--ink);border-color:var(--ink);color:var(--bg)}
 .small{font-size:14px;color:var(--mute)}
+.score{background:#ffc83a;color:#26303b;border-radius:10px;padding:4px 14px;font-weight:700;white-space:nowrap}.score b{font:400 26px/1.2 Huninn,"Noto Sans TC",sans-serif}
+.cert .big{font:400 22px/1.2 Huninn,"Noto Sans TC",sans-serif;color:#a83218}.cert .big b{font-size:60px;font-weight:400}
 @media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
 </style>
 </head>
@@ -98,7 +100,7 @@ p{margin:0}button,input,select{font:inherit;color:inherit}button{cursor:pointer}
 #fmsg ul{margin:8px 0;padding-left:1.3em}
 </style>
 <header class="night"><div class="wrap">
-  <div class="top"><div><h1>聖誕樹不亮了！</h1><p class="small" style="margin-top:6px">Scratch 清單聖誕闖關</p></div><button class="btn" id="snd"></button></div>
+  <div class="top"><div><h1>聖誕樹不亮了！</h1><p class="small" style="margin-top:6px">Scratch 清單聖誕闖關</p></div><div style="display:flex;flex-wrap:wrap;gap:8px 12px;align-items:center"><span class="score" id="score" role="status"></span><button class="btn" id="snd"></button></div></div>
   <p style="max-width:64em;text-wrap:balance">班級的聖誕跨年派對快開始了，樹上的 16 個吊飾卻跑去搗蛋，把機器弄壞了！左半邊的抽籤機抽出誰能參加，右半邊的訂位機幫他們安排座位。<b>兩邊的吊飾都抓回來，聖誕樹才會亮。</b></p>
   <div class="rig" id="rig"><div class="half" data-h="lot"></div><button id="door"></button><div class="half" data-h="book"></div></div>
 </div></header>
@@ -242,7 +244,7 @@ body{padding-bottom:110px}html{scroll-padding-bottom:110px}
     <section class="bench" id="bench" aria-label="積木">
       <div class="box"><h3>積木盒</h3><p class="small" id="palT"></p><div class="pal" id="pal"></div></div>
       <div class="box"><h3>你的程式</h3><p class="small" id="where"></p><div id="ws"></div></div>
-      <div class="tools"><button class="btn" id="undo">復原上一步</button><button class="btn" id="reset">這關重排</button><button class="btn" id="hint">提示</button></div>
+      <div class="tools"><button class="btn" id="undo">復原上一步</button><button class="btn" id="reset">這關重排</button><button class="btn" id="hint">提示</button></div><p class="small" id="bonus"></p>
       <div class="box hint" id="hints" hidden></div>
       <details class="box how" id="how"><summary>積木怎麼操作？</summary><ul><li>放積木：點一下積木盒裡的積木，它會放到虛線框的位置。也可以直接拖過去。</li><li>插在中間：先點一下程式裡的積木，新積木就會接在它下面。藍綠色的線會標出位置。</li><li>換位置：按住積木拖曳。下面接著的積木會一起走。</li><li>放進「重複」或「如果」：拖到它中間的白色空格裡。</li><li>選答案：點開黃色的「？」。</li><li>拿掉：點一下積木，再按右上角的 ✕。</li></ul><button class="btn" id="tut">再玩一次操作教學</button></details>
     </section>
@@ -474,8 +476,17 @@ const TUT={n:'操作教學',hat:'flag',tut:1,pal:[],g:'花 1 分鐘學會怎麼�
 const cur=()=>LV<0?TUT:G.levels[LV];
 function tutStep(){if(LV>=0)return;let moved=false;while(TUT.steps[step].ok()){step++;moved=true;if(TUT.steps[step].in)TUT.steps[step].in();}if(moved){sel=null;caret={c:'root',i:prog.length};}drawPal();}
 
+/* ---- 分數 ---- */
+/* 計分，滿分 100：16 關各 4 分、合體關 6 分；不看提示過關再加 2 分（接線關沒有提示，不另外加分） */
+const pt=(s,i)=>s==='duo'?[6,2]:i===7?[4,0]:[4,2];const LVS=['lot','book','duo'].flatMap(s=>GAMES[s].levels.map((_,i)=>[s,i]));
+const total=()=>LVS.reduce((a,[s,i])=>a+(S[s].done[i]?pt(s,i)[0]+((S[s].gold||{})[i]?pt(s,i)[1]:0):0),0);
+/* 過關時說明得了幾分 */
+const gain=was=>{const g=total()-was,b=pt(S.sys,LV)[1];return g?`＋${g} 分`+(P.gold[LV]&&b?`，包含沒看提示的 ${b} 分`:''):P.gold[LV]?'這關已經拿滿分了':`分數不變。不看提示再拼一次，可以多 ${b} 分`;};
+function drawScore(){$('score').innerHTML=`分數 <b>${total()}</b> / 100`;const e=$('bonus'),q=LV>=0&&pt(S.sys,LV);e.hidden=!q||!q[1];
+  if(q)e.textContent=P.gold[LV]?`這關拿到滿分 ${q[0]+q[1]} 分了。`:P.hint[LV]?`這關看過提示，過關是 ${q[0]} 分。想多拿 ${q[1]} 分，按「這關重排」，不看提示再拼一次。`:`過關 ${q[0]} 分，不看提示再加 ${q[1]} 分。答錯不扣分，也不看時間。`;}
 /* ---- 畫面最下面的「下一步」 ---- */
 function coach(){
+  drawScore();
   const l=cur();let s='下一步',x='',at=null;
   if(phase==='demo'){s='示範';x='看舞臺上會發生什麼事。這就是你要做出來的效果。';}
   else if(phase==='ask'){x='在舞臺下方的格子輸入回答，再按「確定」。'+(l.demo&&l.demo[0].a?`不知道打什麼，可以輸入「${l.demo[0].a[env.qn|0]||'3'}」。`:'');at='#ask';}
@@ -572,8 +583,8 @@ $('run').onclick=async()=>{
   if(err==='stop'){phase='edit';note('','已停止','改好積木後，再按一次「執行」。');return coach();}
   const bad=await lv.check(prog,sim);
   if(bad){fails++;drawHint();laugh();return fail(`還差一點，${BUGS[S.sys][LV][0]}還在搗蛋`,bad,help());}
-  const first=!P.done[LV],was=!!P.gold[LV];P.done[LV]=true;if(!P.hint[LV])P.gold[LV]=true;const nw=P.gold[LV]&&!was;if(S.sys==='duo'){P.guests=env.L['訂位名單'].slice();redo=true;}P.prog[LV]=strip(prog);guided=false;look=0;if(first||nw)fresh=LV;keep();drawRig();fresh=-1;$('bugS').classList.add('gone');beep('good');confetti(first?46:18);const rest=left();$('crime').querySelector('b').textContent='已經抓回'+BUGS[S.sys][LV][0];
-  note('good',`抓回${nw?'金色的':''}${BUGS[S.sys][LV][0]}了！`,lv.ok+(P.gold[LV]?'':'<br>按「這關重排」，不看提示再拼一次，它會變成金色。')+(S.sys==='duo'?'':`<br><span class="small">${rest?`聖誕樹還缺：左邊 ${8-got('lot')} 個，右邊 ${8-got('book')} 個。`:'16 個吊飾都回來了！'}</span>`));phase='pass';coach();show($('msg'));
+  const was0=total(),first=!P.done[LV],was=!!P.gold[LV];P.done[LV]=true;if(!P.hint[LV])P.gold[LV]=true;const nw=P.gold[LV]&&!was;if(S.sys==='duo'){P.guests=env.L['訂位名單'].slice();redo=true;}P.prog[LV]=strip(prog);guided=false;look=0;if(first||nw)fresh=LV;keep();drawRig();fresh=-1;$('bugS').classList.add('gone');beep('good');confetti(first?46:18);const rest=left();$('crime').querySelector('b').textContent='已經抓回'+BUGS[S.sys][LV][0];
+  note('good',`抓回${nw?'金色的':''}${BUGS[S.sys][LV][0]}了！`,`<b>${gain(was0)}</b><br>`+lv.ok+(P.gold[LV]?'':'<br>按「這關重排」，不看提示再拼一次，它會變成金色。')+(S.sys==='duo'?'':`<br><span class="small">${rest?`聖誕樹還缺：左邊 ${8-got('lot')} 個，右邊 ${8-got('book')} 個。`:'16 個吊飾都回來了！'}</span>`));phase='pass';coach();show($('msg'));
 };
 $('next').onclick=()=>{if(S.sys!=='duo'||LV<0)return go(LV+1);redo=false;go(0);confetti(130);beep('party');};$('skip').onclick=()=>{S.tut=true;keep();go(P.lv||0);};$('tut').onclick=()=>enter('lot',-1);
 /* 示範：用解答在舞臺上跑一次，不顯示積木 */
@@ -618,7 +629,7 @@ const change=f=>{snap();look=0;f();saveDraft();if(phase!=='edit')phase='edit';tu
 function insert(nodes,c,i){const L=seqOf(c);L.splice(i,0,...nodes);const n=nodes[nodes.length-1];caret=nodes.length===1&&n.b&&!n.b.length?{c:n.i+'b',i:0}:{c,i:i+nodes.length};}
 function remove(id){change(()=>{const f=find(id);f.L.splice(f.i,1,...(f.n.b||[]),...(f.n.e||[]));caret={c:f.c,i:f.i};sel=null;});}
 $('undo').onclick=()=>{if(!hist.length)return;prog=copy(JSON.parse(hist.pop()));sel=null;caret={c:'root',i:prog.length};saveDraft();phase='edit';drawWs();};
-$('reset').onclick=()=>LV<0?go(-1,true):change(()=>{prog=begin(LV);sel=null;caret={c:'root',i:prog.length};delete P.hint[LV];shown=0;fails=0;guided=false;drawHint();$('msg').innerHTML='';});
+$('reset').onclick=()=>LV<0?go(-1,true):change(()=>{prog=begin(LV);sel=null;caret={c:'root',i:prog.length};if(P.hint[LV])hist=[];delete P.hint[LV];shown=0;fails=0;guided=false;drawHint();$('msg').innerHTML='';});
 $('ws').addEventListener('change',e=>{const s=e.target.closest('select');if(!s)return;const id=+s.closest('[data-i]').dataset.i;change(()=>{find(id).n.p[s.dataset.p]=s.value===''?null:+s.value;});});
 
 /* 點一下 */
@@ -782,7 +793,7 @@ function party(){
    <path d="M250 384h700l24 96H226z" fill="#fff"/><path d="M250 384h700l6 22H244z" fill="#e8eef0"/>
    ${who.map((n,i)=>{const x=330+i*135;return`<ellipse cx="${x}" cy="394" rx="32" ry="7" fill="#c9d6db"/><path d="M${x-50} 420h100v38h-100z" fill="#ffc83a"/><text x="${x}" y="447" text-anchor="middle" font-family="Noto Sans TC,sans-serif" font-weight="700" font-size="25" fill="#26303b">${esc(n)}</text>`;}).join('')}</g>
    <g transform="translate(120 200) scale(.8)">${grab('lot')}</g><g transform="translate(1080 200) scale(.8)">${grab('book')}</g></svg></div>
-   <div class="cert"><h2>聖誕樹修復證明</h2><input id="cname" aria-label="班級、座號、姓名" placeholder="班級、座號、姓名" autocomplete="off"><p>修好了抽籤機和訂位機，抓回 16 個搗蛋吊飾，<br>並且讓兩台機器合體，點亮了聖誕樹。</p><div class="row">${all.map(([s,i])=>bug(s,i,isGold(s,i))).join('')}${bug('duo',0,g0)}</div><p>金色吊飾 ${golds()+(g0?1:0)} / 17 個　${new Date().toLocaleDateString('zh-TW')}</p></div>
+   <div class="cert"><h2>聖誕樹修復證明</h2><input id="cname" aria-label="班級、座號、姓名" placeholder="班級、座號、姓名" autocomplete="off"><p>修好了抽籤機和訂位機，抓回 16 個搗蛋吊飾，<br>並且讓兩台機器合體，點亮了聖誕樹。</p><div class="row">${all.map(([s,i])=>bug(s,i,isGold(s,i))).join('')}${bug('duo',0,g0)}</div><p class="big"><b>${total()}</b> / 100 分</p><p>金色吊飾 ${golds()+(g0?1:0)} / 17 個　${new Date().toLocaleDateString('zh-TW')}</p></div>
    <p style="margin-top:16px;text-align:center">${golds()<16||!g0?'把吊飾變成金色：回到那一關，按「這關重排」，不看提示拼完。':'全部都是金色，太厲害了！'}</p><div class="tools" style="justify-content:center;margin-top:12px"><button class="btn" id="again">再慶祝一次</button><button class="btn" id="redo">重拼合體關</button></div>`;
   $('again').onclick=()=>{confetti(110);beep('party');};$('redo').onclick=()=>{redo=true;go(0);};
 }
