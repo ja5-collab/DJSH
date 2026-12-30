@@ -36,7 +36,7 @@
     <ul class="mt-8 space-y-3 text-lg">
       <li>📋 是非題 8 題、選擇題 23 題、素養題 3 題</li>
       <li>🔒 只能交卷一次，交卷後就無法修改</li>
-      <li>⏰ 作答時間 <span id="lblMin">34</span> 分鐘，時間到會自動交卷</li>
+      <li>⏰ 作答時間 <span id="lblMin">34</span> 分鐘，從確認身分開始計算，時間到會自動交卷</li>
       <li>👀 每人題目順序不同；作答中切換到其他視窗或網頁，會記錄給老師</li>
     </ul>
   </section>
@@ -509,31 +509,30 @@ const SEAT_MAX = 99;
 let STU = null;        // 確認後固定的身分
 let PAPER = null;      // 確認身分後由伺服器回傳 { pts:{tf,mc,lit} }（每題配分）
 let entered = false, busy = false;
-let exam = null;       // { start, ended, endReason, ans:{ 'T3':'O', 'M5':'B' } }，存在這台電腦
+let exam = null;       // { ended, endReason, ans:{ 'T3':'O', 'M5':'B' } }，存在這台電腦
 const WHO_KEY = 'exam34_who';
 
 // ===== 作答時間 =====
-const TIME_LIMIT_MIN = 34;                       // 要改時間只改這裡（分鐘）
-const LIMIT_MS = TIME_LIMIT_MIN * 60 * 1000;
-const START_KEY = 'exam34_start';
-let startAt = 0, clockTimer = null;
-function startClock(t) {
-  startAt = t;
-  try { localStorage.setItem(START_KEY, String(t)); } catch (e) {}
-  clearInterval(clockTimer);
-  clockTimer = setInterval(checkTime, 1000);
+// 由伺服器計時：從第一次「確認身分」開始。清除瀏覽器資料、換瀏覽器、改電腦時鐘都不會多出時間。
+const TIME_LIMIT_MIN = 34;                       // 只用來顯示；要改時間，Apps Script 的 TIME_LIMIT_MIN 也要一起改
+let endAt = 0, clockTimer = null, syncTimer = null;   // endAt：以 performance.now() 計算的截止時刻
+const setDeadline = o => { if (o && o.deadline && o.now) endAt = performance.now() + (o.deadline - o.now); };
+function startClock(server) {
+  setDeadline(server);
+  clearInterval(clockTimer); clockTimer = setInterval(checkTime, 1000);
+  clearInterval(syncTimer);                      // 每 5 分鐘和伺服器對時一次
+  syncTimer = setInterval(() => { if (examActive() && !busy) post({ ...STU, action: 'start' }).then(o => { if (o && o.ok) setDeadline(o); }).catch(() => {}); }, 300000);
   checkTime();
 }
-let resuming = false;   // 重新整理後，等身分和答案載入完成再判斷時間，免得時間到時漏交已作答的題目
 function checkTime() {
   checkAway();
-  if (!startAt || resuming || !examActive()) return;
-  if (Date.now() - startAt >= LIMIT_MS) { clearInterval(clockTimer); clockTimer = null; timeUp(); }
+  if (!endAt || !examActive()) return;
+  if (performance.now() >= endAt) { clearInterval(clockTimer); clockTimer = null; timeUp(); }
 }
 const examKey = () => `exam34_${STU.className}_${STU.seatNo}`;
 const saveExam = () => { try { localStorage.setItem(examKey(), JSON.stringify(exam)); } catch (e) {} };
 const examActive = () => entered && !(exam && exam.ended);
-const clearSession = () => { try { localStorage.removeItem(WHO_KEY); localStorage.removeItem(START_KEY); } catch (e) {} };
+const clearSession = () => { try { localStorage.removeItem(WHO_KEY); } catch (e) {} };
 
 function sanitize(f) {
   const el = $(f);
@@ -568,11 +567,7 @@ function resumeExam() {
   let w = null;
   try { w = JSON.parse(localStorage.getItem(WHO_KEY) || 'null'); } catch (e) {}
   if (!w || !w.className) return;
-  resuming = true;
   entered = true;
-  let t = 0;
-  try { t = Number(localStorage.getItem(START_KEY)) || 0; } catch (e) {}
-  startClock(t || Date.now());
   enterPaper();
   $('cls').value = w.className; $('seat').value = w.seatNo; $('name').value = w.studentName; confirmId(true);
 }
@@ -580,9 +575,6 @@ function resumeExam() {
 function startExam() {
   if (entered) return;
   entered = true;
-  let t = 0;
-  try { t = Number(localStorage.getItem(START_KEY)) || 0; } catch (e) {}
-  startClock(t && Date.now() - t < LIMIT_MS ? t : Date.now());
   enterPaper();
 }
 function enterPaper() {
@@ -620,18 +612,15 @@ async function confirmId(auto) {
     }
     return;
   }
-  if (!out.pts || !out.pts.lit) { $('loginErr').innerText = '伺服器程式還是舊版，請老師重新部署 Apps Script。'; return; }
-  if (!examActive()) return;   // 等待伺服器時剛好時間到
+  if (!out.pts || !out.pts.lit || !out.deadline) { $('loginErr').innerText = '伺服器程式還是舊版，請老師重新部署 Apps Script。'; return; }
 
   STU = Object.freeze(s);
   PAPER = { pts: out.pts };
   let saved = null;
   try { saved = JSON.parse(localStorage.getItem(examKey()) || 'null'); } catch (e) {}
   exam = saved && saved.ans ? saved : { ended: false, ans: {} };
-  if (exam.start && !exam.ended && exam.start < startAt) startClock(exam.start);
-  exam.start = exam.start || startAt;
+  if (exam.ended && exam.sent) exam = { ended: false, ans: {} };   // 已交過、但老師刪掉紀錄讓他重考：重新開始
   if (!exam.ended) endAway(LOADED_AT, true);   // 關掉或跳到別的網頁再回來，也算離開
-  resuming = false;
   saveExam();
   try { localStorage.setItem(WHO_KEY, JSON.stringify(s)); } catch (e) {}
 
@@ -642,7 +631,7 @@ async function confirmId(auto) {
   $('who').innerText = `${STU.className} 班 ${STU.seatNo} 號 ${STU.studentName}`;
   renderPaper();
   if (exam.ended) { showEnd(exam.endReason || 'manual', !exam.sent); return; }
-  checkTime();
+  startClock(out);
 }
 
 // ---------- 考卷 ----------
@@ -740,7 +729,7 @@ async function submitPaper(reason, retry) {
 }
 
 function showEnd(reason, failed, text) {
-  clearInterval(clockTimer); clockTimer = null;
+  clearInterval(clockTimer); clockTimer = null; clearInterval(syncTimer);
   const isTimeout = reason === 'timeout';
   $('endIcon').innerText = failed ? '⚠️' : isTimeout ? '⏰' : '✅';
   $('endT').innerText = text || (isTimeout ? `作答時間 ${TIME_LIMIT_MIN} 分鐘已到，系統已自動交卷` : '你已交卷');
