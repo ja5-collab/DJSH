@@ -189,11 +189,29 @@ const YEAR=new Date().getFullYear()+(new Date().getMonth()>5?1:0);
  /* 3×5 的數字拉高成 7 列；wide 時中間那行加粗，變成 4 格寬 */
  const glyph=(n,wide)=>[0,1,1,2,3,3,4].map(i=>{const t=(+F[n][i]).toString(2).padStart(3,'0');return wide?t[0]+t[1]+t[1]+t[2]:t;});
  const show=(rows,col,R)=>rows.slice(0,R).map((t,i)=>b('row',[i+1,t,col]));
- const yy=String(YEAR%100).padStart(2,'0'),yr=glyph(yy[0]).map((t,i)=>t+'00'+glyph(yy[1])[i]);
  const sq=(n,k)=>op(op(v(n),'-',(k+1)/2),'*',op(v(n),'-',(k+1)/2));
+ /* 倒數完畫出那一年的生肖。年份除以 12 的餘數就是第幾個（從 0 起算）：[名字, 先亮的顏色, 8×8 的圖]
+    圖裡一個字母是一台：R紅 O橘 Y黃 G綠 B藍 P紫 K粉 W白，點是不亮 */
+ const ZOO=[
+  ['猴子','O','..OOOO.. .OOOOOO. OOYOOYOO OY.YY.YO .OYYYYO. .OYRRYO. ..OOOO..'],
+  ['雞','W','..R..R.. ..RRRR.. ..WWWW.. .W.WW.W. .WWOOWW. .WWOOWW. ..WRRW.. ...RR...'],
+  ['狗','W','.WWWWWW. OWWWWWWO OW.WW.WO OWWWWWWO OWW..WWO .WWKKWW. ...KK...'],
+  ['豬','K','KK....KK KKKKKKKK K.KKKK.K KKRRRRKK KR.RR.RK KKRRRRKK .KKKKKK.'],
+  ['老鼠','B','BBB..BBB BKB..BKB BBBBBBBB .B.BB.B. .BBBBBB. W.BBBB.W ...KK...'],
+  ['牛','O','Y......Y YYOOOOYY OOOOOOOO .O.OO.O. .OOOOOO. .KKKKKK. .K.KK.K. ..KKKK..'],
+  ['老虎','O','OO....OO OOOPPOOO OOOPPOOO O.OOOO.O PPOOOOPP OOWKKWOO PPWWWWPP .OWWWWO.'],
+  ['兔子','W','.WW..WW. .WK..KW. .WK..KW. .WWWWWW. WW.WW.WW WWWKKWWW .WWWWWW.'],
+  ['龍','G','Y.Y..Y.Y .YY..YY. GGGGGGGG G.GGGG.G .GGGGGG. .GGGGGG. RG.GG.GR R.GGGG.R'],
+  ['蛇','G','..GGGGG. ..GGG.GR ..GGGGG. .GGY.... .YGGGGG. ....GYGG G....GGY GGYGGGG.'],
+  ['馬','O','....O.P. ...OOOPP ..O.OOPP .OOOOOPP OOOOOOPP OO..OOOP ....OOOP ...OOOOO'],
+  ['羊','W','.OO..OO. OO.WW.OO O.WWWW.O OW.WW.WO .WWWWWW. ..WKKW.. ...WW...']];
+ const INK={R:'red',O:'orange',Y:'yellow',G:'green',B:'blue',P:'purple',K:'pink',W:'white'},zoo=ZOO[YEAR%12];
+ const animal=(R,C)=>{const [,first,pic]=zoo,rows=pic.split(' '),spots={};
+  rows.slice(0,R).forEach((t,y)=>[...t].slice(0,C).forEach((k,x)=>{if(k!=='.'&&k!==first)(spots[k]=spots[k]||[]).push(b('rep2',[y+1,x+1,INK[k]]));}));
+  return [...show(rows.map(t=>[...t].map(k=>k===first?1:0).join('')),INK[first],R),...Object.values(spots).flatMap(a=>[wait(0.4),...a])];};
  const extra=[
   {id:'ny1',m:1,n:'倒數',t:([C])=>`變數 i 從 ${C} 倒著數到 1，燈一台一台熄滅，最後全部亮起來！`,c:([C])=>prog(...each('i',C,b('rep1',[v('i'),'yellow'])),set('i',C),rep(C,b('say',[v('i')]),wait(0.6),b('rep1',[v('i'),'off']),inc('i',-1)),b('say',['新年快樂！']),...each('i',C,b('rep1',[v('i'),b('nth',[v('i')])])))},
-  {id:'ny2',m:2,n:'跨年倒數',t:`3、2、1，牆上出現 ${YEAR} 年的「${yy}」。每一列的 1 和 0 就是那一排的亮和暗。`,c:([R])=>prog(...[[3,'red'],[2,'orange'],[1,'yellow']].flatMap(([n,k])=>[...show(glyph(n,true).map(t=>'00'+t+'00'),k,R),wait(1)]),...show(yr,'pink',R))},
+  {id:'ny2',m:2,n:'跨年倒數',t:`從 9 倒數到 1，牆上出現 ${YEAR} 年的生肖「${zoo[0]}」。每一列的 1 和 0 就是那一排的亮和暗。`,c:([R,C])=>prog(...[[9,'purple'],[8,'blue'],[7,'green'],[6,'pink'],[5,'purple'],[4,'blue'],[3,'red'],[2,'orange'],[1,'yellow']].flatMap(([n,k])=>[...show(glyph(n,true).map(t=>'00'+t+'00'),k,R),wait(1)]),...animal(R,C))},
   {id:'ny3',m:3,n:'放煙火',t:'算出每一台離正中央多遠，一圈一圈往外亮，就是一顆立體的煙火。',c:([L,R,C])=>prog(rep(3,set('i',1),rep(Math.ceil(Math.max(L,R,C)/2),b('off'),...each('面',L,...each('列',R,...each('行',C,
     set('距離',sq('面',L)),inc('距離',sq('列',R)),inc('距離',sq('行',C)),
     b('if',[cmp(fn('abs',op(v('距離'),'-',op(v('i'),'*',v('i')))),'<',v('i'))],{DO:[b('rep3',[v('面'),v('列'),v('行'),b('nth',[v('i')])])]})))),wait(0.25),inc('i'))))}];
