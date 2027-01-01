@@ -269,6 +269,7 @@ const PAPERS = {
     ] }
   ] }
 };
+const PASS = 60;   // 低於這個分數才可以重做，要和 Apps Script 的 PASS 一致
 const ACTIVE = ['workbook', 'practice'];   // 這次有出題的部分；要出數學統計就加上 'stats'
 // 作答頁的出題順序（只影響顯示，不影響送出和評分）：w＝習作、p＝課後練習、s＝數學統計，數字是原題號
 // 選擇題、素養題、是非題各自排列；沒列在這裡的題目會排在該類最後面
@@ -340,7 +341,7 @@ function render() {
   if (locked()) {
     const t = totalOf(ACTIVE.map(p => done[p]));
     $('result').textContent = `✅ 作業已繳交：總分 ${t.score} 分（答對 ${t.correct} / ${t.total} 題）`;
-    $('result').insertAdjacentHTML('beforeend', '<button class="btn" id="retry">🔁 再做一次</button>');
+    if (t.score < PASS) $('result').insertAdjacentHTML('beforeend', `<button class="btn" id="retry">🔁 未滿 ${PASS} 分，再做一次</button>`);
   }
   progress();
 }
@@ -392,7 +393,7 @@ $('submit').addEventListener('click', async () => {
       method: 'POST', headers: { 'Content-Type': 'text/plain;charset=utf-8' },
       body: JSON.stringify({ className: cls, seatNo: seat, studentName: name, part: 'all', pick: JSON.stringify(PICK), answers: sent })
     }).then(r => r.json());
-    if (!out || !out.ok) throw new Error((out && out.error) || '伺服器沒有回應');
+    if (!out.ok) { busy = false; render(); return alert('⚠ ' + out.error); }   // 伺服器不接受（例如已達標不能重做）
     out.results.forEach(r => {
       done[r.part] = { who: [cls, seat, name].join('|'), score: r.score, correct: r.correct, total: r.total, wrong: r.wrong };
       save('dq_done_' + r.part, JSON.stringify(done[r.part]));
