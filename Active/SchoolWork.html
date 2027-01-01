@@ -79,6 +79,37 @@ th{background:#020617;color:#94a3b8;position:sticky;top:0}
 #student-view input{-webkit-user-select:text;user-select:text}
 /* 列印或另存 PDF 時不顯示題目 */
 @media print{#paper{display:none}}
+
+/* ===== 過年佈置（只影響學生作答頁；過完年刪掉這一段和下面標示「過年佈置」的 HTML 即可還原） ===== */
+#student-view{min-height:100vh;background:#fdf1dc url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='80' height='40'%3E%3Cg fill='none' stroke='%23d9952b' stroke-opacity='.2' stroke-width='1.5'%3E%3Ccircle cx='40' cy='40' r='38'/%3E%3Ccircle cx='40' cy='40' r='26'/%3E%3Ccircle cx='40' cy='40' r='14'/%3E%3C/g%3E%3C/svg%3E")}
+#student-view header.top{background:#b3191f;border-bottom:3px solid #f2c14e}
+#student-view h1{color:#ffe9b0}
+#student-view h2.part{background:#b3191f;color:#ffe9b0;border:2px solid #f2c14e}
+#student-view .q{border-color:#efd9b4}
+#student-view .q.miss{border-color:#f59e0b}
+#student-view .q.ok{border-color:#34d399}
+#student-view .q.ng{border-color:#fb7185}
+#student-view #result{border-color:#f2c14e;background:#fffaf0;color:#8f1216}
+#student-view .bar{background:#fffaf0;border-top:2px solid #f2c14e}
+.ny-top{display:block;width:100%;height:130px;margin:-16px 0 4px}
+.ny-top .lan{transform-box:fill-box;transform-origin:50% 0;animation:ny-sway var(--t) ease-in-out var(--d) infinite alternate}
+.ny-top .glow{animation:ny-glow 1.6s ease-in-out var(--d) infinite alternate}
+@keyframes ny-sway{from{transform:rotate(-10deg)}to{transform:rotate(10deg)}}
+@keyframes ny-glow{from{opacity:0}to{opacity:.55}}
+/* 花瓣在題目卡片後面飄落，不會遮住文字 */
+#student-view main{position:relative;z-index:1}
+#student-view .bar{z-index:2}
+.ny-fall{position:fixed;inset:0;overflow:hidden;pointer-events:none}
+.ny-fall i{position:absolute;left:var(--x);top:-30px;width:var(--s);height:var(--s);background:var(--c);border-radius:80% 10% 80% 30%;animation:ny-fall var(--t) linear var(--d) infinite}
+@keyframes ny-fall{25%{transform:translate(30px,28vh) rotate(160deg)}50%{transform:translate(-15px,55vh) rotate(300deg)}75%{transform:translate(30px,82vh) rotate(480deg)}to{transform:translate(0,110vh) rotate(640deg)}}
+.ny-side{display:none;position:fixed;top:50%;transform:translateY(-50%);width:74px;padding:22px 0;background:#b3191f;border:3px solid #f2c14e;outline:3px solid #b3191f;border-radius:4px;color:#ffe08a;font:700 min(40px,6vh)/1.35 'DFKai-SB','BiauKai','Kaiti TC','Noto Serif TC',serif;text-align:center;writing-mode:vertical-rl;letter-spacing:.12em;align-items:center;justify-content:center}
+.ny-side.l{left:calc((100vw - 860px)/4 - 40px)}
+.ny-side.r{right:calc((100vw - 860px)/4 - 40px)}
+@media(min-width:1180px){.ny-side{display:flex}}
+@media(max-width:560px){.ny-top{height:100px}}
+/* 裝置設定「減少動態效果」時：不飄花瓣、不閃爍，燈籠只慢慢擺動 */
+@media(prefers-reduced-motion:reduce){.ny-fall{display:none}.ny-top .glow{animation:none;opacity:.25}.ny-top .lan{animation-duration:5s}}
+@media print{.ny-top,.ny-side,.ny-fall{display:none!important}}
 </style>
 </head>
 <body>
@@ -86,14 +117,50 @@ th{background:#020617;color:#94a3b8;position:sticky;top:0}
 <!-- ===== 學生作答頁（網址後面沒有 #teacher 時顯示） ===== -->
 <div id="student-view">
 <header class="top"><div class="wrap">
-  <h1>📝 課堂作業</h1>
+  <h1>🧧 課堂作業</h1>
   <div class="ids">
     <input id="cls" placeholder="班級" maxlength="3" inputmode="numeric" autocomplete="off">
     <input id="seat" placeholder="座號" maxlength="2" inputmode="numeric" autocomplete="off">
     <input id="name" placeholder="姓名" maxlength="20" autocomplete="off">
   </div>
 </div></header>
+<!-- 過年佈置：花瓣、春聯（左上聯、右下聯）與燈籠（橫批，由左至右） -->
+<div class="ny-fall" aria-hidden="true">
+  <i style="--x:44%;--s:14px;--c:#f08a93;--t:9.7s;--d:-12.8s"></i>
+  <i style="--x:64%;--s:13px;--c:#e0525c;--t:8.8s;--d:-8.6s"></i>
+  <i style="--x:1%;--s:11px;--c:#e0525c;--t:9.3s;--d:-3.0s"></i>
+  <i style="--x:76%;--s:13px;--c:#f08a93;--t:9.9s;--d:-2.8s"></i>
+  <i style="--x:42%;--s:14px;--c:#e0525c;--t:13.6s;--d:-9.7s"></i>
+  <i style="--x:71%;--s:17px;--c:#f08a93;--t:8.1s;--d:-5.8s"></i>
+  <i style="--x:20%;--s:15px;--c:#e0525c;--t:10.0s;--d:-11.4s"></i>
+  <i style="--x:58%;--s:16px;--c:#e0525c;--t:9.9s;--d:-11.5s"></i>
+  <i style="--x:85%;--s:16px;--c:#e0525c;--t:10.9s;--d:-9.9s"></i>
+  <i style="--x:11%;--s:11px;--c:#f2b632;--t:10.1s;--d:-5.7s"></i>
+  <i style="--x:8%;--s:17px;--c:#f08a93;--t:10.3s;--d:-11.8s"></i>
+  <i style="--x:96%;--s:13px;--c:#f2b632;--t:13.7s;--d:-2.8s"></i>
+  <i style="--x:92%;--s:18px;--c:#f08a93;--t:11.1s;--d:-12.5s"></i>
+  <i style="--x:79%;--s:18px;--c:#e0525c;--t:11.5s;--d:-10.9s"></i>
+  <i style="--x:29%;--s:15px;--c:#e0525c;--t:10.6s;--d:-13.7s"></i>
+  <i style="--x:34%;--s:19px;--c:#f2b632;--t:10.2s;--d:-2.1s"></i>
+  <i style="--x:51%;--s:19px;--c:#e0525c;--t:9.9s;--d:-4.4s"></i>
+  <i style="--x:23%;--s:12px;--c:#f2b632;--t:8.9s;--d:-9.6s"></i>
+</div>
+<div class="ny-side l" aria-hidden="true">爆竹一聲除舊</div>
+<div class="ny-side r" aria-hidden="true">桃符萬戶更新</div>
 <main class="wrap" style="padding-top:16px">
+  <svg class="ny-top" viewBox="0 0 860 130" preserveAspectRatio="xMidYMin slice" aria-hidden="true" font-family="'DFKai-SB','BiauKai','Kaiti TC','Noto Serif TC',serif" font-size="25" font-weight="700" fill="#ffe08a">
+    <defs>
+      <radialGradient id="ny-gl"><stop stop-color="#ffd75e"/><stop offset="1" stop-color="#ffb02e" stop-opacity="0"/></radialGradient>
+      <g id="ny-fl"><circle cx="0.0" cy="-6.0" r="4.8"/><circle cx="5.7" cy="-1.9" r="4.8"/><circle cx="3.5" cy="4.9" r="4.8"/><circle cx="-3.5" cy="4.9" r="4.8"/><circle cx="-5.7" cy="-1.9" r="4.8"/><circle r="3" fill="#fff3c9"/></g>
+      <g id="ny-lan"><path d="M0 0V12M0 66V76" stroke="#d9952b" stroke-width="2"/><ellipse cy="38" rx="32" ry="25" fill="#cf2229"/><path d="M0 13C-22 22-22 54 0 63M0 13C22 22 22 54 0 63" fill="none" stroke="#a3151b" stroke-width="1.5"/><rect x="-14" y="10" width="28" height="6" rx="2" fill="#f2c14e"/><rect x="-14" y="60" width="28" height="6" rx="2" fill="#f2c14e"/><path d="M-5 74V90M0 74V94M5 74V90" stroke="#cf2229" stroke-width="2"/><rect x="-7" y="71" width="14" height="5" rx="2" fill="#f2c14e"/></g>
+    </defs>
+    <path d="M0 8Q430 52 860 8" fill="none" stroke="#d9952b" stroke-width="2"/>
+      <g transform="translate(245 26)"><g class="lan" style="--t:2.2s;--d:-0.3s"><use href="#ny-lan"/><ellipse class="glow" cy="38" rx="31" ry="24" fill="url(#ny-gl)"/><text y="47" text-anchor="middle">辭</text></g></g>
+      <g transform="translate(368 30)"><g class="lan" style="--t:2.6s;--d:-1.5s"><use href="#ny-lan"/><ellipse class="glow" cy="38" rx="31" ry="24" fill="url(#ny-gl)"/><text y="47" text-anchor="middle">舊</text></g></g>
+      <g transform="translate(492 30)"><g class="lan" style="--t:2.3s;--d:-0.9s"><use href="#ny-lan"/><ellipse class="glow" cy="38" rx="31" ry="24" fill="url(#ny-gl)"/><text y="47" text-anchor="middle">迎</text></g></g>
+      <g transform="translate(615 26)"><g class="lan" style="--t:2.7s;--d:-2.1s"><use href="#ny-lan"/><ellipse class="glow" cy="38" rx="31" ry="24" fill="url(#ny-gl)"/><text y="47" text-anchor="middle">新</text></g></g>
+      <use href="#ny-fl" transform="translate(60 26) scale(1.5)" fill="#d8434e"/><use href="#ny-fl" transform="translate(98 44) scale(1)" fill="#f08a93"/><use href="#ny-fl" transform="translate(30 54) scale(0.8)" fill="#f2c14e"/><use href="#ny-fl" transform="translate(150 30) scale(0.9)" fill="#f2c14e"/><use href="#ny-fl" transform="translate(306 34) scale(0.9)" fill="#f08a93"/><use href="#ny-fl" transform="translate(430 40) scale(0.9)" fill="#f2c14e"/><use href="#ny-fl" transform="translate(554 34) scale(0.9)" fill="#f08a93"/><use href="#ny-fl" transform="translate(710 30) scale(0.9)" fill="#f2c14e"/><use href="#ny-fl" transform="translate(800 26) scale(1.5)" fill="#d8434e"/><use href="#ny-fl" transform="translate(762 44) scale(1)" fill="#f08a93"/><use href="#ny-fl" transform="translate(830 54) scale(0.8)" fill="#f2c14e"/>
+  </svg>
   <div id="result" class="hidden"></div>
   <div id="paper"></div>
 </main>
