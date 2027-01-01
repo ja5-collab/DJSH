@@ -251,9 +251,6 @@ body{padding-bottom:110px}html{scroll-padding-bottom:110px}
   </div>
   <section id="final" hidden></section>
 </div></main>
-<footer class="wrap" style="padding-block:20px 40px"><details><summary class="small">老師專用</summary>
-  <form id="tch" style="display:flex;flex-wrap:wrap;gap:8px;margin-top:8px"><input id="code" aria-label="老師密碼" placeholder="輸入密碼" style="min-height:44px;font-size:16px;padding:4px 10px;border:1.5px solid var(--line);border-radius:10px;background:var(--bg)"><button class="btn">開放所有關卡</button><button class="btn" type="button" id="wipe">清除全部進度</button></form><p class="small" id="tmsg" role="status"></p></details></footer>
-
 <div class="coach" id="coach"><div class="wrap"><div role="status"><small id="cS">下一步</small><p id="cT"></p></div><div class="acts"><button class="btn" id="goto" hidden>帶我去</button><button class="btn" id="skip" hidden>跳過教學</button><button class="btn" id="stop" hidden>停止</button><button class="btn go" id="run">執行</button><button class="btn" id="next" hidden>下一關</button></div></div></div>
 
 <script>
@@ -854,13 +851,34 @@ document.querySelectorAll('.keys').forEach(k=>{k.innerHTML=k.dataset.w.split(','
   k.onclick=async e=>{const b=e.target.closest('button');if(!b||busy)return;$('msg').innerHTML='';env.n=0;env.halt=false;const m=G.press(b.dataset.b,env);
     const err=await perform(env.M[m]);if(err==='loop')note('bad','程式停不下來','這個輸入讓迴圈永遠等不到結束的條件。真正的 Scratch 也會這樣，要怎麼擋住它？');};});
 
-/* ---- 老師專用 ---- */
-$('tch').addEventListener('submit',e=>{e.preventDefault();if($('code').value.trim()==='list32'){S.lot.all=S.book.all=S.duo.all=true;keep();drawRig();$('tmsg').textContent='所有關卡和合體關都開放了。';}else $('tmsg').textContent='密碼不對。';$('code').value='';});
-let sure=false;$('wipe').onclick=()=>{if(!sure){sure=true;$('wipe').textContent='再按一次確定清除';setTimeout(()=>{sure=false;$('wipe').textContent='清除全部進度';},4000);return;}for(const s of['lot','book','duo'])S[s]={lv:0,done:[],prog:{},wire:{},hint:{},gold:{}};S.sys='lot';load();$('tmsg').textContent='已清除。';};
-
 function load(){redo=false;if(env&&busy)halt();G=GAMES[S.sys];P=S[S.sys];if(!S.tut&&(S.lot.done.length||S.book.done.length))S.tut=true;keep();go(S.tut?P.lv||0:-1,true);}
 load();
 }
 </script>
+<!-- 防複製：要關掉的話，把這一段（到「防複製結束」為止）整段刪除即可 -->
+<style>
+body{-webkit-user-select:none;user-select:none;-webkit-touch-callout:none}
+input,select{-webkit-user-select:text;user-select:text}
+#nocopy{position:fixed;left:50%;top:18px;transform:translateX(-50%);z-index:99;background:#1c1b1f;color:#fff;border:2px solid #ffc83a;border-radius:10px;padding:8px 18px;font-weight:700;pointer-events:none}
+</style>
+<div id="nocopy" role="status" hidden>這個頁面不能複製喔</div>
+<script>
+{
+const tip=document.getElementById('nocopy');let timer;
+const no=(e,quiet)=>{e.preventDefault();e.stopPropagation();if(quiet)return;tip.hidden=false;clearTimeout(timer);timer=setTimeout(()=>tip.hidden=true,1600);};
+/* 輸入框（回答、姓名）照常可以選取、複製、貼上 */
+const field=e=>e.target.closest&&e.target.closest('input');
+for(const n of['copy','cut'])document.addEventListener(n,e=>{if(!field(e))no(e);},true);
+/* 觸控長按也會觸發右鍵選單，擋掉但不跳訊息，才不會干擾拖曳積木 */
+document.addEventListener('contextmenu',e=>{if(!field(e))no(e,e.pointerType==='touch');},true);
+for(const n of['selectstart','dragstart'])document.addEventListener(n,e=>{if(!field(e))no(e,true);},true);
+/* 快捷鍵用 e.code 判斷，開著注音輸入法也有效。列印沒有擋，學生才能印修復證明 */
+document.addEventListener('keydown',e=>{
+  const c=e.code,m=e.ctrlKey||e.metaKey;
+  if(e.key==='F12'||m&&(c==='KeyS'||c==='KeyU')||m&&(e.shiftKey||e.altKey)&&['KeyI','KeyJ','KeyC','KeyK'].includes(c)||m&&!field(e)&&['KeyA','KeyC','KeyX'].includes(c))no(e);
+},true);
+}
+</script>
+<!-- 防複製結束 -->
 </body>
 </html>
