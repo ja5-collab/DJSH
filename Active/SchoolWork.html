@@ -148,86 +148,79 @@ const I_FILL = icon('<path d="M11 3l8 8-7 7-7-7 8-8M5 11h13M20 15c3 4-2 4 0 0"/>
 const C_BAR = '<svg class="chart" viewBox="0 0 400 230" role="img" aria-label="長條圖：籃球 12 人、羽球 8 人、游泳 6 人、跑步 4 人"><path d="M50 195H390" stroke="#cbd5e1"/><text x="42" y="200" text-anchor="end">0</text><path d="M50 171H390" stroke="#cbd5e1"/><text x="42" y="176" text-anchor="end">2</text><path d="M50 147H390" stroke="#cbd5e1"/><text x="42" y="152" text-anchor="end">4</text><path d="M50 123H390" stroke="#cbd5e1"/><text x="42" y="128" text-anchor="end">6</text><path d="M50 99H390" stroke="#cbd5e1"/><text x="42" y="104" text-anchor="end">8</text><path d="M50 75H390" stroke="#cbd5e1"/><text x="42" y="80" text-anchor="end">10</text><path d="M50 51H390" stroke="#cbd5e1"/><text x="42" y="56" text-anchor="end">12</text><path d="M50 27H390" stroke="#cbd5e1"/><text x="42" y="32" text-anchor="end">14</text><text x="42" y="14" text-anchor="end">(人)</text><rect x="79.25" y="51" width="44" height="144" fill="#2563eb"/><text x="101.25" y="215" text-anchor="middle">籃球</text><rect x="161.75" y="99" width="44" height="96" fill="#2563eb"/><text x="183.75" y="215" text-anchor="middle">羽球</text><rect x="244.25" y="123" width="44" height="72" fill="#2563eb"/><text x="266.25" y="215" text-anchor="middle">游泳</text><rect x="326.75" y="147" width="44" height="48" fill="#2563eb"/><text x="348.75" y="215" text-anchor="middle">跑步</text></svg>';
 const C_PIE = '<svg class="chart" viewBox="0 0 400 230" role="img" aria-label="圓餅圖：家長接送 45%、搭公車 30%、步行 25%"><path d="M200 115L200.0 7.0A108 108 0 0 1 233.4 217.7Z" fill="#1d4ed8" stroke="#fff" stroke-width="2"/><text x="263.2" y="105.0" text-anchor="middle" fill="#fff">家長接送<tspan x="263.2" dy="18">45%</tspan></text><path d="M200 115L233.4 217.7A108 108 0 0 1 92.0 115.0Z" fill="#c2410c" stroke="#fff" stroke-width="2"/><text x="162.4" y="166.8" text-anchor="middle" fill="#fff">搭公車<tspan x="162.4" dy="18">30%</tspan></text><path d="M200 115L92.0 115.0A108 108 0 0 1 200.0 7.0Z" fill="#047857" stroke="#fff" stroke-width="2"/><text x="154.7" y="69.7" text-anchor="middle" fill="#fff">步行<tspan x="154.7" dy="18">25%</tspan></text></svg>';
 const C_LINE = '<svg class="chart" viewBox="0 0 400 230" role="img" aria-label="折線圖：第 1 次 60 分、第 2 次 70 分、第 3 次 65 分、第 4 次 80 分、第 5 次 85 分"><path d="M50 195H390" stroke="#cbd5e1"/><text x="42" y="200" text-anchor="end">50</text><path d="M50 175H390" stroke="#cbd5e1"/><text x="42" y="180" text-anchor="end">55</text><path d="M50 155H390" stroke="#cbd5e1"/><text x="42" y="160" text-anchor="end">60</text><path d="M50 135H390" stroke="#cbd5e1"/><text x="42" y="140" text-anchor="end">65</text><path d="M50 115H390" stroke="#cbd5e1"/><text x="42" y="120" text-anchor="end">70</text><path d="M50 95H390" stroke="#cbd5e1"/><text x="42" y="100" text-anchor="end">75</text><path d="M50 75H390" stroke="#cbd5e1"/><text x="42" y="80" text-anchor="end">80</text><path d="M50 55H390" stroke="#cbd5e1"/><text x="42" y="60" text-anchor="end">85</text><path d="M50 35H390" stroke="#cbd5e1"/><text x="42" y="40" text-anchor="end">90</text><text x="42" y="14" text-anchor="end">(分)</text><polyline fill="none" stroke="#2563eb" stroke-width="3" points="93,155 159,115 225,135 291,75 357,55"/><circle cx="93" cy="155" r="5" fill="#2563eb"/><text x="93" y="215" text-anchor="middle">第1次</text><circle cx="159" cy="115" r="5" fill="#2563eb"/><text x="159" y="215" text-anchor="middle">第2次</text><circle cx="225" cy="135" r="5" fill="#2563eb"/><text x="225" y="215" text-anchor="middle">第3次</text><circle cx="291" cy="75" r="5" fill="#2563eb"/><text x="291" y="215" text-anchor="middle">第4次</text><circle cx="357" cy="55" r="5" fill="#2563eb"/><text x="357" y="215" text-anchor="middle">第5次</text></svg>';
-const tf = q => ({ q });
-const mc = (q, ...o) => ({ q, o });
+// n＝該份作業的原題號，和 Apps Script 的答案對應，刪題時其他題的題號不要改
+const tf = (n, q) => ({ n, q });
+const mc = (n, q, ...o) => ({ n, q, o });
 
+// full＝整份作業的總題數，from＝該大題從第幾題開始（看板判讀繳交紀錄用）
 const PAPERS = {
-  workbook: { title: '習作', sections: [
-    { name: '一、是非題', items: [
-      tf('小智想用 Scratch 製作迷宮遊戲，可以利用 Google 搜尋「迷宮 site:scratch.mit.edu」，參考網站上的作品。'),
-      tf('在製作小考成績單時，比起手寫的表格，使用 Google 工具製作的表格，更能夠彈性地添加、修改及複製資料。'),
-      tf('做調查研究時，將大量的資料訊息轉為統計圖表，通常會變得較清晰易讀。'),
-      tf('資料處理的目的是解決問題，而歷程則是「資料蒐集」，唯有直接將蒐集好的資料原封不動作為結果，才是最好的解決方案。'),
-      tf('若想和同學共同編輯閱讀心得簡報，在 Google 簡報中可以利用「共用」功能，分享檔案與其他人共同編輯。'),
-      tf('老師登記小組分數時，使用 Google 簡報比 Google 試算表更容易統計成績。'),
-      tf('在 Google 試算表中，若要製作圖表，可以選擇功能表中的「插入→圖表」。'),
-      tf('老師在 Google 試算表計算數學成績時，完成第一位學生的成績統計公式後，將滑鼠左鍵按住儲存格右下角圓點並拖曳，可複製公式計算全班成績。'),
-      tf('Google 簡報可以將呈現的資料，以最容易閱讀的方式、最吸睛的呈現手法，讓圖文整合在一個「投影片」頁面中，使閱讀者更有效地了解報告的全貌。'),
-      tf('在 Google 簡報中，封面的文字圖片的配置位置和第二頁的不同，我們可以選擇投影片的「版面配置」，挑選合適的投影片版型。')
+  workbook: { title: '習作', full: 18, sections: [
+    { name: '一、是非題', from: 1, items: [
+      tf(1, '小智想用 Scratch 製作迷宮遊戲，可以利用 Google 搜尋「迷宮 site:scratch.mit.edu」，參考網站上的作品。'),
+      tf(4, '資料處理的目的是解決問題，而歷程則是「資料蒐集」，唯有直接將蒐集好的資料原封不動作為結果，才是最好的解決方案。'),
+      tf(6, '老師登記小組分數時，使用 Google 簡報比 Google 試算表更容易統計成績。'),
+      tf(8, '老師在 Google 試算表計算數學成績時，完成第一位學生的成績統計公式後，將滑鼠左鍵按住儲存格右下角圓點並拖曳，可複製公式計算全班成績。'),
+      tf(10, '在 Google 簡報中，封面的文字圖片的配置位置和第二頁的不同，我們可以選擇投影片的「版面配置」，挑選合適的投影片版型。')
     ] },
-    { name: '二、選擇題', items: [
-      mc('住在美國的阿天想在線上虛擬環遊世界，使用 Google 搜尋找尋旅遊勝地時，鍵入的關鍵字是「旅遊勝地 -美國」，請問出現的會是下列哪個資料？', '所有的旅遊勝地資料，包含美國。', '同時出現兩種資料，美國及旅遊勝地。', '排除了美國的旅遊勝地資料。', '只有美國的旅遊勝地，不會出現其他地區的資料。'),
-      mc('阿康在製作閱讀心得報告，想要在上臺報告時，呈現每個主題的圖文重點，讓閱讀者可以更瞭解報告的全貌，那阿康應該使用哪一個工具呢？', '簡報', '試算表', '搜尋', '電子信箱'),
-      mc('在 Google 文件中，當我們編輯到一頁的中間，因版面需要底下留白而換頁時，我們可以插入哪種符號？', '分欄符號', '分頁符號', '分節符號', '頁碼'),
-      mc('在試算表中，若要呈現各項目在總數中所占的比例（如調查到校前有吃早餐的學生比例），最適合用哪一個類型的圖表表現？', '柱狀圖', '圓餅圖', '折線圖', '泡泡圖'),
-      mc('在製作家政作業的食譜介紹簡報時，我們會使用到 Google 簡報的工具，下列哪項功能和圖案<u>不相符</u>？', `找到適合的網站，把網址連結複製後，可以按下 ${I_LINK} 插入連結。`, `找到美味的食譜圖案想加入簡報，可以按下 ${I_IMG} 插入圖片。`, `在食譜圖案旁邊加上說明文字時，可以按下 ${I_TEXT} 新增文字方塊。`, `想把文字的顏色改成紅色，可以按下 ${I_FILL} 調整文字顏色。`)
+    { name: '二、選擇題', from: 11, items: [
+      mc(11, '住在美國的阿天想在線上虛擬環遊世界，使用 Google 搜尋找尋旅遊勝地時，鍵入的關鍵字是「旅遊勝地 -美國」，請問出現的會是下列哪個資料？', '所有的旅遊勝地資料，包含美國。', '同時出現兩種資料，美國及旅遊勝地。', '排除了美國的旅遊勝地資料。', '只有美國的旅遊勝地，不會出現其他地區的資料。'),
+      mc(12, '阿康在製作閱讀心得報告，想要在上臺報告時，呈現每個主題的圖文重點，讓閱讀者可以更瞭解報告的全貌，那阿康應該使用哪一個工具呢？', '簡報', '試算表', '搜尋', '電子信箱'),
+      mc(13, '在 Google 文件中，當我們編輯到一頁的中間，因版面需要底下留白而換頁時，我們可以插入哪種符號？', '分欄符號', '分頁符號', '分節符號', '頁碼'),
+      mc(14, '在試算表中，若要呈現各項目在總數中所占的比例（如調查到校前有吃早餐的學生比例），最適合用哪一個類型的圖表表現？', '柱狀圖', '圓餅圖', '折線圖', '泡泡圖'),
+      mc(15, '在製作家政作業的食譜介紹簡報時，我們會使用到 Google 簡報的工具，下列哪項功能和圖案<u>不相符</u>？', `找到適合的網站，把網址連結複製後，可以按下 ${I_LINK} 插入連結。`, `找到美味的食譜圖案想加入簡報，可以按下 ${I_IMG} 插入圖片。`, `在食譜圖案旁邊加上說明文字時，可以按下 ${I_TEXT} 新增文字方塊。`, `想把文字的顏色改成紅色，可以按下 ${I_FILL} 調整文字顏色。`)
     ] },
-    { name: '三、素養題', intro: '「提供資訊」是一個很複雜的歷程，會透過一連串大量資料處理與經歷重要的轉化工程，並透過最重要的分析與報告，將最後「解決問題」的結果用最有效的方式呈現。關於我們利用本章節的「Google 工具家族」達成「解決問題」的最終目標，請回答下列問題。', items: [
-      mc('資料處理最後的目的是「解決問題」，小美今天想要利用 Google 工具完成「打掃教室的工作分配表」時，最終的結果應該是得到哪個檔案？', '使用 Google 搜尋工具下載的「掃除志願調查表」。', '使用試算表製作的「教室與外掃區打掃人員表」。', '使用簡報製作的「打掃教學步驟動畫」。', '使用文件製作的「班級打掃檢討報告」。'),
-      mc('在蒐集資料階段的工作中，除了在搜尋引擎中輸入正確的關鍵字外，更重要的是如何整理它們，下列哪種方法最<u>不合適</u>？', '找到合適的圖文內容就全數複製貼上至 Google 文件當中。', '將相關的網址列入 Google 試算表中分類。', '將搜尋到的相關影片插入 Google 簡報中，並標示來源網址。', '找到的圖片不直接複製，而是將來源網站及圖片網址利用 Google 文件儲存，在編輯時參考製作。'),
-      mc('在 Google 試算表中，製作圖表最終的目的是呈現「解決問題」的結果，下列何種呈現方式最合適？', '將原始資料與圖表並列在簡報當中，顯示畫面資訊量豐富多元。', '圖表單獨呈現最終的結論，實際原始資料不重要直接略過。', '將圖表建立的目的與待解決的問題作聯結，清楚交待結論。', '對於「結果」是什麼再三強調，但中間的過程可以不用太多交代，因為重點才是大家想要知道的。')
+    { name: '三、素養題', from: 16, intro: '「提供資訊」是一個很複雜的歷程，會透過一連串大量資料處理與經歷重要的轉化工程，並透過最重要的分析與報告，將最後「解決問題」的結果用最有效的方式呈現。關於我們利用本章節的「Google 工具家族」達成「解決問題」的最終目標，請回答下列問題。', items: [
+      mc(16, '資料處理最後的目的是「解決問題」，小美今天想要利用 Google 工具完成「打掃教室的工作分配表」時，最終的結果應該是得到哪個檔案？', '使用 Google 搜尋工具下載的「掃除志願調查表」。', '使用試算表製作的「教室與外掃區打掃人員表」。', '使用簡報製作的「打掃教學步驟動畫」。', '使用文件製作的「班級打掃檢討報告」。'),
+      mc(17, '在蒐集資料階段的工作中，除了在搜尋引擎中輸入正確的關鍵字外，更重要的是如何整理它們，下列哪種方法最<u>不合適</u>？', '找到合適的圖文內容就全數複製貼上至 Google 文件當中。', '將相關的網址列入 Google 試算表中分類。', '將搜尋到的相關影片插入 Google 簡報中，並標示來源網址。', '找到的圖片不直接複製，而是將來源網站及圖片網址利用 Google 文件儲存，在編輯時參考製作。'),
+      mc(18, '在 Google 試算表中，製作圖表最終的目的是呈現「解決問題」的結果，下列何種呈現方式最合適？', '將原始資料與圖表並列在簡報當中，顯示畫面資訊量豐富多元。', '圖表單獨呈現最終的結論，實際原始資料不重要直接略過。', '將圖表建立的目的與待解決的問題作聯結，清楚交待結論。', '對於「結果」是什麼再三強調，但中間的過程可以不用太多交代，因為重點才是大家想要知道的。')
     ] }
   ] },
-  practice: { title: '課後練習', sections: [
-    { name: '一、是非題', items: [
-      tf('小娟有寫日記的習慣，之前都是手寫在日記本上，經過學習後，未來可以使用 Google 工具家族中的 Google 文件來寫日記並儲存於電腦中。'),
-      tf('未經過處理的資料也可泛稱為原始資料（raw data）。'),
-      tf('利用 Google 搜尋中，輸入關鍵字可以快速找到相關資料。'),
-      tf('翰翰要將自己架設的網站在搜尋結果排名提前，最快的方法是多找朋友點閱。'),
-      tf('利用 Google 搜尋含有「處理器」的網頁，但希望能排除內容含有「Intel 處理器」的網頁，使用 "處理器 -Intel" 關鍵字比較合適。'),
-      tf('利用 Google 搜尋工具，只要輸入關鍵字就可以找到符合關鍵字的圖片。'),
-      tf('在 Google 試算表中，要在儲存格輸入公式，必須在該公式之前加上「=」號。'),
-      tf('在 Google 試算表中，計算乘法的符號為×。'),
-      tf('在 Google 工具家族中，包含 Google 簡報這個工具。'),
-      tf('想要發表分組讀書心得的成果報告，可以使用 Google 簡報。')
+  practice: { title: '課後練習', full: 20, sections: [
+    { name: '一、是非題', from: 1, items: [
+      tf(4, '翰翰要將自己架設的網站在搜尋結果排名提前，最快的方法是多找朋友點閱。'),
+      tf(5, '利用 Google 搜尋含有「處理器」的網頁，但希望能排除內容含有「Intel 處理器」的網頁，使用 "處理器 -Intel" 關鍵字比較合適。'),
+      tf(8, '在 Google 試算表中，計算乘法的符號為×。')
     ] },
-    { name: '二、選擇題', items: [
-      mc('一群原始的文字、數字或符號，經過處理後得到真正有意義的結果，稱為什麼？', '資料', '檔案', '資訊', '紀錄'),
-      mc('資料處理的最終目的為何？', '打發時間', '解決問題', '營利賣錢', '取代手寫'),
-      mc('以 Google 搜尋為例，使用下列字串搜尋，哪一種搜尋結果的項目數最少？', '統測 學測', '統測 OR 學測', '統測 -學測', '“統測 學測”'),
-      mc('利用 Google 搜尋，要將搜尋範圍限制在特定網站，可以在網址前加上何者？', 'site:', 'only:', 'link:', 'one:'),
-      mc('下列有關 Google 搜尋的敘述，何者<u>錯誤</u>？', '輸入關鍵字可以快速找到相關資料', '可以搜尋到餐廳的地址', '無法搜尋新聞內容', '可以搜尋圖片或照片'),
-      mc('在 Google 試算表中，B4 儲存格的數值為 20，C4 儲存格的數值為 10，則在需要計算的儲存格中輸入「=B4*C4」，可以得到哪個答案？', '30', '2', '100', '200'),
-      mc('Google 試算表最適用於哪一項工作？', '文字紀錄', '影像處理', '資料統計', '簡報製作'),
-      mc('在 Google 試算表中，哪一項功能可以用來計算所有投入的成本？', '函式', '變式', '常數', '亂數'),
-      mc('在 Google 文件中，下列敘述何者正確？', '字體大小可以調整', '文字顏色有 4 種可以選擇', '中文無法靠左對齊', '無法插入圖片'),
-      mc('想要將園遊會的成果以圖文整合的投影片方式呈現，可利用 Google 工具家族中的哪種工具？', 'Google Meet', 'Google 簡報', 'Google 搜尋', 'Google 試算表')
+    { name: '二、選擇題', from: 11, items: [
+      mc(11, '一群原始的文字、數字或符號，經過處理後得到真正有意義的結果，稱為什麼？', '資料', '檔案', '資訊', '紀錄'),
+      mc(12, '資料處理的最終目的為何？', '打發時間', '解決問題', '營利賣錢', '取代手寫'),
+      mc(13, '以 Google 搜尋為例，使用下列字串搜尋，哪一種搜尋結果的項目數最少？', '統測 學測', '統測 OR 學測', '統測 -學測', '“統測 學測”'),
+      mc(14, '利用 Google 搜尋，要將搜尋範圍限制在特定網站，可以在網址前加上何者？', 'site:', 'only:', 'link:', 'one:'),
+      mc(15, '下列有關 Google 搜尋的敘述，何者<u>錯誤</u>？', '輸入關鍵字可以快速找到相關資料', '可以搜尋到餐廳的地址', '無法搜尋新聞內容', '可以搜尋圖片或照片'),
+      mc(16, '在 Google 試算表中，B4 儲存格的數值為 20，C4 儲存格的數值為 10，則在需要計算的儲存格中輸入「=B4*C4」，可以得到哪個答案？', '30', '2', '100', '200'),
+      mc(17, 'Google 試算表最適用於哪一項工作？', '文字紀錄', '影像處理', '資料統計', '簡報製作'),
+      mc(18, '在 Google 試算表中，哪一項功能可以用來計算所有投入的成本？', '函式', '變式', '常數', '亂數'),
+      mc(19, '在 Google 文件中，下列敘述何者正確？', '字體大小可以調整', '文字顏色有 4 種可以選擇', '中文無法靠左對齊', '無法插入圖片'),
+      mc(20, '想要將園遊會的成果以圖文整合的投影片方式呈現，可利用 Google 工具家族中的哪種工具？', 'Google Meet', 'Google 簡報', 'Google 搜尋', 'Google 試算表')
     ] }
   ] },
-  stats: { title: '數學統計', sections: [
-    { name: '一、是非題', items: [
-      tf('五位同學的小考成績分別為 60、70、80、90、100 分，這組成績的平均數是 80 分。'),
-      tf('某班有 40 位學生，其中 10 位有戴眼鏡，因此戴眼鏡的學生占全班的 20%。'),
-      tf('想觀察臺灣某地一整年每個月平均氣溫的變化情形，使用折線圖很合適。')
+  stats: { title: '數學統計', full: 7, sections: [
+    { name: '一、是非題', from: 1, items: [
+      tf(1, '五位同學的小考成績分別為 60、70、80、90、100 分，這組成績的平均數是 80 分。'),
+      tf(2, '某班有 40 位學生，其中 10 位有戴眼鏡，因此戴眼鏡的學生占全班的 20%。'),
+      tf(3, '想觀察臺灣某地一整年每個月平均氣溫的變化情形，使用折線圖很合適。')
     ] },
-    { name: '二、選擇題', items: [
-      mc(`下圖是某班學生最喜歡的運動調查結果（每人只選一項），喜歡籃球的人數比喜歡跑步的多幾人？${C_BAR}`, '4 人', '8 人', '12 人', '16 人'),
-      mc(`某班有 40 位學生，下圖是全班上學方式的圓餅圖，請問搭公車上學的有多少人？${C_PIE}`, '30 人', '15 人', '10 人', '12 人'),
-      mc(`下圖是小明五次數學小考成績的折線圖，哪一段期間他的成績進步最多？${C_LINE}`, '第 1 次到第 2 次', '第 2 次到第 3 次', '第 3 次到第 4 次', '第 4 次到第 5 次'),
-      mc('小明前三次數學小考的成績為 70、80、85 分，若希望四次小考的平均剛好是 80 分，第四次要考幾分？', '85 分', '88 分', '90 分', '95 分')
+    { name: '二、選擇題', from: 4, items: [
+      mc(4, `下圖是某班學生最喜歡的運動調查結果（每人只選一項），喜歡籃球的人數比喜歡跑步的多幾人？${C_BAR}`, '4 人', '8 人', '12 人', '16 人'),
+      mc(5, `某班有 40 位學生，下圖是全班上學方式的圓餅圖，請問搭公車上學的有多少人？${C_PIE}`, '30 人', '15 人', '10 人', '12 人'),
+      mc(6, `下圖是小明五次數學小考成績的折線圖，哪一段期間他的成績進步最多？${C_LINE}`, '第 1 次到第 2 次', '第 2 次到第 3 次', '第 3 次到第 4 次', '第 4 次到第 5 次'),
+      mc(7, '小明前三次數學小考的成績為 70、80、85 分，若希望四次小考的平均剛好是 80 分，第四次要考幾分？', '85 分', '88 分', '90 分', '95 分')
     ] }
   ] }
 };
-// ★ 這次要出的題目：數字是該份作業從頭數的題號（是非題接著選擇題、素養題，從 1 開始）
-//   想換題就改數字，Apps Script 裡的 PICK 也要改成一模一樣
-const PICK = {
-  workbook: [2, 3, 4, 5, 6, 7, 8, 10, 11, 12, 13, 14, 15, 16, 17, 18],
-  practice: [1, 2, 4, 5, 7, 8, 11, 13, 14, 15, 17, 18, 19, 20],
-  stats: []   // 這次不出數學統計；想加回來就填題號，例如 [3, 4, 5]
-};
+const ACTIVE = ['workbook', 'practice'];   // 這次有出題的部分；要出數學統計就加上 'stats'
+// 作答頁的出題順序（只影響顯示，不影響送出和評分）：w＝習作、p＝課後練習、s＝數學統計，數字是原題號
+// 選擇題、素養題、是非題各自排列；沒列在這裡的題目會排在該類最後面
+const ORDER = [
+  'p20 w12 p12 p11 w15 p17 p18 w14 p19 p16 w13 p14 w11 p13 p15',
+  'w17 w18 w16',
+  'w8 p4 w10 p5 w6 w4 w1 p8'
+].join(' ').split(' ');
 const IDS = Object.keys(PAPERS);
-const ACTIVE = IDS.filter(p => PICK[p].length);   // 這次有出題的部分
-const flat = p => PAPERS[p].sections.flatMap(s => s.items.map((it, i) => ({ ...it, label: s.name.slice(2) + ' ' + (i + 1) })));
+// ★ 這次出了哪些題，會隨答案一起送出；Apps Script 會比對題號是否一致
+const PICK = Object.fromEntries(IDS.map(p => [p, ACTIVE.includes(p) ? PAPERS[p].sections.flatMap(s => s.items.map(it => it.n)) : []]));
+// 由原題號（從 0 算）取得「是非題 1」這樣的名稱
+const label = (p, i) => { const s = PAPERS[p].sections.filter(s => s.from <= i + 1).pop(); return `${s.name.slice(2)} ${i + 2 - s.from}`; };
 
 const $ = id => document.getElementById(id);
 const esc = s => String(s == null ? '' : s).replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
@@ -243,7 +236,7 @@ ACTIVE.forEach(p => {
   answers[p] = []; 
   try { answers[p] = JSON.parse(load('dq_ans_' + p)) || []; done[p] = JSON.parse(load('dq_done_' + p)); } catch (e) {}
 });
-// 三個部分一起繳交；若只留有舊版的部分繳交紀錄，就當作尚未繳交
+// 各部分一起繳交；若只留有舊版的部分繳交紀錄，就當作尚未繳交
 if (!ACTIVE.every(p => done[p])) ACTIVE.forEach(p => { done[p] = null; });
 
 const locked = () => ACTIVE.every(p => done[p]);
@@ -251,7 +244,7 @@ const locked = () => ACTIVE.every(p => done[p]);
 const totalOf = rs => { const c = rs.reduce((n, r) => n + r.correct, 0), t = rs.reduce((n, r) => n + r.total, 0); return { correct: c, total: t, score: Math.round(100 * c / t) }; };
 
 // 每一題附上它屬於哪份作業、第幾題（送出和評分用）
-const entries = p => PAPERS[p].sections.flatMap(sec => sec.items.map(it => ({ it, sec, p }))).map((e, i) => ({ ...e, i })).filter(e => PICK[p].includes(e.i + 1));
+const entries = p => PAPERS[p].sections.flatMap(sec => sec.items.map(it => ({ it, sec, p, i: it.n - 1 })));
 
 function card({ it, p, i }, no) {
   const d = done[p], a = answers[p], id = `${p}-${i}`, bad = d && d.wrong.includes(i);
@@ -265,9 +258,15 @@ function card({ it, p, i }, no) {
     `<label>${radio('ABCD'[j])}<span>(${'ABCD'[j]}) ${t}</span></label>`).join('')}</div>${d && d.solution && d.solution[i] ? `<div class="sol">正確答案：(${d.solution[i]}) ${it.o['ABCD'.indexOf(d.solution[i])]}</div>` : ''}</div>`;
 }
 
+// 這次出的題目，依 ORDER 的順序排好（作答頁和教師看板共用，題號才會一致）
+const shown = () => {
+  const pos = e => { const k = ORDER.indexOf(e.p[0] + (e.i + 1)); return k < 0 ? ORDER.length : k; };
+  return ACTIVE.flatMap(entries).sort((a, b) => pos(a) - pos(b));
+};
+
 // 全部班級：習作、課後練習、數學統計統整成一份，先選擇題、再是非題
 function paperHtml() {
-  const all = ACTIVE.flatMap(entries);
+  const all = shown();
   const lit = all.filter(e => e.sec.intro), choice = all.filter(e => e.it.o && !e.sec.intro), tfs = all.filter(e => !e.it.o);
   return `<h2 class="part">第一部分：選擇題</h2>` + choice.map((e, k) => card(e, k + 1)).join('')
     + `<div class="intro">${lit[0].sec.intro}</div>` + lit.map((e, k) => card(e, choice.length + k + 1)).join('')
@@ -389,18 +388,18 @@ function tErrors() {
   [...tRows].sort((a, b) => a.timestamp - b.timestamp).forEach(r => {
     if (cur && r.className !== cur) return;
     // 紀錄沒有寫當時出了哪些題，用題數判斷：只採計這次的版本，或全部題目都有出的版本
-    if (!ACTIVE.includes(r.part) || (r.total !== PICK[r.part].length && r.total !== flat(r.part).length)) return;
+    if (!ACTIVE.includes(r.part) || (r.total !== PICK[r.part].length && r.total !== PAPERS[r.part].full)) return;
     const s = [r.className, r.seatNo, r.studentName].join('|'), k = s + '|' + r.part;
     if (!first[k]) { first[k] = r; who.add(s); }
   });
-  const recs = Object.values(first), all = ACTIVE.flatMap(entries);
+  const recs = Object.values(first), all = shown();
   const choice = [...all.filter(e => e.it.o && !e.sec.intro), ...all.filter(e => e.it.o && e.sec.intro)], tfs = all.filter(e => !e.it.o);
   const list = [...choice.map((e, k) => ({ ...e, no: '選擇 ' + (k + 1) })), ...tfs.map((e, k) => ({ ...e, no: '是非 ' + (k + 1) }))].map(e => {
     const rs = recs.filter(r => r.part === e.p), bad = rs.filter(r => r.wrong.includes(e.i)).length;
     return { ...e, n: rs.length, bad, rate: rs.length ? Math.round(100 * bad / rs.length) : 0 };
   }).sort((a, b) => b.bad / (b.n || 1) - a.bad / (a.n || 1));
   $('t-err-n').textContent = `採計 ${who.size} 位學生的第一次繳交`;
-  $('t-err').innerHTML = who.size ? list.map(e => `<tr><td>${e.no}</td><td class="r ${e.rate >= 50 ? 'hi' : e.rate >= 30 ? 'mid' : ''}">${e.rate}%</td><td>${e.bad} / ${e.n}</td><td class="qt">${e.it.q}${e.it.o ? `<small>${e.it.o.map((t, j) => `(${'ABCD'[j]}) ${t}`).join('　')}</small>` : ''}</td><td>${PAPERS[e.p].title} ${flat(e.p)[e.i].label}</td></tr>`).join('') : '<tr><td colspan="5">尚無資料</td></tr>';
+  $('t-err').innerHTML = who.size ? list.map(e => `<tr><td>${e.no}</td><td class="r ${e.rate >= 50 ? 'hi' : e.rate >= 30 ? 'mid' : ''}">${e.rate}%</td><td>${e.bad} / ${e.n}</td><td class="qt">${e.it.q}${e.it.o ? `<small>${e.it.o.map((t, j) => `(${'ABCD'[j]}) ${t}`).join('　')}</small>` : ''}</td><td>${PAPERS[e.p].title} ${label(e.p, e.i)}</td></tr>`).join('') : '<tr><td colspan="5">尚無資料</td></tr>';
 }
 
 function tRender() {
@@ -427,8 +426,7 @@ function tRender() {
   $('t-body').innerHTML = tTable.map(r => `<tr>${r.map(c => `<td>${esc(c)}</td>`).join('')}</tr>`).join('') || '<tr><td colspan="9">尚無資料</td></tr>';
 
   $('t-log').innerHTML = [...tRows].sort((a, b) => b.timestamp - a.timestamp).map(r => {
-    const q = flat(r.part);
-    return `<tr><td>${tTime(r.timestamp)}</td><td>${esc(r.className)}</td><td>${esc(r.seatNo)}</td><td>${esc(r.studentName)}</td><td>${PAPERS[r.part].title}</td><td>${r.score}</td><td style="white-space:normal">${r.wrong.map(i => q[i] ? q[i].label : '').join('、') || '—'}</td></tr>`;
+    return `<tr><td>${tTime(r.timestamp)}</td><td>${esc(r.className)}</td><td>${esc(r.seatNo)}</td><td>${esc(r.studentName)}</td><td>${PAPERS[r.part].title}</td><td>${r.score}</td><td style="white-space:normal">${r.wrong.map(i => label(r.part, i)).join('、') || '—'}</td></tr>`;
   }).join('');
 }
 
