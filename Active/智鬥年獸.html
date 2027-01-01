@@ -609,5 +609,30 @@ load();all();title();
 /*TEST*/
 }
 </script>
+<!-- 防複製：要關掉的話，把這一段（到「防複製結束」為止）整段刪除即可 -->
+<style>
+body{-webkit-user-select:none;user-select:none;-webkit-touch-callout:none}
+input,select{-webkit-user-select:text;user-select:text}
+#nocopy{position:fixed;left:50%;top:18px;transform:translateX(-50%);z-index:99;background:#3b0a14;color:#fff;border:2px solid #ffc83a;border-radius:10px;padding:8px 18px;font-weight:700;pointer-events:none}
+</style>
+<div id="nocopy" role="status" hidden>這個頁面不能複製喔</div>
+<script>
+{
+const tip=document.getElementById('nocopy');let timer;
+const no=(e,quiet)=>{e.preventDefault();e.stopPropagation();if(quiet)return;tip.hidden=false;clearTimeout(timer);timer=setTimeout(()=>tip.hidden=true,1600);};
+/* 輸入框（證書上的班級、座號、姓名）照常可以選取、複製、貼上 */
+const field=e=>e.target.closest&&e.target.closest('input');
+for(const n of['copy','cut'])document.addEventListener(n,e=>{if(!field(e))no(e);},true);
+/* 觸控長按也會觸發右鍵選單，擋掉但不跳訊息 */
+document.addEventListener('contextmenu',e=>{if(!field(e))no(e,e.pointerType==='touch');},true);
+for(const n of['selectstart','dragstart'])document.addEventListener(n,e=>{if(!field(e))no(e,true);},true);
+/* 快捷鍵用 e.code 判斷，開著注音輸入法也有效。列印沒有擋，學生才能印證書 */
+document.addEventListener('keydown',e=>{
+  const c=e.code,m=e.ctrlKey||e.metaKey;
+  if(e.key==='F12'||m&&(c==='KeyS'||c==='KeyU')||m&&(e.shiftKey||e.altKey)&&['KeyI','KeyJ','KeyC','KeyK'].includes(c)||m&&!field(e)&&['KeyA','KeyC','KeyX'].includes(c))no(e);
+},true);
+}
+</script>
+<!-- 防複製結束 -->
 </body>
 </html>
