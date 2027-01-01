@@ -8,7 +8,6 @@
 *{box-sizing:border-box}
 body{margin:0;background:#f1f5f9;color:#1e293b;font-family:'Microsoft JhengHei','PingFang TC','Noto Sans TC',sans-serif;line-height:1.6}
 .hidden{display:none!important}
-.sol{margin-top:10px;background:#ecfdf5;border:1px solid #34d399;border-radius:10px;padding:8px 12px;font-weight:700;color:#047857}
 #result button{margin-left:12px;padding:6px 16px}
 .wrap{max-width:860px;margin:0 auto;padding:0 16px}
 header.top{background:#f97316;color:#fff;position:sticky;top:0;z-index:10;box-shadow:0 2px 6px #0002}
@@ -74,11 +73,6 @@ th{background:#020617;color:#94a3b8;position:sticky;top:0}
 #t-err .hi{color:#fb7185}#t-err .mid{color:#fbbf24}
 #t-auth{max-width:340px;margin:60px auto;text-align:center}
 #t-auth input,#t-auth button{width:100%;margin-top:10px}
-/* 防複製：只鎖學生作答頁，班級／座號／姓名欄位與教師看板不受影響 */
-#student-view{-webkit-user-select:none;user-select:none;-webkit-touch-callout:none}
-#student-view input{-webkit-user-select:text;user-select:text}
-/* 列印或另存 PDF 時不顯示題目 */
-@media print{#paper{display:none}}
 
 /* ===== 過年佈置（只影響學生作答頁；過完年刪掉這一段和下面標示「過年佈置」的 HTML 即可還原） ===== */
 #student-view{min-height:100vh;background:#fdf1dc url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='80' height='40'%3E%3Cg fill='none' stroke='%23d9952b' stroke-opacity='.2' stroke-width='1.5'%3E%3Ccircle cx='40' cy='40' r='38'/%3E%3Ccircle cx='40' cy='40' r='26'/%3E%3Ccircle cx='40' cy='40' r='14'/%3E%3C/g%3E%3C/svg%3E")}
@@ -322,7 +316,7 @@ function card({ it, p, i }, no) {
     <label class="yes">${radio('T')}<b>○</b><span>正確</span></label>
     <label class="no">${radio('F')}<b>✕</b><span>錯誤</span></label></div></div>`;
   return `<div class="q ${state}" id="q-${id}">${mark}<p>${no}. ${it.q}</p><div class="opts">${it.o.map((t, j) =>
-    `<label>${radio('ABCD'[j])}<span>(${'ABCD'[j]}) ${t}</span></label>`).join('')}</div>${d && d.solution && d.solution[i] ? `<div class="sol">正確答案：(${d.solution[i]}) ${it.o['ABCD'.indexOf(d.solution[i])]}</div>` : ''}</div>`;
+    `<label>${radio('ABCD'[j])}<span>(${'ABCD'[j]}) ${t}</span></label>`).join('')}</div></div>`;
 }
 
 // 這次出的題目，依 ORDER 的順序排好（作答頁和教師看板共用，題號才會一致）
@@ -400,7 +394,7 @@ $('submit').addEventListener('click', async () => {
     }).then(r => r.json());
     if (!out || !out.ok) throw new Error((out && out.error) || '伺服器沒有回應');
     out.results.forEach(r => {
-      done[r.part] = { who: [cls, seat, name].join('|'), score: r.score, correct: r.correct, total: r.total, wrong: r.wrong, solution: r.solution };
+      done[r.part] = { who: [cls, seat, name].join('|'), score: r.score, correct: r.correct, total: r.total, wrong: r.wrong };
       save('dq_done_' + r.part, JSON.stringify(done[r.part]));
     });
     busy = false; render(); scrollTo(0, 0);
@@ -446,7 +440,7 @@ async function tRefresh(manual) {
   }
 }
 
-// 各題錯誤率：每位學生只算第一次繳交（繳交後會看到答案，重做的不算）
+// 各題錯誤率：每位學生只算第一次繳交（繳交後會看到各題對錯，重做的不算）
 function tErrors() {
   const classes = [...new Set(tRows.map(r => r.className))].sort(), sel = $('t-cls'), cur = classes.includes(sel.value) ? sel.value : '';
   sel.innerHTML = '<option value="">全部班級</option>' + classes.map(c => `<option>${esc(c)}</option>`).join('');
@@ -511,11 +505,6 @@ $('t-csv').addEventListener('click', () => {
   a.href = URL.createObjectURL(new Blob([csv], { type: 'text/csv' }));
   a.download = '課堂作業成績.csv'; a.click();
 });
-
-/* ---------- 防複製（只限學生作答頁，輸入欄位除外） ---------- */
-['copy', 'cut', 'contextmenu', 'dragstart'].forEach(t => $('student-view').addEventListener(t, e => {
-  if (!e.target.closest || !e.target.closest('.ids input')) e.preventDefault();
-}));
 
 function route() {
   const t = location.hash.toLowerCase() === '#teacher';
