@@ -3,11 +3,11 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>聖誕樹不亮了</title>
-<meta name="claude:search" content="國中資訊科技 Scratch 清單單元的闖關遊戲。聖誕樹上的 16 個吊飾跑去搗蛋：左半邊抽籤機、右半邊訂位機各 8 關，學生用積木拼程式、真的在舞臺上執行，過關就抓回一個吊飾掛上樹，不看提示可拿金色版。左右兩邊都掛滿，才能進入把兩份名單接起來的合體關，點亮大星星，滿分 100 分，不看提示有加分，最後是聖誕跨年派對和修復證明。附操作教學、示範、提示與 Scratch 積木對照。">
+<title>年味追緝令</title>
+<meta name="claude:search" content="國中資訊科技 Scratch 清單單元的闖關遊戲。大門上的 16 個吊飾帶著年味集體逃跑、到處搗蛋：左半邊抽籤機、右半邊訂位機各 8 關，學生用積木拼程式、真的在舞臺上執行，過關就抓回一個吊飾掛上大門，不看提示可拿金色版。左右兩邊都掛滿，才能進入把兩份名單接起來的合體關，貼上大福字，滿分 100 分，不看提示有加分，最後是全班圍爐和修復證明。附操作教學、示範、提示與 Scratch 積木對照。">
 <link href="https://fonts.googleapis.com/css2?family=Huninn&family=Noto+Sans+TC:wght@400;500;700&display=swap" rel="stylesheet">
 <style>
-/* 雪夜裡的紅色派對機器和聖誕樹：每過一關抓回一個吊飾。白底、番茄紅、黃、青綠，跟陣列置物櫃同一套 */
+/* 除夕夜的紅色機器和過年大門：每過一關抓回一個吊飾。白底、番茄紅、黃、青綠，跟陣列置物櫃同一套 */
 :root{color-scheme:light dark;--bg:light-dark(#fff,#131519);--ink:light-dark(#1c1b1f,#ecebe7);--mute:light-dark(#5d5a55,#a7a49e);--soft:light-dark(#f6f3ee,#1b1e24);--line:light-dark(#d9d2c6,#363b45);--red:#d9482a;--red2:#a83218;--in:#2b2422;--tag:#ffc83a;--teal:light-dark(#0e6f70,#38b9b1);--ok:light-dark(#137a3a,#4cc77a);--bad:light-dark(#c42a2a,#ff8a8a)}
 :root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
 *{box-sizing:border-box;min-width:0}[hidden]{display:none!important}
@@ -28,7 +28,7 @@ p{margin:0}button,input,select{font:inherit;color:inherit}button{cursor:pointer}
 <body>
 
 <style>
-/* 一台機器分左右兩半，中間是聖誕樹：兩半都修好，樹才會亮 */
+/* 一台機器分左右兩半，中間是過年大門：兩半都修好，大門才會亮 */
 .top{display:flex;flex-wrap:wrap;gap:8px 20px;align-items:center;justify-content:space-between;padding-block:20px 6px}
 .rig{display:grid;grid-template-columns:minmax(0,1fr) 200px minmax(0,1fr);gap:14px;align-items:end;margin-bottom:26px}
 .cw{padding-top:84px;perspective:1100px}
@@ -39,8 +39,8 @@ p{margin:0}button,input,select{font:inherit;color:inherit}button{cursor:pointer}
 .bay b{position:absolute;left:7px;top:3px;font:400 18px Huninn,sans-serif}.bay svg{display:block;width:54px;height:50px;margin:0 auto}
 .bay:disabled{color:#b8a8a0;border-color:#584a46}
 .bay:not(.done) svg{filter:brightness(0) opacity(.42)}.bay.cur:not(.done) svg{filter:none}
-.bay.done{border:0;background:#1d7f73;color:#fff;box-shadow:inset 0 -5px 0 #125a51,inset 0 3px 0 #46b3a4}
-.bay.gold{background:#8a5c00;box-shadow:inset 0 -5px 0 #5f3f00,inset 0 3px 0 #ffc83a}
+.bay.done{border:0;background:#fff0d2;color:#5a1a10;box-shadow:inset 0 -5px 0 #e3bf86,inset 0 3px 0 #fff}
+.bay.done.gold{color:#fff;background:#8a5c00;box-shadow:inset 0 -5px 0 #5f3f00,inset 0 3px 0 #ffc83a}
 .bay.cur{outline:4px solid var(--tag);outline-offset:1px}
 .bay.fresh{animation:drop .7s cubic-bezier(.3,1.5,.5,1)}@keyframes drop{from{transform:translateY(-90px) rotate(-7deg)}}
 .tt{display:flex;justify-content:space-between;align-items:center;gap:8px;width:100%;min-height:44px;margin-top:8px;border:0;border-radius:8px;background:#fff;color:#1c1b1f;padding:4px 14px;text-align:start;font:400 19px/1.2 Huninn,"Noto Sans TC",sans-serif;opacity:1!important}
@@ -72,8 +72,8 @@ p{margin:0}button,input,select{font:inherit;color:inherit}button{cursor:pointer}
 /* 合體關與餐會 */
 .stage[data-s=lot] .book,.stage[data-s=book] .lot,.stage[data-s=duo] .bg.lot,.stage[data-s=duo] #l0{display:none}
 .stage[data-s=duo] #l1{top:1.2cqw;height:44cqw}.stage[data-s=duo] #l2{left:25.6cqw}.stage[data-s=duo] .bub{right:2cqw;top:8.5cqw;max-width:46cqw}
-.party{overflow-x:auto;border-radius:16px}.party svg.sc{display:block;width:100%;min-width:680px}
-.party .bob{animation:bob .55s ease-in-out infinite alternate}@keyframes bob{to{transform:translateY(-14px)}}
+.feast{overflow-x:auto;border-radius:16px}.feast svg.sc{display:block;width:100%;min-width:680px}
+.feast .bob{animation:bob .55s ease-in-out infinite alternate}@keyframes bob{to{transform:translateY(-14px)}}
 .cert{background:#fffaf0;color:#26303b;color-scheme:light;border:8px double #b8842c;border-radius:12px;padding:26px 22px;margin:22px auto 0;max-width:760px;text-align:center;display:grid;gap:12px;justify-items:center}
 .cert input{font-size:20px;text-align:center;border:0;border-bottom:2px solid #26303b;background:none;width:min(100%,360px);min-height:46px}.cert .row{display:flex;flex-wrap:wrap;justify-content:center;gap:4px}.cert .row svg{width:44px}
 
@@ -86,22 +86,22 @@ p{margin:0}button,input,select{font:inherit;color:inherit}button{cursor:pointer}
 .k .d[data-n=抽中名單],.list h4[data-n=抽中名單]{background:#bfe6ff;color:#07304a}
 .k .d[data-n=訂位名單],.list h4[data-n=訂位名單]{background:#c9f0c4;color:#123f14}
 
-/* 雪夜 */
-.night{position:relative;background-color:#14304f;background-image:radial-gradient(#fff 2.2px,transparent 3px),radial-gradient(#ffffff90 1.6px,transparent 2.4px),radial-gradient(#ffffff60 3px,transparent 4px);background-size:170px 150px,110px 130px,260px 210px;background-position:20px 30px,70px 80px,140px 10px;color:#fff;padding-bottom:52px;overflow:hidden}
-.night::after{content:"";position:absolute;left:-5%;right:-5%;bottom:-34px;height:76px;background:radial-gradient(50% 100% at 22% 100%,var(--soft) 98%,transparent),radial-gradient(46% 78% at 74% 100%,var(--soft) 98%,transparent)}
-.night .rig{position:relative;z-index:1;margin-bottom:0}.night .small{color:#dbe8f5}.night #snd{color:var(--ink)}#door{color:#fff}.night p{background:#14304fcc}
+/* 除夕夜：窗花格子底、祥雲邊 */
+.eve{position:relative;background-color:#6b1020;background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='72' height='72' fill='none' stroke='%23ffc83a' stroke-opacity='.16' stroke-width='2'%3E%3Cpath d='M0 36L36 0l36 36-36 36zM18 36l18-18 18 18-18 18zM0 18L18 0M54 0l18 18M0 54l18 18M54 72l18-18'/%3E%3C/svg%3E");color:#fff;padding-bottom:64px;overflow:hidden}
+.eve::after{content:"";position:absolute;left:0;right:0;bottom:0;height:40px;background:radial-gradient(circle at 50% 60px,var(--soft) 44px,#ffc83a 45px 48px,#a3202c 49px 53px,#ffc83a 54px 56px,transparent 57px) 50% 0/84px 60px repeat-x}
+.eve .rig{position:relative;z-index:1;margin-bottom:0}.eve .small{color:#ffe3c2}.eve #snd{color:var(--ink)}#door{color:#fff}.eve p{background:#6b1020d9}
 .half2 svg{width:104px}
-.party .bob{animation-duration:.7s}@keyframes bob{to{transform:translateY(-4px)}}
-.party .fw{animation:fw 1.9s ease-out infinite}@keyframes fw{0%{transform:scale(.1);opacity:0}25%{opacity:1}70%{transform:scale(1);opacity:1}100%{transform:scale(1.15);opacity:0}}
+.feast .bob{animation-duration:.7s}@keyframes bob{to{transform:translateY(-4px)}}
+.feast .fw{animation:fw 1.9s ease-out infinite}@keyframes fw{0%{transform:scale(.1);opacity:0}25%{opacity:1}70%{transform:scale(1);opacity:1}100%{transform:scale(1.15);opacity:0}}
 /* 答錯時的引導 */
 .prog{display:grid;grid-template-columns:auto minmax(0,1fr);gap:12px;align-items:center;margin-top:10px;font-weight:700;font-size:15px}.prog i{height:12px;border-radius:6px;background:var(--line);overflow:hidden}.prog b{display:block;height:100%;background:var(--ok);border-radius:6px}
 .think{background:var(--soft);border-radius:10px;padding:10px 14px;margin-top:10px}.think>b{font:400 18px Huninn,"Noto Sans TC",sans-serif}.pic{margin-top:8px}.msg .tools .btn{margin-top:12px}
 .k.look{outline:4px solid var(--tag);outline-offset:2px;animation:ping 1.1s ease-in-out infinite alternate}
 #fmsg ul{margin:8px 0;padding-left:1.3em}
 </style>
-<header class="night"><div class="wrap">
-  <div class="top"><div><h1>聖誕樹不亮了！</h1><p class="small" style="margin-top:6px">Scratch 清單聖誕闖關</p></div><div style="display:flex;flex-wrap:wrap;gap:8px 12px;align-items:center"><span class="score" id="score" role="status"></span><button class="btn" id="snd"></button></div></div>
-  <p style="max-width:64em;text-wrap:balance">班級的聖誕跨年派對快開始了，樹上的 16 個吊飾卻跑去搗蛋，把機器弄壞了！左半邊的抽籤機抽出誰能參加，右半邊的訂位機幫他們安排座位。<b>兩邊的吊飾都抓回來，聖誕樹才會亮。</b></p>
+<header class="eve"><div class="wrap">
+  <div class="top"><div><h1>年味追緝令</h1><p class="small" style="margin-top:6px">Scratch 清單過年闖關</p></div><div style="display:flex;flex-wrap:wrap;gap:8px 12px;align-items:center"><span class="score" id="score" role="status"></span><button class="btn" id="snd"></button></div></div>
+  <p style="max-width:64em;text-wrap:balance">班級的過年圍爐快開始了，大門上的 16 個吊飾卻帶著年味集體逃跑，到處搗蛋，把機器弄壞了！左半邊的抽籤機抽出誰能來圍爐，右半邊的訂位機幫他們安排座位。<b>兩邊的吊飾都抓回來，大門才會亮。</b></p>
   <div class="rig" id="rig"><div class="half" data-h="lot"></div><button id="door"></button><div class="half" data-h="book"></div></div>
 </div></header>
 
@@ -193,31 +193,31 @@ body{padding-bottom:110px}html{scroll-padding-bottom:110px}
     <rect x="862" y="262" width="62" height="50" fill="#ffd36b"/>
     <path fill="#a9713f" d="M250 470h190v20H250z"/><path fill="#8a5a34" d="M266 490h14v112h-14zM410 490h14v112h-14z"/>
     <rect x="290" y="448" width="76" height="12" fill="#d3584a"/><rect x="298" y="460" width="70" height="10" fill="#4a86c5"/>
-<path d="M236 0Q418 60 600 0" fill="none" stroke="#234" stroke-width="3"/><circle cx="296" cy="16" r="8" fill="#d9482a"/><circle cx="357" cy="26" r="8" fill="#58b073"/><circle cx="418" cy="30" r="8" fill="#ffc83a"/><circle cx="478" cy="26" r="8" fill="#d9482a"/><circle cx="539" cy="16" r="8" fill="#58b073"/><path d="M600 0Q780 60 960 0" fill="none" stroke="#234" stroke-width="3"/><circle cx="660" cy="16" r="8" fill="#d9482a"/><circle cx="720" cy="26" r="8" fill="#58b073"/><circle cx="780" cy="30" r="8" fill="#ffc83a"/><circle cx="840" cy="26" r="8" fill="#d9482a"/><circle cx="900" cy="16" r="8" fill="#58b073"/>
+<path d="M236 2Q598 34 960 2" fill="none" stroke="#7a4a12" stroke-width="3"/><path d="M290 6v8M290 46v16" stroke="#a87200" stroke-width="3"/><ellipse cx="290" cy="30" rx="21" ry="17" fill="#d9282a"/><path d="M282 15q-9 15 0 30M298 15q9 15 0 30" fill="none" stroke="#ffc83a" stroke-width="2"/><path d="M280 11h20v6h-20zM280 43h20v6h-20z" fill="#ffc83a"/><path d="M400 13v8M400 53v16" stroke="#a87200" stroke-width="3"/><ellipse cx="400" cy="37" rx="21" ry="17" fill="#d9282a"/><path d="M392 22q-9 15 0 30M408 22q9 15 0 30" fill="none" stroke="#ffc83a" stroke-width="2"/><path d="M390 18h20v6h-20zM390 50h20v6h-20z" fill="#ffc83a"/><path d="M510 17v8M510 57v16" stroke="#a87200" stroke-width="3"/><ellipse cx="510" cy="41" rx="21" ry="17" fill="#d9282a"/><path d="M502 26q-9 15 0 30M518 26q9 15 0 30" fill="none" stroke="#ffc83a" stroke-width="2"/><path d="M500 22h20v6h-20zM500 54h20v6h-20z" fill="#ffc83a"/><path d="M686 17v8M686 57v16" stroke="#a87200" stroke-width="3"/><ellipse cx="686" cy="41" rx="21" ry="17" fill="#d9282a"/><path d="M678 26q-9 15 0 30M694 26q9 15 0 30" fill="none" stroke="#ffc83a" stroke-width="2"/><path d="M676 22h20v6h-20zM676 54h20v6h-20z" fill="#ffc83a"/><path d="M796 13v8M796 53v16" stroke="#a87200" stroke-width="3"/><ellipse cx="796" cy="37" rx="21" ry="17" fill="#d9282a"/><path d="M788 22q-9 15 0 30M804 22q9 15 0 30" fill="none" stroke="#ffc83a" stroke-width="2"/><path d="M786 18h20v6h-20zM786 50h20v6h-20z" fill="#ffc83a"/><path d="M906 6v8M906 46v16" stroke="#a87200" stroke-width="3"/><ellipse cx="906" cy="30" rx="21" ry="17" fill="#d9282a"/><path d="M898 15q-9 15 0 30M914 15q9 15 0 30" fill="none" stroke="#ffc83a" stroke-width="2"/><path d="M896 11h20v6h-20zM896 43h20v6h-20z" fill="#ffc83a"/>
     <!-- 老師 -->
     <g transform="translate(650 0)">
       <ellipse cx="0" cy="612" rx="92" ry="12" fill="#0003"/>
       <path d="M-26 520v82M26 520v82" stroke="#f0c39c" stroke-width="20"/><path d="M-46 610c0-16 32-16 32 0zM14 610c0-16 32-16 32 0z" fill="#3b3440"/>
       <path d="M-50 440h100l14 96H-64z" fill="#3d4d78"/>
-      <path d="M52 354l58-52" stroke="#3f8f7a" stroke-width="30" stroke-linecap="round"/><path d="M112 300L178 214" stroke="#6b4425" stroke-width="6" stroke-linecap="round"/><circle cx="116" cy="296" r="15" fill="#f6cfa9"/>
-      <path d="M-54 356l-34 78" stroke="#3f8f7a" stroke-width="30" stroke-linecap="round"/><circle cx="-90" cy="444" r="15" fill="#f6cfa9"/>
-      <path d="M-34 330h68c22 0 30 12 30 30l-8 100H-56l-8-100c0-18 8-30 30-30z" fill="#3f8f7a"/><path d="M-22 330L0 372l22-42z" fill="#fff"/>
+      <path d="M52 354l58-52" stroke="#c9302c" stroke-width="30" stroke-linecap="round"/><path d="M112 300L178 214" stroke="#6b4425" stroke-width="6" stroke-linecap="round"/><circle cx="116" cy="296" r="15" fill="#f6cfa9"/>
+      <path d="M-54 356l-34 78" stroke="#c9302c" stroke-width="30" stroke-linecap="round"/><circle cx="-90" cy="444" r="15" fill="#f6cfa9"/>
+      <path d="M-34 330h68c22 0 30 12 30 30l-8 100H-56l-8-100c0-18 8-30 30-30z" fill="#c9302c"/><path d="M-22 330L0 352l22-22M0 352v106" fill="none" stroke="#ffd36b" stroke-width="5"/>
       <circle cx="0" cy="162" r="32" fill="#38302f"/><circle cx="0" cy="246" r="76" fill="#38302f"/>
       <path d="M-14 306h28v28h-28z" fill="#eebb92"/><ellipse cx="0" cy="260" rx="62" ry="60" fill="#f6cfa9"/>
       <path d="M-64 252c4-50 30-62 64-62s60 12 64 62c-26-6-46-20-54-36-14 20-42 34-74 36z" fill="#38302f"/>
       <circle cx="-24" cy="264" r="6.5" fill="#2a2222"/><circle cx="24" cy="264" r="6.5" fill="#2a2222"/>
       <circle cx="-38" cy="284" r="9" fill="#f29a86" opacity=".55"/><circle cx="38" cy="284" r="9" fill="#f29a86" opacity=".55"/>
-      <path d="M-14 288q14 20 28 0z" fill="#b63c3c"/><g transform="translate(0 194) rotate(-6)"><path d="M-52 0Q-40-66 26-72q34 0 40 34-14-10-26-6 10 20 12 44z" fill="#d9382a"/><rect x="-60" y="-10" width="120" height="24" rx="12" fill="#fff"/><circle cx="68" cy="-32" r="12" fill="#fff"/></g>
+      <path d="M-14 288q14 20 28 0z" fill="#b63c3c"/><path d="M0 190Q-34 166-40 184t40 6Q34 166 40 184t-40 6z" fill="#e0341f"/><circle cx="0" cy="189" r="8" fill="#ffc83a"/>
     </g>
   </svg>
         <svg class="bg book" viewBox="0 0 960 640" aria-hidden="true">
     <path fill="#f3dcc0" d="M0 0h960v500H0z"/><path fill="#7e4f3c" d="M0 500h960v140H0z"/><path fill="#c98f6b" d="M0 410h960v90H0z"/><path fill="#a87150" d="M0 404h960v10H0z"/>
     <g fill="#bfe0ea" stroke="#fff" stroke-width="10"><path d="M262 370V230a62 62 0 01124 0v140zM770 370V230a62 62 0 01124 0v140z"/><path d="M324 170v200M832 170v200" stroke-width="6"/></g>
     <path fill="#8a5a34" d="M456 520h28v84h-28zM420 600h100v12H420z"/>
-    <path d="M330 440h280l24 96q-20 14-40 0t-40 0-40 0-40 0-40 0-40 0-40 0-48 0z" fill="#fff"/><path d="M330 440h280l-140 58z" fill="#5b8f8a"/>
+    <path d="M330 440h280l24 96q-20 14-40 0t-40 0-40 0-40 0-40 0-40 0-40 0-48 0z" fill="#fff"/><path d="M330 440h280l-140 58z" fill="#c9302c"/>
     <ellipse cx="400" cy="436" rx="38" ry="8" fill="#e8eef0"/><path d="M456 438v-34q0-10 6-14v-24h12v24q6 4 6 14v34z" fill="#2f5d50"/>
     <path d="M530 438h20M540 438v-24" stroke="#9fb4bd" stroke-width="4"/><path d="M526 384h28q0 30-14 30t-14-30z" fill="#b63c56"/>
-<path d="M236 0Q418 60 600 0" fill="none" stroke="#234" stroke-width="3"/><circle cx="296" cy="16" r="8" fill="#d9482a"/><circle cx="357" cy="26" r="8" fill="#58b073"/><circle cx="418" cy="30" r="8" fill="#ffc83a"/><circle cx="478" cy="26" r="8" fill="#d9482a"/><circle cx="539" cy="16" r="8" fill="#58b073"/><path d="M600 0Q780 60 960 0" fill="none" stroke="#234" stroke-width="3"/><circle cx="660" cy="16" r="8" fill="#d9482a"/><circle cx="720" cy="26" r="8" fill="#58b073"/><circle cx="780" cy="30" r="8" fill="#ffc83a"/><circle cx="840" cy="26" r="8" fill="#d9482a"/><circle cx="900" cy="16" r="8" fill="#58b073"/>
+<path d="M236 2Q598 34 960 2" fill="none" stroke="#7a4a12" stroke-width="3"/><path d="M290 6v8M290 46v16" stroke="#a87200" stroke-width="3"/><ellipse cx="290" cy="30" rx="21" ry="17" fill="#d9282a"/><path d="M282 15q-9 15 0 30M298 15q9 15 0 30" fill="none" stroke="#ffc83a" stroke-width="2"/><path d="M280 11h20v6h-20zM280 43h20v6h-20z" fill="#ffc83a"/><path d="M400 13v8M400 53v16" stroke="#a87200" stroke-width="3"/><ellipse cx="400" cy="37" rx="21" ry="17" fill="#d9282a"/><path d="M392 22q-9 15 0 30M408 22q9 15 0 30" fill="none" stroke="#ffc83a" stroke-width="2"/><path d="M390 18h20v6h-20zM390 50h20v6h-20z" fill="#ffc83a"/><path d="M510 17v8M510 57v16" stroke="#a87200" stroke-width="3"/><ellipse cx="510" cy="41" rx="21" ry="17" fill="#d9282a"/><path d="M502 26q-9 15 0 30M518 26q9 15 0 30" fill="none" stroke="#ffc83a" stroke-width="2"/><path d="M500 22h20v6h-20zM500 54h20v6h-20z" fill="#ffc83a"/><path d="M686 17v8M686 57v16" stroke="#a87200" stroke-width="3"/><ellipse cx="686" cy="41" rx="21" ry="17" fill="#d9282a"/><path d="M678 26q-9 15 0 30M694 26q9 15 0 30" fill="none" stroke="#ffc83a" stroke-width="2"/><path d="M676 22h20v6h-20zM676 54h20v6h-20z" fill="#ffc83a"/><path d="M796 13v8M796 53v16" stroke="#a87200" stroke-width="3"/><ellipse cx="796" cy="37" rx="21" ry="17" fill="#d9282a"/><path d="M788 22q-9 15 0 30M804 22q9 15 0 30" fill="none" stroke="#ffc83a" stroke-width="2"/><path d="M786 18h20v6h-20zM786 50h20v6h-20z" fill="#ffc83a"/><path d="M906 6v8M906 46v16" stroke="#a87200" stroke-width="3"/><ellipse cx="906" cy="30" rx="21" ry="17" fill="#d9282a"/><path d="M898 15q-9 15 0 30M914 15q9 15 0 30" fill="none" stroke="#ffc83a" stroke-width="2"/><path d="M896 11h20v6h-20zM896 43h20v6h-20z" fill="#ffc83a"/>
     <!-- 服務生 -->
     <g transform="translate(718 0)">
       <ellipse cx="0" cy="612" rx="92" ry="12" fill="#0003"/>
@@ -230,7 +230,7 @@ body{padding-bottom:110px}html{scroll-padding-bottom:110px}
       <ellipse cx="0" cy="256" rx="62" ry="62" fill="#eebf95"/>
       <path d="M-66 256c-8-60 24-84 70-82 44 0 68 30 62 82-10-10-14-22-16-34-34 6-70 2-92-12-8 14-12 34-24 46z" fill="#6b4425"/>
       <circle cx="-24" cy="262" r="6.5" fill="#2a2222"/><circle cx="24" cy="262" r="6.5" fill="#2a2222"/>
-      <path d="M-14 288q14 18 28 0z" fill="#b63c3c"/><g transform="translate(0 200) rotate(-6)"><path d="M-52 0Q-40-66 26-72q34 0 40 34-14-10-26-6 10 20 12 44z" fill="#d9382a"/><rect x="-60" y="-10" width="120" height="24" rx="12" fill="#fff"/><circle cx="68" cy="-32" r="12" fill="#fff"/></g>
+      <path d="M-14 288q14 18 28 0z" fill="#b63c3c"/><path d="M-56 214Q-54 158 0 156 54 158 56 214 0 198-56 214z" fill="#c9252b"/><path d="M-58 216Q0 196 58 216" fill="none" stroke="#ffc83a" stroke-width="10" stroke-linecap="round"/><circle cx="0" cy="152" r="9" fill="#ffc83a"/>
     </g>
   </svg>
         <div class="list lot" id="l0"></div><div class="list lot" id="l1"></div><div class="list book" id="l2"></div>
@@ -389,9 +389,9 @@ Object.assign(BL,{
  mvDel:{c:'data',h:p=>`刪除 ${d('抽中名單')} 的第 ${p('i')} 項`,op:{i:[['清單 抽中名單 的長度','#抽中名單'],['1','1']]},r:(e,x)=>{const L=e.L['抽中名單'],i=at(x.i,L);if(i>=0)L.splice(i,1);}}});
 Object.assign(WHAT,{repW:'裡面的積木做很多次，次數由你選',mvAdd:'把一個人放進訂位名單',mvDel:'從抽中名單拿掉一個人'});
 GAMES.duo={name:'合體',who:'服務生',vars:['姓名','人數'],lists:()=>({'學生名單':NAMES.slice(),'抽中名單':[],'訂位名單':SEATS.slice()}),levels:[
- {n:'合體',hat:'開派對',V:{'人數':5},demo:[{V:{'人數':5},t:'抽出 5 位，全部入座'}],
+ {n:'合體',hat:'圍爐',V:{'人數':5},demo:[{V:{'人數':5},t:'抽出 5 位，全部入座'}],
   todo:['清空昨天的「訂位名單」','廣播「抽籤」，叫左半邊的抽籤機工作','把「抽中名單」的第 1 位，加到「訂位名單」','從「抽中名單」拿掉已經入座的人','一直做，做到每一位都入座'],
-  g:'左半邊抽出 5 位幸運兒，右半邊要讓他們全部有座位。寫出「開派對」的程式，把兩台機器接起來。',
+  g:'左半邊抽出 5 位幸運兒，右半邊要讓他們全部有座位。寫出「圍爐」的程式，把兩台機器接起來。',
   k:'就像叫號：請第 1 位入座，再把他從隊伍拿掉，後面的人就會往前補，又變成新的第 1 位。所以每次都處理第 1 項就好。',
   pal:['mvDel','repW','clearB','mvAdd','cast'],msgs:g=>({'抽籤':g(6,GAMES.lot)}),
   sol:()=>[N('clearB'),N('cast',{m:1}),N('repW',{n:2},[N('mvAdd',{x:1}),N('mvDel',{i:1})])],
@@ -409,28 +409,28 @@ GAMES.duo={name:'合體',who:'服務生',vars:['姓名','人數'],lists:()=>({'�
    if(e.L['抽中名單'].length)return'大家都入座了，抽中名單卻還有人在排隊。';}},
   ok:'抽籤機抽出誰，訂位機就幫誰留位子。兩台機器真的合體了！'}]};
 Object.assign(GAMES.lot,{id:'lot',side:'左半邊',mach:'抽籤機',job:'抽出誰能參加'});Object.assign(GAMES.book,{id:'book',side:'右半邊',mach:'訂位機',job:'幫客人安排座位'});GAMES.duo.id='duo';
-/* 16 個跑去搗蛋的聖誕吊飾，加上樹頂大星星：[名字, 它做的壞事, 顏色, 深色, 眼睛, 嘴巴, 造型] */
+/* 16 個跑去搗蛋的過年吊飾，加上門頂大福字：[名字, 它做的壞事, 顏色, 深色, 眼睛, 嘴巴, 造型] */
 const HI='<ellipse cx="42" cy="44" rx="8" ry="4" fill="#fff" opacity=".6" transform="rotate(-30 42 44)"/>';
-const star=(x,y,R,r)=>'M'+Array.from({length:10},(_,i)=>{const a=-Math.PI/2+i*Math.PI/5,q=i%2?r:R;return(x+q*Math.cos(a)).toFixed(1)+' '+(y+q*Math.sin(a)).toFixed(1);}).join('L')+'z';
+const word=(x,y,z,w,c='#ffe08a')=>`<text x="${x}" y="${y}" text-anchor="middle" font-family="Huninn,'Noto Sans TC',sans-serif" font-size="${z}" fill="${c}" stroke="none">${w}</text>`;
 const BUGS={lot:[
- ['倍增鈴鐺','每按一次綠旗，名單就多出 15 人。','#7fb4e6','#35699c','2','smile',(c,d)=>`<g fill="#b9d9f5"><path d="M22 46q-14 2-15 22l-5 10h40l-5-10q-1-20-15-22zM98 46q-14 2-15 22l-5 10h40l-5-10q-1-20-15-22z"/></g><circle cx="60" cy="96" r="8" fill="${d}" stroke="none"/><path d="M60 18q-32 4-34 46l-11 26h90L94 64q-2-42-34-46z" fill="${c}"/><circle cx="60" cy="13" r="6" fill="none"/>`],
- ['偏心雪球','抽來抽去，都是名單最前面那幾個人。','#d5ecf9','#6a9fc0','side','smirk',(c)=>`<circle cx="60" cy="62" r="38" fill="${c}"/><path d="M12 98q12-14 24-4 8-8 16 4zM72 98q8-12 18-4 10-8 20 4z" fill="#fff"/>`],
- ['健忘薑餅人','剛才抽到誰，一轉頭就忘了。','#d08f55','#85501f','2','o',(c)=>`<path d="M40 86L16 78a9 9 0 00-4 17l28 9h40l28-9a9 9 0 00-4-17l-24 8z" fill="${c}"/><circle cx="60" cy="58" r="33" fill="${c}"/><path d="M36 40q6-9 12-3t12-3 12 3 12 3" fill="none" stroke="#fff" stroke-width="4"/><path d="M96 26q0-11 10-11t9 9q0 6-9 9v5" fill="none" stroke-width="5"/><circle cx="106" cy="47" r="3" stroke="none" fill="#85501f"/>`],
- ['偷懶襪子','只肯抽一次，就躺著不動了。','#58b073','#25683c','shut','o',(c)=>`<path d="M33 22h54v40q22 4 23 22 0 19-21 19H56q-23 0-23-24z" fill="${c}"/><path d="M83 103q22-1 26-14-12-8-26 0z" fill="#fff"/><rect x="27" y="10" width="66" height="22" rx="9" fill="#fff"/>`],
- ['分身雪花','讓同一個人中好幾次獎。','#74c6ee','#22749f','2','smile',(c,d)=>`<g opacity=".4"><circle cx="26" cy="62" r="22" fill="${c}"/><circle cx="94" cy="62" r="22" fill="${c}"/></g><path d="M60 8v106M14 34l92 54M106 34L14 88M50 14l10 9 10-9M50 108l10-9 10 9M14 46l12-5-1-13M106 46l-12-5 1-13M14 76l12 5-1 13M106 76l-12 5 1 13" fill="none" stroke-width="6"/><circle cx="60" cy="64" r="30" fill="${c}"/>`],
- ['敷衍糖果','不管你說要抽幾人，它都隨便抽。','#f6a5b8','#b34866','half','flat',(c)=>`<path d="M32 64L6 42q8 22 0 44zM88 64l26-22q-8 22 0 44z" fill="#fff"/><circle cx="60" cy="64" r="33" fill="${c}"/><path d="M38 40q22-14 44 0M40 90q20 12 40 0" fill="none" stroke="#fff" stroke-width="6"/>`],
- ['暴衝麋鹿','要抽 20 人也硬抽，害程式停不下來。','#bd7f4e','#6f4320','angry','deer',(c)=>`<path d="M44 36Q34 28 32 8M35 22L20 16M76 36Q86 28 88 8M85 22l15-6" fill="none" stroke-width="6"/><path d="M30 50L8 42q4 20 24 20zM90 50l22-8q-4 20-24 20z" fill="${c}"/><ellipse cx="60" cy="66" rx="33" ry="37" fill="${c}"/><path d="M0 74h16M2 86h18" stroke="#ffc83a" stroke-width="5"/>`],
- ['斷線燈泡','把按鈕的線全部咬斷了。','#ff9248','#a84c0c','angry','teeth',(c)=>`<path d="M48 12Q24 2 6 20M72 12q24-10 42 8" fill="none" stroke-width="4"/><rect x="45" y="8" width="30" height="20" rx="3" fill="#46515c"/><path d="M42 28h36q22 18 18 42-6 26-36 38-30-12-36-38-4-24 18-42z" fill="${c}"/>`]],
+ ['倍增發糕','每按一次綠旗，名單就多出 15 人。','#f9a9b4','#b04a5a','2','smile',(c)=>`<path d="M20 78Q6 54 30 42 28 16 50 22L60 36 70 22Q92 16 90 42 114 54 100 78z" fill="${c}"/><path d="M60 36v9" fill="none"/><path d="M22 76q38 22 76 0l-12 34H34z" fill="#fff"/><path d="M40 92l4 16M60 94v15M80 92l-4 16" fill="none" stroke-width="2.5"/>`],
+ ['偏心湯圓','抽來抽去，都是名單最前面那幾個人。','#fff4ee','#b47a6c','side','smirk',(c)=>`<circle cx="22" cy="80" r="14" fill="#f9a9b4"/><circle cx="98" cy="80" r="14" fill="#f9a9b4"/><circle cx="60" cy="56" r="37" fill="${c}"/><path d="M6 87h108q-6 27-34 27H40Q12 114 6 87z" fill="#d9282a"/><path d="M12 94h96" stroke="#ffc83a" stroke-width="5"/>`],
+ ['健忘橘子','剛才抽到誰，一轉頭就忘了。','#ff9d2e','#a85400','2','o',(c)=>`<path d="M58 26q-2-10 4-18" fill="none" stroke-width="5"/><path d="M60 22Q40 0 20 14q14 18 40 8z" fill="#6fae3c"/><ellipse cx="60" cy="68" rx="45" ry="41" fill="${c}"/><path d="M92 18q0-12 11-12t10 10q0 7-10 10v5" fill="none" stroke-width="5"/><circle cx="103" cy="40" r="3" stroke="none" fill="#a85400"/>`],
+ ['偷懶水餃','只肯抽一次，就躺著不動了。','#fbe7bd','#a67c3d','shut','o',(c)=>`<path d="M4 84Q10 32 60 30q50 2 56 54-2 20-56 20T4 84z" fill="${c}"/><path d="M22 54l11 9M36 42l7 11M52 35l3 12M68 35l-3 12M84 42l-7 11M98 54l-11 9" fill="none"/><path d="M92 6h16L93 23h16M76 16h9l-9 10h9" fill="none" stroke-width="4"/>`],
+ ['分身銅錢','讓同一個人中好幾次獎。','#dc9250','#84481a','2','smile',(c,d)=>`<g opacity=".45"><circle cx="26" cy="62" r="25" fill="${c}"/><circle cx="94" cy="62" r="25" fill="${c}"/></g><circle cx="60" cy="61" r="45" fill="${c}"/><circle cx="60" cy="61" r="37" fill="none" stroke-width="2.5"/><path d="M52 29h16v16H52z" fill="${d}"/>`],
+ ['敷衍牛軋糖','不管你說要抽幾人，它都隨便抽。','#f6a5b8','#b34866','half','flat',(c)=>`<path d="M30 54L4 38l7 26-7 26 26-16zM90 54l26-16-7 26 7 26-26-16z" fill="#fff"/><rect x="26" y="32" width="68" height="64" rx="10" fill="${c}"/><path d="M28 42h64M28 88h64" fill="none" stroke="#fff" stroke-width="6"/>`],
+ ['暴衝舞獅','要抽 20 人也硬抽，害程式停不下來。','#e8492f','#8a1f10','angry','lion',(c)=>`<path d="M60 10q12-12 20 0 18-4 18 14 16 4 10 20 14 12 2 26 6 18-12 24-6 18-24 14H46q-18 4-24-14-18-6-12-24Q-2 56 12 44 6 28 22 24 22 6 40 10 48-2 60 10z" fill="#fff0c4"/><path d="M28 34L14 22q-4 18 8 26zM92 34l14-12q4 18-8 26z" fill="${c}"/><ellipse cx="60" cy="62" rx="38" ry="40" fill="${c}"/><circle cx="60" cy="30" r="8" fill="#ffc83a"/>`],
+ ['斷線燈籠','把按鈕的線全部咬斷了。','#e8402c','#8a1a10','angry','teeth',(c)=>`<path d="M52 10Q32-2 10 14M68 10q20-10 42 8" fill="none" stroke-width="4"/><path d="M52 104v10M60 104v12M68 104v10" stroke="#ffc83a" stroke-width="4"/><ellipse cx="60" cy="59" rx="50" ry="40" fill="${c}"/><path d="M34 27q-22 32 0 64M86 27q22 32 0 64" fill="none" stroke="#ffc83a"/><path d="M40 10h40v12H40zM40 96h40v9H40z" fill="#ffc83a"/>`]],
 book:[
- ['囤積禮物袋','舊的訂位一筆都不肯丟，名單越來越長。','#c7694d','#7c3017','2','smile',(c)=>`<rect x="56" y="4" width="28" height="26" fill="#58b073"/><path d="M70 4v26" stroke="#fff" stroke-width="4"/><path d="M40 28h40q30 26 28 58-2 18-20 18H32q-18 0-20-18-2-32 28-58z" fill="${c}"/><path d="M38 30h44" stroke="#ffc83a" stroke-width="7"/>`],
- ['插隊企鵝','讓新來的客人直接排到最前面。','#4d668f','#22324f','side','beak',(c)=>`<path d="M88 66l22-24q8 16-12 40zM32 66L14 88q2 6 20-4z" fill="${c}"/><path d="M42 104h14M64 104h14" stroke="#ff9248" stroke-width="8"/><ellipse cx="60" cy="62" rx="35" ry="42" fill="${c}"/><ellipse cx="60" cy="68" rx="27" ry="31" fill="#fff" stroke="none"/><path d="M0 60h16M4 72h10" stroke-width="5"/>`],
- ['貪吃雪人','只要刪一筆，它卻想把整份名單吃光。','#f3f9fd','#6f95ac','2','huge',(c)=>`<path d="M22 108a38 26 0 0176 0z" fill="${c}"/><circle cx="60" cy="66" r="37" fill="${c}"/><path d="M34 32h52M42 30V8h36v22z" fill="#2b2f3a" stroke="#2b2f3a" stroke-width="5"/><path d="M42 25h36" stroke="#d9482a" stroke-width="6"/>`],
- ['蓋掉禮物盒','第二個回答一來，就把第一個蓋掉。','#7ba2ee','#30539f','2','flat',(c)=>`<rect x="26" y="44" width="68" height="60" rx="4" fill="${c}"/><path d="M60 88v16" stroke="#ffc83a" stroke-width="10"/><rect x="18" y="30" width="84" height="20" rx="4" fill="#d9482a"/><path d="M60 30Q36 28 38 14q14-6 22 16 8-22 22-16 2 14-22 16z" fill="#ffc83a"/>`],
- ['迷路聖誕帽','客人問訂位編號，它完全答不出來。','#e5553f','#8f2413','spiral','wave',(c)=>`<path d="M18 90Q22 18 74 14q30 2 32 34-8-10-18-8 12 22 14 50z" fill="${c}"/><rect x="10" y="84" width="100" height="20" rx="10" fill="#fff"/><circle cx="106" cy="54" r="10" fill="#fff"/>`],
- ['亂報鬧鐘','查不到的客人，它也說編號是 0。','#c594e2','#6f3890','2','o',(c)=>`<path d="M36 94l-9 13M84 94l9 13" stroke-width="7"/><path d="M14 40a20 18 0 0130-20zM106 40a20 18 0 00-30-20z" fill="#ffc83a"/><circle cx="60" cy="64" r="38" fill="${c}"/><path d="M60 30v7M60 98v-5M26 64h6M94 64h-6" stroke-width="4"/>`],
- ['吹牛氣球','根本沒有第 99 筆，它也說刪除完成。','#ff93a8','#b23a55','half','smile',(c)=>`<path d="M60 100q-10 6 0 12" fill="none" stroke-width="3"/><path d="M52 104l8-10 8 10z" fill="${c}"/><ellipse cx="60" cy="54" rx="44" ry="44" fill="${c}"/>`],
- ['纏線緞帶','把四個按鈕的線纏成一團。','#93c955','#47741a','spiral','smile',(c)=>`<path d="M48 82l-16 26 14-3 6 7 12-26zM72 82l16 26-14-3-6 7-12-26z" fill="${c}"/><path d="M46 62Q14 22 6 42t0 42q14 8 40-22zM74 62q32-40 40-20t0 42q-14 8-40-22z" fill="${c}"/><circle cx="60" cy="66" r="30" fill="${c}"/><path d="M33 52q30 18 54-4M34 86q30 14 54-4" fill="none" stroke="#7a4fd8" stroke-width="4"/>`]],
-duo:[['樹頂大星星','兩台機器沒接通，它就不肯發光，抽中的人也沒有座位。','#ffb73a','#a86400','2','smile',(c)=>`<path d="${star(60,60,56,33)}" fill="${c}" stroke-linejoin="round"/>`]]};
+ ['囤積福袋','舊的訂位一筆都不肯丟，名單越來越長。','#d94a78','#85183f','2','smile',(c)=>`<path d="M38 28Q26 6 44 10q8-9 16 0 8-9 16 0 18-4 6 18z" fill="${c}"/><path d="M40 28h40q34 26 32 62-2 20-22 20H30Q10 110 8 90 6 54 40 28z" fill="${c}"/><path d="M36 29h48" stroke="#ffc83a" stroke-width="8"/>${word(60,106,19,'福',c==='#d94a78'?'#fff':'#861015')}`],
+ ['插隊沖天炮','讓新來的客人直接排到最前面。','#4f8be0','#1f4785','side','smirk',(c)=>`<path d="M98 40v74" stroke="#9a6a35" stroke-width="6"/><path d="M42 94l-8 20 14-7 12 9 12-9 14 7-8-20z" fill="#ff9248" stroke="#b8480c"/><path d="M60-1L24 32h72z" fill="#ffc83a"/><path d="M30 32h60v64H30z" fill="${c}"/><path d="M32 41h56M32 89h56" stroke="#ffc83a" stroke-width="5"/><path d="M4 58h16M8 72h12M2 86h18" stroke-width="5"/>`],
+ ['貪吃年獸','只要刪一筆，它卻想把整份名單吃光。','#9a7be0','#4b3390','2','huge',(c)=>`<path d="M20 44L2 40l12 16L0 68l16 8-8 16 20 2zM100 44l18-4-12 16 14 12-16 8 8 16-20 2z" fill="#ff9248"/><path d="M34 34L16 12q28-4 36 16zM86 34l18-22q-28-4-36 16z" fill="${c}"/><circle cx="60" cy="68" r="43" fill="${c}"/><path d="M50 30Q52 8 64-1q8 14 6 31z" fill="#ffc83a"/>`],
+ ['霸道春聯','第二個回答一來，就把第一個蓋掉。','#e8402c','#8a1a10','2','flat',(c)=>`<path d="M12 18l52-14 26 96-52 14z" fill="#cdb39a"/><path d="M30 2h60v112H30z" fill="${c}"/><path d="M36 8h48v100H36z" fill="none" stroke="#ffc83a" stroke-width="2"/>${word(60,40,28,'大','#2b1a10')}${word(60,106,24,'吉','#2b1a10')}`],
+ ['迷路紅包','客人問訂位編號，它完全答不出來。','#dd2f33','#861015','spiral','wave',(c)=>`<rect x="20" y="4" width="80" height="108" rx="7" fill="${c}"/><path d="M22 8q38 52 76 0" fill="none" stroke="#ffc83a" stroke-width="4"/><circle cx="60" cy="33" r="9" fill="#ffc83a"/>${word(60,105,20,'大吉',c==='#dd2f33'?'#ffe08a':'#861015')}`],
+ ['亂報銅鑼','查不到的客人，它也說編號是 0。','#e5b445','#7d5410','2','o',(c)=>`<path d="M34 30L46 2h28l12 28" fill="none" stroke="#d9282a" stroke-width="5"/><circle cx="58" cy="66" r="44" fill="${c}"/><circle cx="58" cy="66" r="35" fill="none" stroke-width="2.5"/><path d="M96 114l12-34" stroke="#9a6a35" stroke-width="6"/><circle cx="110" cy="74" r="10" fill="#d9282a"/>`],
+ ['吹牛大鼓','根本沒有第 99 筆，它也說刪除完成。','#e8563f','#8a2413','half','smile',(c)=>`<path d="M20 30Q-2 68 22 100q38 20 76 0 24-32 2-70z" fill="${c}"/><path d="M16 94q44 22 88 0" fill="none" stroke="#ffc83a" stroke-width="5" stroke-dasharray="1 10"/><ellipse cx="60" cy="31" rx="42" ry="14" fill="#fff0d2"/><path d="M14 2l32 25M106 2L74 27" stroke="#9a6a35" stroke-width="6"/>`],
+ ['纏線中國結','把四個按鈕的線纏成一團。','#ef5a5f','#8f1a2a','spiral','smile',(c)=>`<path d="M52 98v16M60 98v18M68 98v16" stroke="#ffc83a" stroke-width="4"/><g fill="none" stroke="${c}" stroke-width="8"><circle cx="60" cy="14" r="10"/><circle cx="24" cy="32" r="12"/><circle cx="96" cy="32" r="12"/><circle cx="14" cy="62" r="9"/><circle cx="106" cy="62" r="9"/><circle cx="26" cy="90" r="11"/><circle cx="94" cy="90" r="11"/></g><path d="M60 16l44 46-44 44-44-44z" fill="${c}"/><path d="M26 50q34 18 70-2M34 88q28 12 54-4" fill="none" stroke="#7a4fd8" stroke-width="4"/>`]],
+duo:[['門頂大福字','兩台機器沒接通，它就不肯貼回去，抽中的人也沒有座位。','#e8402c','#8a1a10','2','smile',(c,d)=>`<path d="M60-1l60 59-60 57L0 58z" fill="${c}"/><path d="M60 8l50 50-50 48L10 58z" fill="none" stroke="${c==='#e8402c'?'#ffc83a':d}" stroke-width="2.5"/>${word(60,46,30,'福','#2b1a10')}`]]};
 const EYE={
  '2':()=>`<g fill="#fff"><circle cx="49" cy="60" r="9"/><circle cx="71" cy="60" r="9"/></g><circle cx="51" cy="61" r="4.5" fill="#222"/><circle cx="69" cy="61" r="4.5" fill="#222"/>`,
  side:()=>`<g fill="#fff" stroke="#8aa" stroke-width="1"><circle cx="48" cy="59" r="12"/><circle cx="73" cy="60" r="8"/></g><circle cx="41" cy="60" r="5" fill="#222"/><circle cx="68" cy="61" r="4" fill="#222"/>`,
@@ -438,16 +438,20 @@ const EYE={
  half:(d)=>`<g fill="#fff"><circle cx="49" cy="60" r="9"/><circle cx="71" cy="60" r="9"/></g><circle cx="49" cy="64" r="4" fill="#222"/><circle cx="71" cy="64" r="4" fill="#222"/><path d="M39 60a10 10 0 0120 0zM61 60a10 10 0 0120 0z" fill="${d}"/>`,
  angry:()=>`<g fill="#fff"><circle cx="48" cy="61" r="9"/><circle cx="72" cy="61" r="9"/></g><circle cx="51" cy="62" r="4.5" fill="#222"/><circle cx="69" cy="62" r="4.5" fill="#222"/><path d="M37 48l19 8M83 48l-19 8" stroke="#222" stroke-width="5" stroke-linecap="round"/>`,
  spiral:()=>`<g fill="#fff"><circle cx="48" cy="60" r="10"/><circle cx="72" cy="60" r="10"/></g><path d="M48 60q4-4 5 1t-6 5-6-8 9-6M72 60q4-4 5 1t-6 5-6-8 9-6" fill="none" stroke="#222" stroke-width="2"/>`};
-const MOUTH={smile:'<path d="M48 75q12 14 24 0z" fill="#5a1420"/>',smirk:'<path d="M52 79q12 3 18-7" fill="none" stroke="#5a1420" stroke-width="4" stroke-linecap="round"/>',o:'<ellipse cx="60" cy="79" rx="5" ry="6" fill="#5a1420"/>',flat:'<path d="M50 78h20" stroke="#5a1420" stroke-width="4" stroke-linecap="round"/>',wave:'<path d="M46 78q5-6 9 0t9 0 9 0" fill="none" stroke="#5a1420" stroke-width="3.5" stroke-linecap="round"/>',teeth:'<path d="M44 74h32q-3 16-16 16T44 74z" fill="#5a1420"/><path d="M46 74l5 8 5-8 5 8 5-8 5 8 3-8z" fill="#fff"/>',huge:'<path d="M36 72h48q0 27-24 27T36 72z" fill="#5a1420"/><path d="M40 72l6 9 6-9M68 72l6 9 6-9" fill="#fff"/><path d="M48 92q12-10 24 0-12 9-24 0z" fill="#ff8a8a"/><path d="M54 66l-16 5 16 4z" fill="#ff9248"/>',beak:'<path d="M49 72h22l-11 14z" fill="#ff9248"/>',deer:'<circle cx="60" cy="79" r="9" fill="#e5392a"/><circle cx="57" cy="76" r="2.5" fill="#fff"/><path d="M50 94q10 5 20 0" fill="none" stroke="#5a1420" stroke-width="3.5" stroke-linecap="round"/>'};
+const MOUTH={smile:'<path d="M48 75q12 14 24 0z" fill="#5a1420"/>',smirk:'<path d="M52 79q12 3 18-7" fill="none" stroke="#5a1420" stroke-width="4" stroke-linecap="round"/>',o:'<ellipse cx="60" cy="79" rx="5" ry="6" fill="#5a1420"/>',flat:'<path d="M50 78h20" stroke="#5a1420" stroke-width="4" stroke-linecap="round"/>',wave:'<path d="M46 78q5-6 9 0t9 0 9 0" fill="none" stroke="#5a1420" stroke-width="3.5" stroke-linecap="round"/>',teeth:'<path d="M44 74h32q-3 16-16 16T44 74z" fill="#5a1420"/><path d="M46 74l5 8 5-8 5 8 5-8 5 8 3-8z" fill="#fff"/>',huge:'<path d="M36 72h48q0 27-24 27T36 72z" fill="#5a1420"/><path d="M40 72l6 9 6-9M68 72l6 9 6-9" fill="#fff"/><path d="M48 92q12-10 24 0-12 9-24 0z" fill="#ff8a8a"/>',lion:'<ellipse cx="60" cy="74" rx="8" ry="5" fill="#ffc83a"/><path d="M36 81h48q-3 19-24 19T36 81z" fill="#5a1420"/><path d="M40 81h40v6H40z" fill="#fff"/>'};
 function bug(s,i,gold){let[n,,c,d,e,m,f]=BUGS[s][i];if(gold){c=s==='duo'?'#ffe14a':'#ffd24a';d='#a97400';}
  return`<svg viewBox="-2 -2 124 118" role="img" aria-label="${n}"><g stroke="${d}" stroke-width="3.5" stroke-linecap="round" stroke-linejoin="round">${f(c,d)}</g>${HI}${EYE[e](d)}${MOUTH[m]}${gold?'<path d="M104 4l4 10 10 4-10 4-4 10-4-10-10-4 10-4z" fill="#fff" stroke="#a97400" stroke-width="2"/>':''}</svg>`;}
-/* 聖誕樹：左邊 8 個吊飾來自抽籤機，右邊 8 個來自訂位機 */
-const SPOT=[[88,68],[70,98],[90,102],[56,130],[80,134],[42,168],[66,172],[89,166]];
-function tree(st,bob){const L=s=>st[s].done[7],top=st.duo.done[0],bulb=(x,y,on,i)=>`<circle cx="${x}" cy="${y}" r="3.2" fill="${on?['#ffe58a','#ff9d8a','#a5e3ff'][i%3]:'#17442c'}"/>`;
- let h=`<path d="M88 186h24v28H88z" fill="#7a4a2a"/><path d="M70 208h60l-6 20H76z" fill="#d9482a"/><path d="M100 22L64 82h14L44 124h16L22 188h156l-38-64h16l-34-42h14z" fill="#2c8a52"/><path d="M100 22l36 60h-14l34 42h-16l38 64h-78z" fill="#216e40"/>`;
- [[84,83,16],[71,118,34],[48,150,58],[31,185,84]].forEach(([x,y],k)=>{for(let j=0;j<2+k;j++){const q=x+(100-x)*j/(2+k);h+=bulb(q,y+3*Math.sin(j),L('lot'),j+k)+bulb(200-q,y+3*Math.sin(j),L('book'),j+k);}});
- for(const s of['lot','book'])SPOT.forEach(([a,y],i)=>{const x=s==='lot'?a:200-a;h+=st[s].done[i]?`<g transform="translate(${x-14} ${y-13})"><g ${bob?`class="bob" style="animation-delay:-${(i*.17+(s==='book'?.3:0)).toFixed(2)}s"`:''}>${bug(s,i,i===7||(st[s].gold||{})[i]).replace('<svg ','<svg width="28" height="27" ')}</g></g>`:`<circle cx="${x}" cy="${y}" r="8" fill="#0d3a22" stroke="#6fbf8c" stroke-width="1.5" stroke-dasharray="3 3"/>`;});
- return h+(top?`<circle cx="100" cy="20" r="26" fill="#ffe58a" opacity=".45"/><g transform="translate(78 -2)">${bug('duo',0,(st.duo.gold||{})[0]).replace('<svg ','<svg width="44" height="42" ')}</g>`:`<path d="${star(100,20,15,7)}" fill="#46586b" stroke="#a8b8c8" stroke-dasharray="3 3"/>`);}
+/* 過年大門：左門板 8 個吊飾來自抽籤機，右門板 8 個來自訂位機，哪一邊掛滿就亮哪一邊 */
+const SPOT=[[47,87],[80,87],[47,119],[80,119],[47,151],[80,151],[47,183],[80,183]];
+function gate(st,bob){const L=s=>!!st[s].done[7],top=st.duo.done[0],both=L('lot')&&L('book');
+ const lamp=(x,on)=>`${on?`<circle cx="${x}" cy="73" r="19" fill="#ffd96b" opacity=".4"/>`:''}<path d="M${x} 54v6M${x} 84v9" stroke="${on?'#ffc83a':'#8a7466'}" stroke-width="2"/><ellipse cx="${x}" cy="72" rx="12" ry="10" fill="${on?'#ff4a2e':'#5c4640'}"/><path d="M${x-5} 63q-5 9 0 18M${x+5} 63q5 9 0 18" fill="none" stroke="${on?'#ffe08a':'#8a7466'}" stroke-width="1.5"/><path d="M${x-6} 60h12v4h-12zM${x-6} 80h12v4h-12z" fill="${on?'#ffc83a':'#8a7466'}"/>`;
+ let h=`<path d="M0 212h200v9H0z" fill="#a99a8c"/><path d="M-4 221h208v9H-4z" fill="#85776b"/><path d="M4 54h192v158H4z" fill="#3a1712"/>`;
+ for(const s of['lot','book']){const r=s==='book',on=L(s),X=x=>r?200-x:x,px=r?174:4,dx=r?101:29;
+  h+=`<path d="M${px} 94h22v116h-22z" fill="${on?'#d9282a':'#6b4540'}" stroke="${on?'#ffc83a':'#8a7466'}" stroke-width="1.5"/>`+[...(r?'天增歲月人增壽':'春滿乾坤福滿門')].map((w,i)=>word(px+11,108+i*16,14,w,on?'#ffe9a8':'#b59c8e')).join('')
+   +`<path d="M${dx} 68h70v142h-70z" fill="${on?'#b81f22':'#5a2a26'}" stroke="${on?'#ffc83a':'#8a6a58'}" stroke-width="2.5"/>`+[0,1,2,3,4,5,6,7,8].map(i=>`<circle cx="${X(95)}" cy="${75+i*16}" r="2" fill="${on?'#ffe08a':'#8a6a58'}"/>`).join('')+lamp(X(15),on);
+  SPOT.forEach(([a,y],i)=>{const x=X(a);h+=st[s].done[i]?`<g transform="translate(${x-15} ${y-14})"><g ${bob?`class="bob" style="animation-delay:-${(i*.17+(r?.3:0)).toFixed(2)}s"`:''}><circle cx="15" cy="14" r="15" fill="#fff0d2"/>${bug(s,i,i===7||(st[s].gold||{})[i]).replace('<svg ','<svg x="2" y="1" width="26" height="25" ')}</g></g>`:`<circle cx="${x}" cy="${y}" r="10" fill="#2e100d" stroke="#d9a860" stroke-width="1.5" stroke-dasharray="3 3"/>`;});}
+ h+=`<path d="M4 50h192v12H4z" fill="${both?'#d9282a':'#6b4540'}"/><path d="M-6 36Q14 50 30 30L44 14h112l14 16q16 20 36 6-4 20-24 20H18Q-2 56-6 36z" fill="${both?'#e0902a':'#7d6a5c'}"/><path d="M56 18L46 50M76 18l-5 32M124 18l5 32M144 18l10 32" stroke="${both?'#a85a10':'#5d4c41'}" stroke-width="3"/><path d="M40 8h120v8H40z" fill="${both?'#ffc83a':'#94806f'}"/>`;
+ return h+(top?`<circle cx="100" cy="28" r="34" fill="#ffe58a" opacity=".5"/><g transform="translate(74 3)">${bug('duo',0,(st.duo.gold||{})[0]).replace('<svg ','<svg width="52" height="50" ')}</g>`:`<path d="M100 6l23 22-23 22-23-22z" fill="#4a3530" stroke="#ffe08a" stroke-width="1.5" stroke-dasharray="3 3"/>`);}
 /* 操作教學用的三個積木 */
 Object.assign(BL,{tHi:say('looks',p=>`說出 ${p('x')} 持續 ${t(1)} 秒`,{x:[['你好','你好'],['大家好','大家好']]},x=>x.x,1),tRep:{c:'ctl',one:1,h:()=>`重複 ${t(3)} 次`,r:async(e,x,n)=>{for(let i=0;i<3;i++)await e.seq(n.b);}},tBad:say('looks',()=>`說出 ${t('我是多出來的')} 持續 ${t(1)} 秒`,0,()=>'我是多出來的',1)});
 </script>
@@ -488,10 +492,10 @@ function coach(){
   if(phase==='demo'){s='示範';x='看舞臺上會發生什麼事。這就是你要做出來的效果。';}
   else if(phase==='ask'){x='在舞臺下方的格子輸入回答，再按「確定」。'+(l.demo&&l.demo[0].a?`不知道打什麼，可以輸入「${l.demo[0].a[env.qn|0]||'3'}」。`:'');at='#ask';}
   else if(busy){s='執行中';x=l.lid?'看舞臺上的結果。':'看舞臺，也看看你的程式做到哪一個積木了。';}
-  else if(phase==='pass'){s='過關';x=l.tut?'操作都學會了，去抓回吊飾吧。':S.sys==='duo'?'兩台機器合體成功，去點亮聖誕樹！':`抓回${BUGS[S.sys][LV][0]}了。`+(left()?`兩邊加起來還有 ${left()} 個。`:'');at='#next';}
+  else if(phase==='pass'){s='過關';x=l.tut?'操作都學會了，去抓回吊飾吧。':S.sys==='duo'?'兩台機器合體成功，去點亮大門！':`抓回${BUGS[S.sys][LV][0]}了。`+(left()?`兩邊加起來還有 ${left()} 個。`:'');at='#next';}
   else if(l.tut){const q=TUT.steps[step];s=`操作教學，第 ${step+1} 步，共 ${TUT.steps.length} 步`;x=q.t();at=typeof q.at==='function'?q.at():q.at;}
   else if(l.lid){
-    if(P.done[LV]){const r=S.lot.done[7]&&S.book.done[7];s=r?'兩半都修好了':'修好一半了';x=r?'最後一關開放了，去點亮大星星！':S.sys==='lot'?'客人抽好了，還沒有座位。接著去修右半邊的訂位機。':'座位排好了，還不知道誰能來。接著去修左半邊的抽籤機。';at='#oth';}
+    if(P.done[LV]){const r=S.lot.done[7]&&S.book.done[7];s=r?'兩半都修好了':'修好一半了';x=r?'最後一關開放了，去貼上大福字！':S.sys==='lot'?'客人抽好了，還沒有座位。接著去修右半邊的訂位機。':'座位排好了，還不知道誰能來。接著去修左半邊的抽籤機。';at='#oth';}
     else{const left=l.keys.filter(k=>P.wire[k]==null);
       if(pickKey)x=`看右邊四段程式，點「${pickKey}」應該執行的那一段。`;
       else if(left.length){x=`點左邊的按鈕「${left[0]}」。還有 ${left.length} 條線沒接。`;at='#wa'+l.keys.indexOf(left[0]);}
@@ -505,7 +509,7 @@ function coach(){
   $('cS').textContent=s;if($('cT').textContent!==x)$('cT').textContent=x;
   document.querySelectorAll('.ping').forEach(e=>e.classList.remove('ping'));const e=at&&document.querySelector(at);if(e)e.classList.add('ping');where();if(l.tut&&at!==lastAt&&!busy){if(e&&!$('goto').hidden)e.scrollIntoView({behavior:'smooth',block:'center'});}lastAt=at;
   $('run').hidden=busy||!!l.lid||S.sys==='duo'&&P.done[0]&&!redo||phase==='pass'||(!!l.tut&&step<5);$('stop').hidden=!busy;$('next').hidden=busy||phase!=='pass';$('skip').hidden=!l.tut||busy||phase==='pass';
-  $('next').textContent=l.tut?'開始第 1 關':S.sys==='duo'?'點亮聖誕樹':'下一關';$('demo').disabled=busy;
+  $('next').textContent=l.tut?'開始第 1 關':S.sys==='duo'?'點亮大門':'下一關';$('demo').disabled=busy;
 }
 let start='',seen=false,lastAt=null;
 /* 要操作的東西不在畫面上時，出現「帶我去」 */
@@ -581,9 +585,9 @@ $('run').onclick=async()=>{
   const bad=await lv.check(prog,sim);
   if(bad){fails++;drawHint();laugh();return fail(`還差一點，${BUGS[S.sys][LV][0]}還在搗蛋`,bad,help());}
   const was0=total(),first=!P.done[LV],was=!!P.gold[LV];P.done[LV]=true;if(!P.hint[LV])P.gold[LV]=true;const nw=P.gold[LV]&&!was;if(S.sys==='duo'){P.guests=env.L['訂位名單'].slice();redo=true;}P.prog[LV]=strip(prog);guided=false;look=0;if(first||nw)fresh=LV;keep();drawRig();fresh=-1;$('bugS').classList.add('gone');beep('good');confetti(first?46:18);const rest=left();$('crime').querySelector('b').textContent='已經抓回'+BUGS[S.sys][LV][0];
-  note('good',`抓回${nw?'金色的':''}${BUGS[S.sys][LV][0]}了！`,`<b>${gain(was0)}</b><br>`+lv.ok+(P.gold[LV]?'':'<br>按「這關重排」，不看提示再拼一次，它會變成金色。')+(S.sys==='duo'?'':`<br><span class="small">${rest?`聖誕樹還缺：左邊 ${8-got('lot')} 個，右邊 ${8-got('book')} 個。`:'16 個吊飾都回來了！'}</span>`));phase='pass';coach();show($('msg'));
+  note('good',`抓回${nw?'金色的':''}${BUGS[S.sys][LV][0]}了！`,`<b>${gain(was0)}</b><br>`+lv.ok+(P.gold[LV]?'':'<br>按「這關重排」，不看提示再拼一次，它會變成金色。')+(S.sys==='duo'?'':`<br><span class="small">${rest?`大門還缺：左邊 ${8-got('lot')} 個，右邊 ${8-got('book')} 個。`:'16 個吊飾都回來了！'}</span>`));phase='pass';coach();show($('msg'));
 };
-$('next').onclick=()=>{if(S.sys!=='duo'||LV<0)return go(LV+1);redo=false;go(0);confetti(130);beep('party');};$('skip').onclick=()=>{S.tut=true;keep();go(P.lv||0);};$('tut').onclick=()=>enter('lot',-1);
+$('next').onclick=()=>{if(S.sys!=='duo'||LV<0)return go(LV+1);redo=false;go(0);confetti(130);beep('feast');};$('skip').onclick=()=>{S.tut=true;keep();go(P.lv||0);};$('tut').onclick=()=>enter('lot',-1);
 /* 示範：用解答在舞臺上跑一次，不顯示積木 */
 $('demo').onclick=async()=>{
   if(busy)return;const l=cur(),me=token();seen=true;$('msg').innerHTML='';show($('stage'));let err;
@@ -601,7 +605,7 @@ $('demo').onclick=async()=>{
 $('stop').onclick=halt;
 
 /* ---- 畫積木 ---- */
-const LISTN=['學生名單','抽中名單','訂位名單','抽籤','抽n人','開派對'];
+const LISTN=['學生名單','抽中名單','訂位名單','抽籤','抽n人','圍爐'];
 const FLAG='<svg width="18" height="18" viewBox="0 0 20 20" style="vertical-align:-3px"><path d="M4 2v17" stroke="#1d5f1d" stroke-width="2"/><path d="M5 3c4-2 6 2 11 0v8c-5 2-7-2-11 0z" fill="#2b8a2b"/></svg>';
 const hat=h=>`<div class="k evt"><div class="h">${h==='flag'?`當 ${FLAG} 被點擊`:`當收到訊息 <i class="d">${h}</i>`}</div></div>`;
 function html(n,mode){ // mode: ws 可編輯、pal 積木盒、still 只展示
@@ -737,11 +741,11 @@ $('hint').onclick=()=>{shown++;P.hint[LV]=1;keep();drawHint();};
 
 /* ---- 音效、彩帶 ---- */
 let AC=null;
-const SND={tick:[[520,0,.05]],bad:[[220,0,.16],[165,.16,.26]],good:[[523,0,.1],[659,.1,.1],[784,.2,.1],[1047,.3,.28]],shut:[[110,0,.2],[784,.35,.1],[988,.45,.3]],party:[[523,0,.14],[523,.16,.1],[659,.28,.14],[784,.44,.14],[1047,.6,.2],[784,.82,.12],[1047,.96,.5]]};
+const SND={tick:[[520,0,.05]],bad:[[220,0,.16],[165,.16,.26]],good:[[523,0,.1],[659,.1,.1],[784,.2,.1],[1047,.3,.28]],shut:[[110,0,.2],[784,.35,.1],[988,.45,.3]],feast:[[523,0,.14],[523,.16,.1],[659,.28,.14],[784,.44,.14],[1047,.6,.2],[784,.82,.12],[1047,.96,.5]]};
 function beep(k){if(!S.snd)return;try{AC=AC||new AudioContext();AC.resume();SND[k].forEach(([f,t,d])=>{const o=AC.createOscillator(),g=AC.createGain(),z=AC.currentTime+t;o.type='triangle';o.frequency.value=f;g.gain.setValueAtTime(.16,z);g.gain.exponentialRampToValueAtTime(.001,z+d);o.connect(g).connect(AC.destination);o.start(z);o.stop(z+d);});}catch(e){}}
 const sndT=()=>{$('snd').textContent='音效：'+(S.snd?'開':'關');$('snd').setAttribute('aria-pressed',!!S.snd);};
 $('snd').onclick=()=>{S.snd=!S.snd;keep();sndT();beep('good');};sndT();
-function confetti(n){if(matchMedia('(prefers-reduced-motion:reduce)').matches)return;const C=['#d9482a','#ffc83a','#1d7f73','#7a4fd8','#5fb7e8'];
+function confetti(n){if(matchMedia('(prefers-reduced-motion:reduce)').matches)return;const C=['#d9282a','#ffc83a','#ff8a3d','#ffe7a8','#f0567a'];
   for(let i=0;i<n;i++){const c=document.createElement('i');c.className='conf';c.style.cssText=`left:${Math.random()*100}vw;background:${C[i%5]};animation-delay:${Math.random()*.9}s;--x:${Math.random()*160-80}px`;document.body.append(c);setTimeout(()=>c.remove(),3800);}}
 
 /* ---- 吊飾與進度 ---- */
@@ -753,10 +757,10 @@ function drawBug(){const l=cur(),b=$('bugS');b.className='bugs';b.hidden=!!l.tut
   $('crime').innerHTML=bug(S.sys,LV,isGold(S.sys,LV))+`<div><b>${P.done[LV]?'已經抓回':'抓回'}${q[0]}</b>${q[1]}</div>`;}
 function laugh(){const b=$('bugS');b.classList.remove('laugh');void b.offsetWidth;b.classList.add('laugh');}
 
-/* ---- 機器：左右兩半和中間的聖誕樹 ---- */
+/* ---- 機器：左右兩半和中間的大門 ---- */
 document.querySelectorAll('.half').forEach(h=>{h.innerHTML=`<div class="cw"><div class="case"><div class="bays"></div><button class="tt"></button><div class="lid"><div class="back"></div><div class="front"><i style="left:12px;top:12px"></i><i style="right:12px;top:12px"></i><i style="left:12px;bottom:18px"></i><i style="right:12px;bottom:18px"></i><span class="lamp"></span><strong></strong><button class="btn open">打開蓋子</button></div></div></div></div>`;});
 let opened={};
-const doorSvg=()=>`<svg viewBox="0 -8 200 240" aria-hidden="true">${tree(S)}</svg>`;
+const doorSvg=()=>`<svg viewBox="0 -8 200 240" aria-hidden="true">${gate(S)}</svg>`;
 function drawRig(){
   document.querySelectorAll('.half').forEach(h=>{const s=h.dataset.h,g=GAMES[s],p=S[s];
     h.classList.toggle('on',S.sys===s);h.classList.toggle('shut',!!p.done[7]&&!opened[s]);const shut=h.classList.contains('shut');
@@ -765,7 +769,7 @@ function drawRig(){
     h.querySelector('.tt').innerHTML=`${g.side}：${g.mach}<span>${got(s)} / 8 個</span>`;h.querySelector('.tt').tabIndex=shut?-1:0;
     h.querySelector('strong').textContent=g.mach+'修好了';h.querySelector('.open').tabIndex=shut?0:-1;});
   const D=$('door'),n=(S.lot.done[7]?1:0)+(S.book.done[7]?1:0);D.dataset.lock=ready()?0:1;D.disabled=busy||!ready();D.classList.toggle('on',S.sys==='duo');
-  D.innerHTML=doorSvg()+`<span>${S.duo.done[0]?'派對開始了！':n===2?'兩邊都亮了，去接上大星星':n?`只亮一半，還差${S.lot.done[7]?'訂位機':'抽籤機'}`:'左右都掛滿，樹才會亮'}</span>`;
+  D.innerHTML=doorSvg()+`<span>${S.duo.done[0]?'開飯了，福到了！':n===2?'兩邊都亮了，去貼上大福字':n?`只亮一半，還差${S.lot.done[7]?'訂位機':'抽籤機'}`:'左右都掛滿，大門才會亮'}</span>`;
 }
 const enter=(s,i,q)=>{S.sys=s;G=GAMES[s];P=S[s];go(i==null?P.lv||0:i,q);};
 $('rig').addEventListener('click',e=>{const b=e.target.closest('button');if(!b||busy)return;if(b.id==='door')return enter('duo',0);
@@ -774,25 +778,29 @@ $('rig').addEventListener('click',e=>{const b=e.target.closest('button');if(!b||
 
 /* ---- 修好一半之後 ---- */
 function halfDone(){const o=S.sys==='lot'?'book':'lot',g=GAMES[o],r=S.lot.done[7]&&S.book.done[7];
-  return`<div class="half2">${doorSvg()}<div><h2>${r?'兩邊的吊飾都回來了！':'聖誕樹只亮了一半'}</h2><p>${r?'剩下最後一關：讓抽籤機把抽中的人交給訂位機。':S.sys==='lot'?`抽籤機抽出了客人，卻沒有人幫他們安排座位。右邊的樹還缺 ${8-got(o)} 個吊飾。`:`座位安排好了，卻不知道誰能來。左邊的樹還缺 ${8-got(o)} 個吊飾。`}</p></div><button class="btn" id="oth">${r?'去點亮大星星':'去修'+g.side}</button></div>`;}
+  return`<div class="half2">${doorSvg()}<div><h2>${r?'兩邊的吊飾都回來了！':'大門只亮了一半'}</h2><p>${r?'剩下最後一關：讓抽籤機把抽中的人交給訂位機。':S.sys==='lot'?`抽籤機抽出了客人，卻沒有人幫他們安排座位。右邊的門還缺 ${8-got(o)} 個吊飾。`:`座位安排好了，卻不知道誰能來。左邊的門還缺 ${8-got(o)} 個吊飾。`}</p></div><button class="btn" id="oth">${r?'去貼上大福字':'去修'+g.side}</button></div>`;}
 function bindOther(){$('oth').onclick=()=>S.lot.done[7]&&S.book.done[7]?enter('duo',0):enter(S.sys==='lot'?'book':'lot');}
 
-/* ---- 派對 ---- */
-function party(){
-  const F=$('final'),who=(P.guests||[]).slice(0,5),H=['#38302f','#6b4425','#2a2222','#8a5a34','#38302f'],T=['#d3584a','#4a86c5','#e8a13a','#3f8f7a','#7a4fd8'],grab=s=>document.querySelector(`#stage svg.${s} g[transform]`).innerHTML,all=['lot','book'].flatMap(s=>BUGS[s].map((_,i)=>[s,i])),g0=!!(P.gold||{})[0];
-  const win=(x,k)=>`<path d="M${x} 90h250v250H${x}z" fill="#0f2440"/>${[[70,90,'#ffd96b'],[180,70,'#ff8f9e'],[130,170,'#8fe0ff']].map(([a,b,c],n)=>`<g transform="translate(${x+a} ${90+b})"><g class="fw" style="animation-delay:-${(n*.6+k).toFixed(1)}s" stroke="${c}" stroke-width="5" stroke-linecap="round">${Array.from({length:10},(_,q)=>{const r=q*Math.PI/5;return`<path d="M${(18*Math.cos(r)).toFixed(1)} ${(18*Math.sin(r)).toFixed(1)}L${(46*Math.cos(r)).toFixed(1)} ${(46*Math.sin(r)).toFixed(1)}"/>`;}).join('')}</g></g>`).join('')}<path d="M${x} 326q60-22 125-4t125-2v20H${x}z" fill="#eaf4fb"/><path d="M${x} 90h250v250H${x}zM${x+125} 90v250M${x} 215h250" fill="none" stroke="#f4e7d0" stroke-width="12"/>`;
-  const sign=(x,t)=>`<path d="M${x-105} 24h210v50h-210z" fill="#fff4c9"/><text x="${x}" y="61" text-anchor="middle" font-family="Huninn,sans-serif" font-size="34" fill="#a83218">${t}</text>`;
-  F.innerHTML=`<div class="party"><svg class="sc" viewBox="0 0 1200 730" role="img" aria-label="派對現場，${esc(J(who))} 都入座了，後面的聖誕樹掛滿吊飾，窗外放著跨年煙火">
+/* ---- 圍爐 ---- */
+function feast(){
+  const F=$('final'),who=(P.guests||[]).slice(0,5),H=['#38302f','#6b4425','#2a2222','#8a5a34','#38302f'],T=['#d3584a','#4a86c5','#e8a13a','#d9648a','#7a4fd8'],grab=s=>document.querySelector(`#stage svg.${s} g[transform]`).innerHTML,all=['lot','book'].flatMap(s=>BUGS[s].map((_,i)=>[s,i])),g0=!!(P.gold||{})[0];
+  const win=(x,k)=>`<path d="M${x} 90h250v250H${x}z" fill="#0f2440"/>${[[70,90,'#ffd96b'],[180,70,'#ff8f9e'],[130,170,'#8fe0ff']].map(([a,b,c],n)=>`<g transform="translate(${x+a} ${90+b})"><g class="fw" style="animation-delay:-${(n*.6+k).toFixed(1)}s" stroke="${c}" stroke-width="5" stroke-linecap="round">${Array.from({length:10},(_,q)=>{const r=q*Math.PI/5;return`<path d="M${(18*Math.cos(r)).toFixed(1)} ${(18*Math.sin(r)).toFixed(1)}L${(46*Math.cos(r)).toFixed(1)} ${(46*Math.sin(r)).toFixed(1)}"/>`;}).join('')}</g></g>`).join('')}<path d="M${x} 326q60-22 125-4t125-2v20H${x}z" fill="#1f2f4a"/><path d="M${x} 90h250v250H${x}zM${x+125} 90v250M${x} 215h250" fill="none" stroke="#f4e7d0" stroke-width="12"/>`;
+  const sign=(x,t)=>`<path d="M${x-105} 24h210v50h-210z" fill="#d9282a" stroke="#ffc83a" stroke-width="4"/><text x="${x}" y="61" text-anchor="middle" font-family="Huninn,sans-serif" font-size="34" fill="#ffe9a8">${t}</text>`;
+  F.innerHTML=`<div class="feast"><svg class="sc" viewBox="0 0 1200 730" role="img" aria-label="圍爐現場，${esc(J(who))} 都入座了，後面的大門掛滿吊飾，窗外放著過年煙火">
    <path fill="#7c2a3a" d="M0 0h1200v570H0z"/><path fill="#5a3426" d="M0 570h1200v160H0z"/><path fill="#754634" d="M0 562h1200v14H0z"/>
-   ${win(70,0)}${win(880,.9)}${sign(195,'聖誕快樂')}${sign(1005,'新年快樂')}
-   <g transform="translate(385 22) scale(2.15)">${tree(S,1)}</g>
-   <g transform="translate(0 150)">${who.map((n,i)=>{const x=330+i*135;return`<g><path d="M${x-44} 400q0-72 44-72t44 72z" fill="${T[i]}"/><circle cx="${x}" cy="296" r="38" fill="${H[i]}"/><ellipse cx="${x}" cy="304" rx="32" ry="30" fill="#f6cfa9"/><path d="M${x-33} 298q2-32 33-32t33 32q-22-4-33-16-11 12-33 16z" fill="${H[i]}"/><path d="M${x-22} 270L${x+6} 226l18 44z" fill="${T[(i+2)%5]}"/><circle cx="${x+6}" cy="226" r="7" fill="#ffc83a"/><circle cx="${x-12}" cy="305" r="4" fill="#222"/><circle cx="${x+12}" cy="305" r="4" fill="#222"/><path d="M${x-10} 315q10 13 20 0z" fill="#b63c3c"/></g>`;}).join('')}
-   <path d="M250 384h700l24 96H226z" fill="#fff"/><path d="M250 384h700l6 22H244z" fill="#e8eef0"/>
-   ${who.map((n,i)=>{const x=330+i*135;return`<ellipse cx="${x}" cy="394" rx="32" ry="7" fill="#c9d6db"/><path d="M${x-50} 420h100v38h-100z" fill="#ffc83a"/><text x="${x}" y="447" text-anchor="middle" font-family="Noto Sans TC,sans-serif" font-weight="700" font-size="25" fill="#26303b">${esc(n)}</text>`;}).join('')}</g>
+   ${win(70,0)}${win(880,.9)}${sign(195,'恭喜發財')}${sign(1005,'新年快樂')}
+   <g transform="translate(415 22) scale(1.85)">${gate(S,1)}</g>
+   <g transform="translate(0 150)">${who.map((n,i)=>{const x=330+i*135;return`<g><path d="M${x-44} 400q0-72 44-72t44 72z" fill="${T[i]}"/><circle cx="${x}" cy="296" r="38" fill="${H[i]}"/><ellipse cx="${x}" cy="304" rx="32" ry="30" fill="#f6cfa9"/><path d="M${x-33} 298q2-32 33-32t33 32q-22-4-33-16-11 12-33 16z" fill="${H[i]}"/><path d="M${x-36} 278Q${x-34} 246 ${x} 245t36 33q-36-12-72 0z" fill="#c9252b"/><path d="M${x-36} 279q36-13 72 0" fill="none" stroke="#ffc83a" stroke-width="6" stroke-linecap="round"/><circle cx="${x}" cy="243" r="6" fill="#ffc83a"/><circle cx="${x-12}" cy="305" r="4" fill="#222"/><circle cx="${x+12}" cy="305" r="4" fill="#222"/><path d="M${x-10} 315q10 13 20 0z" fill="#b63c3c"/></g>`;}).join('')}
+   <path d="M250 384h700l24 96H226z" fill="#fff"/><path d="M250 384h700l6 22H244z" fill="#f3d9a8"/>
+   ${who.map((n,i)=>{const x=330+i*135;return`<ellipse cx="${x}" cy="394" rx="32" ry="7" fill="#c9d6db"/><path d="M${x-50} 420h100v38h-100z" fill="#ffc83a"/><text x="${x}" y="447" text-anchor="middle" font-family="Noto Sans TC,sans-serif" font-weight="700" font-size="25" fill="#26303b">${esc(n)}</text>`;}).join('')}
+   <g><ellipse cx="397" cy="392" rx="31" ry="7" fill="#fff" stroke="#9fb4bd" stroke-width="2"/><path d="M372 384q20-18 40-2l12-9v20l-12-7q-20 14-40-2z" fill="#e07a3a"/><circle cx="381" cy="383" r="2.5" fill="#222"/>
+   <path d="M522 352q-8-8 0-16t0-14M542 352q-8-8 0-16t0-14" fill="none" stroke="#fff" stroke-width="4" stroke-linecap="round" opacity=".6"/><path d="M498 364h68q0 34-22 34h-24q-22 0-22-34z" fill="#8a5a34"/><ellipse cx="532" cy="364" rx="34" ry="9" fill="#ffb25c"/><circle cx="518" cy="363" r="6" fill="#fff4ee"/><circle cx="534" cy="366" r="6" fill="#f7d9a0"/><path d="M542 361l12-3 2 7-12 2z" fill="#6fae3c"/>
+   <ellipse cx="667" cy="392" rx="31" ry="7" fill="#fff" stroke="#9fb4bd" stroke-width="2"/><path d="M644 372h46v18q-23 8-46 0z" fill="#b5602a"/><ellipse cx="667" cy="372" rx="23" ry="7" fill="#d98a4a"/><circle cx="667" cy="371" r="4" fill="#d9282a"/>
+   <ellipse cx="802" cy="392" rx="31" ry="7" fill="#fff" stroke="#9fb4bd" stroke-width="2"/><circle cx="788" cy="382" r="11" fill="#ff9d2e"/><circle cx="816" cy="382" r="11" fill="#ff9d2e"/><circle cx="802" cy="366" r="11" fill="#ffae4a"/><path d="M802 356q4-9 12-7-2 8-12 7z" fill="#6fae3c"/></g></g>
    <g transform="translate(120 200) scale(.8)">${grab('lot')}</g><g transform="translate(1080 200) scale(.8)">${grab('book')}</g></svg></div>
-   <div class="cert"><h2>聖誕樹修復證明</h2><input id="cname" aria-label="班級、座號、姓名" placeholder="班級、座號、姓名" autocomplete="off"><p>修好了抽籤機和訂位機，抓回 16 個搗蛋吊飾，<br>並且讓兩台機器合體，點亮了聖誕樹。</p><div class="row">${all.map(([s,i])=>bug(s,i,isGold(s,i))).join('')}${bug('duo',0,g0)}</div><p class="big"><b>${total()}</b> / 100 分</p><p>金色吊飾 ${golds()+(g0?1:0)} / 17 個　${new Date().toLocaleDateString('zh-TW')}</p></div>
+   <div class="cert"><h2>年味追回證明</h2><input id="cname" aria-label="班級、座號、姓名" placeholder="班級、座號、姓名" autocomplete="off"><p>修好了抽籤機和訂位機，抓回 16 個搗蛋吊飾，<br>並且讓兩台機器合體，點亮了過年大門。</p><div class="row">${all.map(([s,i])=>bug(s,i,isGold(s,i))).join('')}${bug('duo',0,g0)}</div><p class="big"><b>${total()}</b> / 100 分</p><p>金色吊飾 ${golds()+(g0?1:0)} / 17 個　${new Date().toLocaleDateString('zh-TW')}</p></div>
    <p style="margin-top:16px;text-align:center">${golds()<16||!g0?'把吊飾變成金色：回到那一關，按「這關重排」，不看提示拼完。':'全部都是金色，太厲害了！'}</p><div class="tools" style="justify-content:center;margin-top:12px"><button class="btn" id="again">再慶祝一次</button><button class="btn" id="redo">重拼合體關</button></div>`;
-  $('again').onclick=()=>{confetti(110);beep('party');};$('redo').onclick=()=>{redo=true;go(0);};
+  $('again').onclick=()=>{confetti(110);beep('feast');};$('redo').onclick=()=>{redo=true;go(0);};
 }
 let redo=false;
 const begin=i=>{const l=G.levels[i];return l.from!=null?solved(G,l.from):l.prev?solved(G,i-1):[];};
@@ -800,11 +808,11 @@ function go(i,quiet){
   if(env)halt();if(S.sys!=='duo')redo=false;LV=i;guided=false;look=0;if(i>=0)P.lv=i;opened=i>=0&&i<7?{[S.sys]:true}:{};keep();const l=cur();phase='edit';step=0;seen=false;busy=false;$('tagd').hidden=true;fails=0;shown=0;sel=null;hist=[];pickKey=null;$('msg').innerHTML='';
   const end=S.sys==='duo'&&P.done[0]&&!redo;['demo','gR','hint','undo'].forEach(x=>$(x).hidden=!!l.tut);if(l.lid||end)$('demo').hidden=true;
   $('gP').hidden=!(l.prev||l.from!=null);$('gL').innerHTML=(l.todo||[]).map(x=>`<li><span>${x}</span></li>`).join('');$('gL').hidden=$('gL').previousElementSibling.hidden=!l.todo;$('how').hidden=!!l.tut;
-  $('gT').textContent=l.tut?l.n:S.sys==='duo'?end?'聖誕樹亮了！':'最後一關　兩台機器合體':`${G.mach} 第 ${i+1} 關　${l.n}`;$('gG').textContent=end?`${J(P.guests||[])}都拿到了座位。聖誕快樂，新年快樂！`:l.g;$('gK').textContent=l.k||'';$('gK').hidden=!l.k;$('gR').hidden=!!l.tut||end;
+  $('gT').textContent=l.tut?l.n:S.sys==='duo'?end?'大門亮了，福到了！':'最後一關　兩台機器合體':`${G.mach} 第 ${i+1} 關　${l.n}`;$('gG').textContent=end?`${J(P.guests||[])}都拿到了座位。新年快樂，恭喜發財！`:l.g;$('gK').textContent=l.k||'';$('gK').hidden=!l.k;$('gR').hidden=!!l.tut||end;
   $('stage').dataset.s=S.sys;env=makeEnv({...(l.init?l.init():{}),V:l.V});drawStage();bubble();
   document.querySelectorAll('.keys').forEach(k=>k.hidden=!(l.lid&&P.done[i]));
   $('bench').hidden=!!l.lid;$('final').hidden=!l.lid&&!end;drawBug();if(end)$('crime').hidden=true;$('cols').classList.toggle('solo',!!l.lid);$('cols').hidden=!!l.lid&&!P.done[i]||end;
-  $('hd').innerHTML='';if(l.lid)drawFinal();else if(end)party();
+  $('hd').innerHTML='';if(l.lid)drawFinal();else if(end)feast();
   else{start=JSON.stringify(strip(l.tut?[]:begin(i)));prog=l.tut?[]:P.draft&&P.draft[i]?copy(P.draft[i]):P.prog[i]?copy(P.prog[i]):begin(i);caret={c:'root',i:prog.length};
     $('where').textContent=l.tut?'積木會從黃色積木開始，由上往下執行':l.hat==='flag'?`在「${G.who}」身上。按下綠旗後，由上往下執行`:`在「${G.who}」身上。收到「${l.hat}」這個訊息後，由上往下執行`;drawPal();drawWs();if(!l.tut)drawHint();}
   drawRig();setBusy(false);phase='edit';coach();if(!quiet)show($('rig').nextElementSibling||$('gT'));if(!quiet)$('gT').scrollIntoView({behavior:'smooth',block:'start'});
