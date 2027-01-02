@@ -56,7 +56,7 @@
     <ul class="mt-8 space-y-3 text-lg">
       <li>📋 是非題 8 題、選擇題 23 題、素養題 3 題</li>
       <li>🔒 只能交卷一次，交卷後就無法修改</li>
-      <li>⏰ 作答時間 <span id="lblMin">34</span> 分鐘，從確認身分開始計算，時間到會自動交卷</li>
+      <li>⏰ 作答時間 <span id="lblMin">40</span> 分鐘，從確認身分開始計算，時間到會自動交卷</li>
       <li>👀 每人題目順序不同；作答中切換到其他視窗或網頁，會記錄給老師</li>
     </ul>
   </section>
@@ -563,7 +563,7 @@ const WHO_KEY = 'exam34_who';
 
 // ===== 作答時間 =====
 // 由伺服器計時：從第一次「確認身分」開始。清除瀏覽器資料、換瀏覽器、改電腦時鐘都不會多出時間。
-const TIME_LIMIT_MIN = 34;                       // 只用來顯示；要改時間，Apps Script 的 TIME_LIMIT_MIN 也要一起改
+const TIME_LIMIT_MIN = 40;                       // 只用來顯示；要改時間，Apps Script 的 TIME_LIMIT_MIN 也要一起改
 let endAt = 0, clockTimer = null, syncTimer = null;   // endAt：以 performance.now() 計算的截止時刻
 const setDeadline = o => { if (o && o.deadline && o.now) endAt = performance.now() + (o.deadline - o.now); };
 function startClock(server) {
