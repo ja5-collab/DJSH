@@ -15,6 +15,25 @@
 .shield{filter:blur(14px);pointer-events:none}
 .wm{position:absolute;inset:0;z-index:5;margin:0!important;pointer-events:none}
 #cpTip{position:fixed;left:50%;bottom:28px;transform:translateX(-50%);z-index:66;background:#be123c;color:#fff;font-weight:700;font-size:18px;padding:12px 22px;border-radius:14px;box-shadow:0 6px 20px #0005;text-align:center}
+/* ===== 過年佈置 ===== */
+.cny{background-color:#8f1620;background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='72' height='72' fill='none' stroke='%23ffc83a' stroke-opacity='.15' stroke-width='2'%3E%3Cpath d='M0 36L36 0l36 36-36 36zM18 36l18-18 18 18-18 18zM0 18L18 0M54 0l18 18M0 54l18 18M54 72l18-18'/%3E%3C/svg%3E")}
+.kai{font-family:DFKai-SB,BiauKai,'標楷體',serif;font-weight:700}
+.lian{writing-mode:vertical-rl;background:#c4212a;color:#ffe9a8;border:3px solid #ffc83a;outline:4px solid #c4212a;border-radius:3px;text-align:center;white-space:nowrap}
+.fu{width:118px;height:118px;margin:22px auto;transform:rotate(45deg);background:#c4212a;border:4px solid #ffc83a;outline:5px solid #c4212a;display:grid;place-items:center}
+.fu b{transform:rotate(-45deg);font-size:72px;line-height:1;color:#ffe9a8}
+#pao{display:flex;gap:2px;align-items:flex-start;height:20px;border-top:2px solid #ffc83a99}
+#pao i{flex:1;max-width:16px;height:15px;border-radius:0 0 3px 3px;background:#0000004d;transition:background .3s}
+#pao i.gap{flex:.5;background:none}
+#pao i.on{background:linear-gradient(#ffc83a 0 3px,#ff5a3c 3px 12px,#ffc83a 12px)}
+#pao{justify-content:space-between}
+.env{position:relative;width:170px;height:214px;border-radius:12px;background:#d9282a;border:3px solid #ffc83a;overflow:hidden;box-shadow:0 10px 26px #0006;color:#ffe9a8;cursor:pointer;transition:transform .2s}
+.env:hover{transform:translateY(-4px)}
+.env::before{content:"";position:absolute;left:-20%;top:-96px;width:140%;height:170px;border-radius:50%;background:#b81820;border:3px solid #ffc83a}
+.env b{position:absolute;left:50%;top:50px;transform:translateX(-50%);width:54px;height:54px;border-radius:50%;background:#ffc83a;color:#8f1620;font-size:34px;line-height:54px}
+.env span{position:absolute;left:0;right:0;bottom:22px;font-size:18px;font-weight:700;line-height:1.5}
+.slip{background:#fff6dd;color:#7a1018;border:3px solid #ffc83a;outline:6px solid #c4212a;border-radius:6px;padding:22px 30px;max-width:440px;animation:slip .5s ease-out}
+@keyframes slip{from{transform:translateY(40px) scale(.8);opacity:0}}
+@media(prefers-reduced-motion:reduce){.slip{animation:none}.env,.env:hover,#pao i{transition:none;transform:none}}
 </style>
 </head>
 <body class="bg-slate-100 text-slate-800 min-h-screen pb-24" style="font-family:'Microsoft JhengHei',sans-serif">
@@ -24,23 +43,29 @@
 
 <!-- ===== 開始畫面 ===== -->
 <div id="login" class="fixed inset-0 z-[60] bg-white flex flex-col lg:flex-row overflow-auto">
-  <section class="lg:w-1/2 bg-gradient-to-br from-sky-600 to-indigo-600 text-white flex flex-col justify-center px-8 sm:px-16 py-12">
-    <div class="text-6xl mb-6">📚</div>
+  <section class="lg:w-1/2 cny text-white flex flex-col justify-center px-8 sm:px-16 py-12">
+    <div class="text-5xl mb-6" aria-hidden="true">🏮 🧧 🏮</div>
     <h1 class="text-4xl sm:text-5xl font-black tracking-wide leading-tight">大橋國中二年級<br>資訊科技第三次實作評量</h1>
-    <p class="text-xl mt-3 text-sky-100">Scratch 陣列與清單</p>
+    <p class="kai text-2xl mt-4 text-amber-300">新春開筆，金榜題名</p>
+    <p class="text-xl mt-2 text-orange-50">Scratch 陣列與清單</p>
     <div class="mt-10 grid grid-cols-2 gap-4 max-w-md">
-      <div class="bg-white/15 rounded-2xl p-4"><div class="text-sm text-sky-100">題數</div><div class="text-2xl font-black"><span id="lblCnt"></span> 題</div></div>
-      <div class="bg-white/15 rounded-2xl p-4"><div class="text-sm text-sky-100">滿分</div><div class="text-2xl font-black">100 分</div></div>
+      <div class="bg-black/20 border border-amber-300/50 rounded-2xl p-4"><div class="text-sm text-orange-50">題數</div><div class="text-2xl font-black"><span id="lblCnt"></span> 題</div></div>
+      <div class="bg-black/20 border border-amber-300/50 rounded-2xl p-4"><div class="text-sm text-orange-50">滿分</div><div class="text-2xl font-black">100 分</div></div>
     </div>
-    <p class="mt-4 text-sky-100">題型：單選、是非、填充、配對</p>
+    <p class="mt-4 text-orange-50">題型：單選、是非、填充、配對</p>
     <ul class="mt-6 space-y-3 text-lg">
       <li>✍️ 答案會自動暫存在這台電腦，不小心重新整理也不會不見</li>
       <li>🔒 不能提前交卷，時間到才會自動交卷；交卷後就無法修改</li>
     </ul>
   </section>
-  <section class="flex-1 flex items-center justify-center px-8 sm:px-16 py-12 bg-slate-50">
+  <section class="flex-1 flex items-center justify-center px-8 sm:px-16 py-12 bg-[#fbf3e4]">
     <div class="w-full max-w-lg space-y-6 text-center">
-      <button id="startBtn" onclick="startExam()" class="w-full bg-indigo-600 hover:bg-indigo-700 text-white text-3xl font-extrabold py-8 rounded-2xl shadow-lg">開始測驗</button>
+      <div class="flex items-center justify-center gap-5 sm:gap-10" aria-hidden="true">
+        <div class="kai lian text-3xl sm:text-4xl tracking-widest px-2 py-4">細心作答步步高</div>
+        <div class="kai fu"><b>福</b></div>
+        <div class="kai lian text-3xl sm:text-4xl tracking-widest px-2 py-4">認真讀題題題會</div>
+      </div>
+      <button id="startBtn" onclick="startExam()" class="w-full bg-red-700 hover:bg-red-800 border-4 border-amber-400 text-amber-100 text-3xl font-extrabold py-8 rounded-2xl shadow-lg">開始測驗</button>
       <p class="text-base text-slate-500">進入試卷後，先在最上方填寫班級、座號、姓名</p>
     </div>
   </section>
@@ -50,45 +75,52 @@
 <div id="cpTip" class="hidden" role="status"></div>
 
 <!-- ===== 考試結束畫面 ===== -->
-<div id="ended" class="hidden fixed inset-0 z-[65] bg-slate-900 text-white flex flex-col items-center p-6 text-center overflow-auto">
+<div id="ended" class="hidden fixed inset-0 z-[65] cny text-white flex flex-col items-center p-6 text-center overflow-auto">
   <div id="endIcon" class="text-7xl mb-6 mt-auto">✅</div>
-  <h2 class="text-6xl sm:text-7xl font-black tracking-widest">繳交完成</h2>
-  <p id="endT" class="text-2xl text-slate-300 mt-5"></p>
-  <div class="mt-10 bg-white/10 rounded-2xl px-10 py-6 space-y-2">
+  <h2 class="text-6xl sm:text-7xl font-black tracking-widest text-amber-300">繳交完成</h2>
+  <p id="endT" class="text-2xl text-orange-50 mt-5"></p>
+  <div class="mt-6 bg-black/25 rounded-2xl px-10 py-4 space-y-2">
     <p id="endWho" class="text-xl font-bold"></p>
-    <p id="endSend" class="text-base text-slate-300"></p>
+    <p id="endSend" class="text-base text-orange-50"></p>
   </div>
   <button id="retryBtn" onclick="trySubmit()" class="hidden mt-6 bg-amber-500 hover:bg-amber-400 text-slate-900 font-extrabold px-8 py-3 rounded-xl">重新送出</button>
-  <p class="text-lg text-slate-400 mt-10 mb-auto">請停止操作，安靜等待老師的指示。</p>
+  <!-- 交卷成功後：拆紅包抽新年籤 -->
+  <div id="lucky" class="hidden mt-8">
+    <button id="env" class="env" onclick="drawLuck()" aria-label="拆紅包，抽一張新年籤"><b class="kai" aria-hidden="true">福</b><span>點我拆紅包<br>抽新年籤</span></button>
+    <div id="slip" class="slip hidden" role="status"><p class="text-base font-bold">新年籤</p><p id="slipT" class="kai text-3xl leading-snug my-3"></p><p class="text-sm text-slate-600">籤是隨機抽的，和考試分數沒有關係。</p></div>
+  </div>
+  <p class="text-lg text-orange-100 mt-8 mb-auto">請留在座位上，安靜等待老師的指示。</p>
 </div>
 
-<header class="bg-indigo-600 text-white shadow sticky top-0 z-50">
+<header class="bg-red-800 text-white shadow sticky top-0 z-50">
   <div class="max-w-4xl mx-auto px-4 py-3 flex flex-wrap items-center justify-between gap-2">
     <div>
       <h1 class="text-xl font-extrabold leading-tight">Scratch 陣列與清單</h1>
-      <p id="who" class="text-xs text-indigo-100">尚未確認身分</p>
+      <p id="who" class="text-xs text-red-100">尚未確認身分</p>
     </div>
     <div class="flex items-center gap-3">
       <div id="clockBox" class="hidden text-right leading-tight rounded-xl px-3 py-1 bg-white/15 transition-colors">
-        <div class="text-xs text-indigo-100">剩餘時間</div>
+        <div class="text-xs">剩餘時間</div>
         <b id="clock" class="text-2xl font-black tabular-nums">--:--</b>
       </div>
-      <div class="text-xs text-indigo-100 text-right leading-tight">已作答<br><b id="prog" class="text-base text-white">0 / 0</b></div>
+      <div class="text-xs text-red-100 text-right leading-tight">已作答<br><b id="prog" class="text-base text-white">0 / 0</b></div>
     </div>
+    <!-- 鞭炮進度：答一題亮一顆（只看有沒有作答，和對錯無關） -->
+    <div id="pao" class="hidden w-full" aria-hidden="true"></div>
   </div>
 </header>
 
 <main class="max-w-4xl mx-auto px-4 mt-5">
   <!-- 身分欄：確認後鎖定，才可以作答 -->
-  <div id="idbar" class="bg-white rounded-2xl p-4 shadow-sm border-2 border-indigo-300 mb-5">
+  <div id="idbar" class="bg-white rounded-2xl p-4 shadow-sm border-2 border-orange-300 mb-5">
     <div class="flex flex-wrap items-end gap-3">
       <label class="text-sm font-bold text-slate-600">班級
-        <input id="cls" placeholder="201" maxlength="3" inputmode="numeric" autocomplete="off" class="mt-1 block w-24 bg-white border-2 border-slate-200 rounded-xl px-3 py-2 text-lg font-bold focus:outline-none focus:border-indigo-400"></label>
+        <input id="cls" placeholder="201" maxlength="3" inputmode="numeric" autocomplete="off" class="mt-1 block w-24 bg-white border-2 border-slate-200 rounded-xl px-3 py-2 text-lg font-bold focus:outline-none focus:border-orange-400"></label>
       <label class="text-sm font-bold text-slate-600">座號
-        <input id="seat" placeholder="5" maxlength="2" inputmode="numeric" autocomplete="off" class="mt-1 block w-20 bg-white border-2 border-slate-200 rounded-xl px-3 py-2 text-lg font-bold focus:outline-none focus:border-indigo-400"></label>
+        <input id="seat" placeholder="5" maxlength="2" inputmode="numeric" autocomplete="off" class="mt-1 block w-20 bg-white border-2 border-slate-200 rounded-xl px-3 py-2 text-lg font-bold focus:outline-none focus:border-orange-400"></label>
       <label class="text-sm font-bold text-slate-600">姓名
-        <input id="name" placeholder="姓名" maxlength="20" autocomplete="off" class="mt-1 block w-40 bg-white border-2 border-slate-200 rounded-xl px-3 py-2 text-lg font-bold focus:outline-none focus:border-indigo-400"></label>
-      <button id="idBtn" onclick="confirmId()" class="bg-indigo-600 hover:bg-indigo-700 text-white font-extrabold px-5 py-2.5 rounded-xl">確認身分</button>
+        <input id="name" placeholder="姓名" maxlength="20" autocomplete="off" class="mt-1 block w-40 bg-white border-2 border-slate-200 rounded-xl px-3 py-2 text-lg font-bold focus:outline-none focus:border-orange-400"></label>
+      <button id="idBtn" onclick="confirmId()" class="bg-red-700 hover:bg-red-800 text-white font-extrabold px-5 py-2.5 rounded-xl">確認身分</button>
       <span id="idOk" class="hidden text-emerald-700 font-bold py-2.5">✔ 已確認（不能再修改）</span>
     </div>
     <p id="loginErr" class="text-sm text-rose-500 font-bold mt-2 min-h-[1.25rem]">請先填寫班級、座號、姓名並按「確認身分」，確認後才可以作答。</p>
@@ -102,7 +134,7 @@
 
   <div class="mt-6 bg-white rounded-2xl p-5 shadow-sm border text-center space-y-3">
     <p id="submitHint" class="text-sm text-slate-500"></p>
-    <p class="text-base font-bold text-indigo-700">⏰ 本測驗不能提前交卷，作答時間到系統會自動交卷</p>
+    <p class="text-base font-bold text-red-800">⏰ 本測驗不能提前交卷，作答時間到系統會自動交卷</p>
     <p class="text-[11px] text-slate-500">寫完可以再檢查一次；時間到之前都可以修改答案</p>
   </div>
 </main>
@@ -177,12 +209,30 @@
 const SHEET_API_URL = "https://script.google.com/macros/s/AKfycbznXLGg36DUZ-_FK7sA1YDTWHUhjDp8yW_GnvtbdkXpFXL57EhesYtFKbeHlFwzqjq--g/exec";
 const $ = id => document.getElementById(id);
 
+// ===== 過年佈置 =====
+const LUCKY = true;        // 交卷後可以拆紅包抽新年籤（不需要時改成 false）
+const LUCKS = [            // 籤詩，可以自己增減；和分數無關
+  '網路不斷線，福氣一直連。',
+  '檔案都有存，好運有備份。',
+  '密碼都記得，煩惱都忘記。',
+  '想找的東西，一搜就找到。',
+  '手機電滿格，紅包也滿格。',
+  '程式一次就過，起床一叫就醒。',
+  '年菜吃得飽，今年再長高。',
+  '作業寫得完，假期玩得歡。'
+];
+function drawLuck() {
+  $('slipT').innerText = LUCKS[Math.floor(Math.random() * LUCKS.length)];
+  $('env').classList.add('hidden'); $('slip').classList.remove('hidden');
+}
+const showLuck = () => $('lucky').classList.toggle('hidden', !(LUCKY && STU && finished));   // 確定交卷成功才出現
+
 // ---------- 基本設定 ----------
 const CLASS_RE = /^2\d\d$/;                // 班級：二年級，2 開頭的三位數字，例如 201、215
 const SEAT_MAX = 99;                       // 座號：1 到 SEAT_MAX（Apps Script 裡也有同一個設定）
 const SAVE_PREFIX = 'array_exam_';         // localStorage 前綴
 const TIME_LIMIT_MIN = 40;                 // 作答時間（分鐘）
-const WARN_MIN = 5;                        // 剩幾分鐘時時鐘變紅色
+const WARN_MIN = 5;                        // 剩幾分鐘時時鐘變成黃底
 const ANTI_COPY = true;                    // 防複製（不需要時把 true 改成 false）
 const WATERMARK = true;                    // 題目上顯示淡淡的班級、座號、姓名（不需要時改成 false）
 
@@ -333,7 +383,7 @@ function startClock(server) {
     const left = Math.max(0, Math.ceil((endAt - performance.now()) / 1000));
     $('clock').innerText = `${String(Math.floor(left / 60)).padStart(2, '0')}:${String(left % 60).padStart(2, '0')}`;
     const warn = left <= WARN_MIN * 60;
-    $('clockBox').classList.toggle('bg-rose-500', warn);
+    $('clockBox').classList.toggle('bg-amber-300', warn); $('clockBox').classList.toggle('text-red-900', warn);
     $('clockBox').classList.toggle('animate-pulse', warn && left <= 60);
     $('clockBox').classList.toggle('bg-white/15', !warn);
     if (left <= 0) { stopClock(); if (!ending && !finished) endExam('timeout'); }
@@ -375,7 +425,7 @@ function buildPaper() {
     if (q.type !== lastType) {
       lastType = q.type;
       const n = QUESTIONS.filter(x => x.type === q.type).length;
-      html += `<h2 class="pt-3 text-lg font-extrabold text-indigo-700">${CN_NUM[sec++]}、${SECTION[q.type]}<span class="ml-2 text-sm font-bold text-slate-500">每題 ${Number.isInteger(POINT) ? '' : '約 '}${fmt(POINT)} 分，共 ${fmt(n * POINT)} 分</span></h2>`;
+      html += `<h2 class="pt-3 text-lg font-extrabold text-red-800">${CN_NUM[sec++]}、${SECTION[q.type]}<span class="ml-2 text-sm font-bold text-slate-500">每題 ${Number.isInteger(POINT) ? '' : '約 '}${fmt(POINT)} 分，共 ${fmt(n * POINT)} 分</span></h2>`;
     }
     const imgs = (q.imgs || []).map(k => imgTag(k, 'max-h-72 max-w-full')).join('');
     let choices = '';
@@ -393,22 +443,24 @@ function buildPaper() {
     } else if (q.type === 'fill') {
       choices = `<div class="flex items-center gap-2 mt-3"><span class="font-bold text-slate-600">答：</span>
         <input data-fill="${i}" maxlength="10" inputmode="decimal" autocomplete="off" placeholder="填入數字"
-          class="w-40 border-2 border-slate-200 rounded-xl px-3 py-2 text-lg font-bold focus:outline-none focus:border-indigo-500">
+          class="w-40 border-2 border-slate-200 rounded-xl px-3 py-2 text-lg font-bold focus:outline-none focus:border-orange-400">
         ${q.unit ? `<span class="font-bold text-slate-600">${esc(q.unit)}</span>` : ''}</div>`;
     } else if (q.type === 'match') {
-      const sel = k => `<select data-match="${i}" data-k="${k}" class="border-2 border-slate-200 rounded-xl px-3 py-2 font-bold bg-white focus:outline-none focus:border-indigo-500 max-w-full">
+      const sel = k => `<select data-match="${i}" data-k="${k}" class="border-2 border-slate-200 rounded-xl px-3 py-2 font-bold bg-white focus:outline-none focus:border-orange-400 max-w-full">
           <option value="-">請選擇</option>${perm.map((o, j) => `<option value="${LETTERS[o]}">(${LETTERS[j]}) ${esc(q.opts[o])}</option>`).join('')}</select>`;
       choices = `<div class="mt-3 space-y-2">${q.items.map((it, k) => `<div class="flex flex-wrap items-center gap-3 bg-slate-50 rounded-xl p-3">
-          <b class="text-indigo-700">(${k + 1})</b>
+          <b class="text-red-800">(${k + 1})</b>
           <div class="font-bold">${typeof it === 'string' ? esc(it) : imgTag(it.img, 'max-h-20 max-w-full')}</div>
           <span class="text-slate-400">→</span>${sel(k)}</div>`).join('')}</div>`;
     }
     html += `<section id="q${i}" class="bg-white rounded-2xl p-5 shadow-sm border-2 border-transparent">
-      <div class="flex gap-3"><div class="shrink-0 w-9 h-9 rounded-full bg-indigo-600 text-white font-black flex items-center justify-center">${n + 1}</div>
+      <div class="flex gap-3"><div class="shrink-0 w-9 h-9 rounded-full bg-red-700 text-white font-black flex items-center justify-center">${n + 1}</div>
       <div class="flex-1 min-w-0"><p class="font-bold leading-relaxed whitespace-pre-line">${esc(q.q)}</p>
       ${imgs ? `<div class="flex flex-wrap gap-3 mt-3 items-start">${imgs}</div>` : ''}${choices}</div></div></section>`;
   });
   $('paper').innerHTML = html;
+  $('pao').innerHTML = ORDER.map((i, n) => `${n && QUESTIONS[ORDER[n - 1]].type !== QUESTIONS[i].type ? '<i class="gap"></i>' : ''}<i data-p="${i}"></i>`).join('');
+  $('pao').classList.remove('hidden');
   addWatermark('paperWrap', '#0f172a', 0.09);
 
   // 填充題：打字就暫存
@@ -428,8 +480,8 @@ function buildPaper() {
 }
 function optBtn(i, v, label, isImg, isTF, shown) {   // v：存起來的原本代號；shown：畫面上顯示的代號
   shown = shown || v;
-  const head = isTF ? '' : `<b class="mr-2 text-indigo-700">(${shown})</b>`;
-  return `<button type="button" data-q="${i}" data-v="${v}" onclick="pick(${i},'${v}')" class="opt text-left border-2 border-slate-200 hover:border-indigo-300 rounded-xl px-4 py-3 ${isTF ? 'flex-1 text-center text-lg font-bold' : ''} ${isImg ? 'text-center' : ''}">${isImg ? `<div class="font-bold text-indigo-700 mb-1">(${shown})</div>${label}` : head + label}</button>`;
+  const head = isTF ? '' : `<b class="mr-2 text-red-800">(${shown})</b>`;
+  return `<button type="button" data-q="${i}" data-v="${v}" onclick="pick(${i},'${v}')" class="opt text-left border-2 border-slate-200 hover:border-orange-300 rounded-xl px-4 py-3 ${isTF ? 'flex-1 text-center text-lg font-bold' : ''} ${isImg ? 'text-center' : ''}">${isImg ? `<div class="font-bold text-red-800 mb-1">(${shown})</div>${label}` : head + label}</button>`;
 }
 function pick(i, v) {
   if (!canAnswer()) return;
@@ -451,10 +503,11 @@ function paintAnswers() {
   document.querySelectorAll('.opt').forEach(b => {
     const i = Number(b.dataset.q), a = ans[i] || '';
     const on = QUESTIONS[i].type === 'multi' ? a.includes(b.dataset.v) : a === b.dataset.v;
-    b.classList.toggle('border-indigo-600', on); b.classList.toggle('bg-indigo-50', on);
+    b.classList.toggle('border-orange-500', on); b.classList.toggle('bg-orange-50', on);
     b.classList.toggle('border-slate-200', !on);
   });
   const blank = ORDER.map((i, n) => isDone(i) ? 0 : n + 1).filter(Boolean);
+  document.querySelectorAll('#pao [data-p]').forEach(el => el.classList.toggle('on', isDone(Number(el.dataset.p))));
   $('prog').innerText = `${N - blank.length} / ${N}`;
   $('submitHint').innerText = !blank.length ? '全部都作答了，可以再檢查一次答案。' : `還有 ${blank.length} 題沒作答完：第 ${blank.join('、')} 題`;
 }
@@ -540,7 +593,7 @@ async function confirmId(auto) {
 
   ['cls', 'seat', 'name'].forEach(f => { $(f).readOnly = true; $(f).classList.add('bg-slate-100', 'text-slate-500'); });
   $('idBtn').classList.add('hidden'); $('idOk').classList.remove('hidden');
-  $('idbar').classList.replace('border-indigo-300', 'border-emerald-300');
+  $('idbar').classList.replace('border-orange-300', 'border-emerald-300');
   $('loginErr').innerText = '';
   $('paperLock').classList.add('hidden');
   $('who').innerText = `${STU.className} 班 ${STU.seatNo} 號 ${STU.studentName}`;
@@ -566,7 +619,7 @@ function endExam(reason) {
   $('ended').classList.remove('hidden');
   clearSession();
   if (!STU) { $('endSend').innerText = ''; return; }
-  if (reason === 'done') { $('endSend').innerText = '✅ 答案已收到'; return; }
+  if (reason === 'done') { $('endSend').innerText = '✅ 答案已收到'; showLuck(); return; }
   trySubmit();
 }
 
@@ -593,6 +646,7 @@ async function trySubmit() {
     }
   }
   sending = false;
+  showLuck();
 }
 
 /* =====================================================================
